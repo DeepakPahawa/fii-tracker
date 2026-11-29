@@ -29,7 +29,7 @@ The ETF drawer's "Price vs NAV history" section reads static CSVs from `web/publ
 (plus `weekly/` and `manifest.json`), so it works without the proxy. Refresh them with:
 
 ```bash
-node web/etf-proxy/fetch-history.mjs            # all 20 ETFs, whole history
+node web/etf-proxy/fetch-history.mjs            # every ETF in SCHEME_CODES, whole history
 node web/etf-proxy/fetch-history.mjs GOLDBEES   # one ETF
 node web/etf-proxy/fetch-history.mjs --combined # also write all-daily.csv / all-weekly.csv
 ```
