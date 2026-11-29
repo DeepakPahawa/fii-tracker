@@ -5,13 +5,16 @@ import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentum';
 import { hitCell, navCell, tone } from './cells';
 import QuarterScan from './QuarterScan';
+import { useSectors } from './sector';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
 type SortBy = 'time' | 'pct';
 
 function SingleEtf() {
+  const sectors = useSectors();
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [run, setRun] = useState<Run>({ state: 'idle' });
+  const info = sectors?.get(symbol);
   const [sortBy, setSortBy] = useState<SortBy>('time');
   const [minAbs, setMinAbs] = useState(0);
   const [desc, setDesc] = useState(true);
@@ -60,6 +63,12 @@ function SingleEtf() {
                 <option key={e.symbol} value={e.symbol}>{e.symbol} · {e.name}</option>
               ))}
             </select>
+            {info && (
+              <span className="rounded-full border border-slate-700 px-2.5 py-1 text-xs text-slate-300" title={info.index}>
+                Sector: <span className="font-medium text-emerald-300">{info.sector}</span>
+                <span className="text-slate-500"> · {info.index}</span>
+              </span>
+            )}
             <button
               type="button"
               onClick={() => void execute()}
@@ -92,7 +101,7 @@ function SingleEtf() {
               ))}
             </div>
             <p className="text-xs text-slate-500">
-              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. NAV is the end-of-day NAV on the entry / exit date, with the close’s premium (+) or discount (−) to it in brackets. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
+              {run.symbol}{sectors?.get(run.symbol) ? ` · ${sectors.get(run.symbol)!.sector}` : ''} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. NAV is the end-of-day NAV on the entry / exit date, with the close’s premium (+) or discount (−) to it in brackets. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm">

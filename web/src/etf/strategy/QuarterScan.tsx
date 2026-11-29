@@ -3,6 +3,7 @@ import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type QuarterResult, type StrategyOutcome } from './momentum';
 import { hitCell, navCell, tone } from './cells';
+import { useSectors } from './sector';
 
 interface Loaded {
   symbol: string;
@@ -10,7 +11,7 @@ interface Loaded {
   out: StrategyOutcome;
 }
 type State = { phase: 'loading'; done: number; total: number } | { phase: 'error'; message: string } | { phase: 'ready'; etfs: Loaded[]; failed: number };
-type SortKey = 'ret' | 'sym';
+type SortKey = 'ret' | 'sym' | 'sec';
 
 const CONCURRENCY = 8;
 
@@ -19,6 +20,8 @@ export default function QuarterScan() {
   const [quarter, setQuarter] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('ret');
   const [desc, setDesc] = useState(true);
+  const [sectorFilter, setSectorFilter] = useState('');
+  const sectors = useSectors();
 
   useEffect(() => {
     const ac = new AbortController();
@@ -71,11 +74,16 @@ export default function QuarterScan() {
     const r: { etf: Loaded; q: QuarterResult }[] = [];
     for (const etf of state.etfs) {
       const q = etf.out.quarters.find((x) => x.startMonth === selected);
-      if (q) r.push({ etf, q });
+      if (q && (!sectorFilter || sectors?.get(etf.symbol)?.sector === sectorFilter)) r.push({ etf, q });
     }
-    r.sort((a, b) => (sortKey === 'ret' ? a.q.pct - b.q.pct : a.etf.symbol.localeCompare(b.etf.symbol)));
+    const sec = (x: Loaded) => sectors?.get(x.symbol)?.sector ?? '';
+    r.sort((a, b) =>
+      sortKey === 'ret' ? a.q.pct - b.q.pct : sortKey === 'sec' ? sec(a.etf).localeCompare(sec(b.etf)) || b.q.pct - a.q.pct : a.etf.symbol.localeCompare(b.etf.symbol),
+    );
     return desc ? r.reverse() : r;
-  }, [state, selected, sortKey, desc]);
+  }, [state, selected, sortKey, desc, sectorFilter, sectors]);
+
+  const sectorOptions = useMemo(() => (sectors ? [...new Set([...sectors.values()].map((s) => s.sector))].sort() : []), [sectors]);
 
   if (state.phase === 'error') return <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{state.message}</p>;
   if (state.phase === 'loading')
@@ -112,6 +120,22 @@ export default function QuarterScan() {
               <option key={q.key} value={q.key}>{q.label}{i === 0 ? ' (latest)' : ''}</option>
             ))}
           </select>
+          {sectorOptions.length > 0 && (
+            <>
+              <label htmlFor="sector" className="ml-2 text-sm text-slate-400">Sector</label>
+              <select
+                id="sector"
+                value={sectorFilter}
+                onChange={(e) => setSectorFilter(e.target.value)}
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500"
+              >
+                <option value="">All sectors</option>
+                {sectorOptions.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </>
+          )}
         </div>
       </section>
 
@@ -138,6 +162,7 @@ export default function QuarterScan() {
           <thead className="bg-slate-900 text-left text-xs text-slate-400">
             <tr>
               <th className="px-2 py-2 sm:px-3">{sortBtn('sym', 'ETF')}</th>
+              <th className="px-2 py-2 sm:px-3">{sortBtn('sec', 'Sector')}</th>
               <th className="px-2 py-2 sm:px-3">Entry</th>
               <th className="px-2 py-2 sm:px-3">Exit</th>
               <th className="px-2 py-2 sm:px-3">NAV @ entry (prem/disc)</th>
@@ -154,6 +179,7 @@ export default function QuarterScan() {
             {rows.map(({ etf, q }) => (
               <tr key={etf.symbol} className="border-t border-slate-800/70 hover:bg-slate-900/50">
                 <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3" title={etf.name}>{etf.symbol}</td>
+                <td className="px-2 py-1.5 text-slate-300 sm:px-3" title={sectors?.get(etf.symbol)?.index}>{sectors?.get(etf.symbol)?.sector ?? '–'}</td>
                 <td className="px-2 py-1.5 text-slate-400 sm:px-3">{q.entryDate} · {inr(q.entry)}</td>
                 <td className="px-2 py-1.5 text-slate-400 sm:px-3">{q.exitDate} · {inr(q.exit)}</td>
                 <td className="px-2 py-1.5 sm:px-3">{navCell(q.entryNav)}</td>
