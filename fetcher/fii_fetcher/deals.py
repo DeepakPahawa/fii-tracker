@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta
 from typing import Dict, Iterable, List, Optional, Set
 
 from .flows import _iso, _num, trading_days_back
-from .http import PoliteClient
+from .http import BlockedError, PoliteClient
 
 log = logging.getLogger(__name__)
 
@@ -165,6 +165,113 @@ def fetch_delivery(client: PoliteClient, have: Iterable[str], days: int, symbols
             log.warning("delivery %s: file did not look like a bhavcopy", d)
             continue
         out[parsed["date"]] = parsed["rows"]
+    return out
+
+
+# ------------------------------------------------------------------------ ETF volume
+
+ETF_API = f"{BASE}/api/etf"
+ETF_PAGE = f"{BASE}/market-data/exchange-traded-funds-etf"
+YAHOO_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}.NS?range={rng}&interval=1d"
+LIQUID_MIN_QTY = 500_000
+LIQUID_MIN_CR = 2.0
+
+
+def parse_etf_snapshot(doc: dict) -> List[Dict]:
+    """NSE /api/etf -> [{symbol, assets, qty, value_cr, ltp}], one row per ETF."""
+    out = []
+    for d in (doc or {}).get("data", []):
+        sym = str(d.get("symbol") or "").strip()
+        qty, val = _num(d.get("qty")), _num(d.get("trdVal"))
+        if sym:
+            out.append({"symbol": sym, "assets": str(d.get("assets") or "").strip(), "qty": int(qty or 0),
+                        "value_cr": round((val or 0) / 1e7, 2), "ltp": _num(d.get("ltP"))})
+    return out
+
+
+def fetch_etf_snapshot(client: PoliteClient) -> Dict:
+    client.get(ETF_PAGE, accept="text/html")  # session cookie
+    return client.get(ETF_API, referer=ETF_PAGE, accept="application/json").json()
+
+
+def parse_etf_bhavcopy(text: str, symbols: Set[str]) -> Dict:
+    """-> {"date": iso, "rows": {SYMBOL: [traded_qty, turnover_lacs, close, trades]}} for the given ETFs."""
+    rd = csv.reader(io.StringIO(text.lstrip("\ufeff")))
+    head = [h.strip().upper() for h in next(rd, [])]
+    idx = {h: i for i, h in enumerate(head)}
+    need = ("SYMBOL", "SERIES", "DATE1", "CLOSE_PRICE", "TTL_TRD_QNTY", "TURNOVER_LACS", "NO_OF_TRADES")
+    if any(k not in idx for k in need):
+        return {}
+    day: Optional[str] = None
+    rows: Dict[str, List] = {}
+    for r in rd:
+        if len(r) < len(head):
+            continue
+        r = [c.strip() for c in r]
+        sym = r[idx["SYMBOL"]]
+        if sym not in symbols or r[idx["SERIES"]] not in ("EQ", "BE"):
+            continue
+        day = day or _iso(r[idx["DATE1"]])
+        qty, lacs, close, trades = (_num(r[idx[k]]) for k in ("TTL_TRD_QNTY", "TURNOVER_LACS", "CLOSE_PRICE", "NO_OF_TRADES"))
+        if qty is None or lacs is None:
+            continue
+        rows[sym] = [int(qty), lacs, close, int(trades or 0)]
+    return {"date": day, "rows": rows} if day and rows else {}
+
+
+def fetch_etf_volume(client: PoliteClient, have: Iterable[str], days: int, symbols: Set[str], today: Optional[date] = None) -> Dict[str, Dict]:
+    """Official per-ETF volume and traded value from the NSE bhavcopy. Skips days already stored."""
+    have = set(have)
+    out: Dict[str, Dict] = {}
+    for d in trading_days_back(today or date.today(), days):
+        if d.isoformat() in have:
+            continue
+        try:
+            resp = client.get(BHAV_URL.format(ddmmyyyy=d.strftime("%d%m%Y")), accept="text/csv,*/*")
+        except BlockedError:
+            raise
+        except Exception as exc:
+            log.info("etfvol %s: not available (%s)", d, str(exc)[:80])
+            continue
+        parsed = parse_etf_bhavcopy(resp.text, symbols)
+        if not parsed:
+            log.warning("etfvol %s: file did not look like a bhavcopy", d)
+            continue
+        out[parsed["date"]] = parsed["rows"]
+    return out
+
+
+def parse_yahoo_volume(doc: dict, symbol: str) -> Dict[str, List]:
+    """Yahoo chart JSON -> {iso_date: [qty, value_lacs, close, None, 1]}. Value = close x volume, so it is an
+    estimate (the last element, 1, marks it); NSE's own turnover is only in the bhavcopy."""
+    res = (((doc or {}).get("chart") or {}).get("result") or [None])[0]
+    if not res or not res.get("timestamp"):
+        return {}
+    q = res["indicators"]["quote"][0]
+    out = {}
+    for i, t in enumerate(res["timestamp"]):
+        c, v = q["close"][i], q["volume"][i]
+        if c is None or v is None or v <= 0:
+            continue
+        day = datetime.utcfromtimestamp(t + 19800).strftime("%Y-%m-%d")
+        out[day] = [int(v), round(c * v / 1e5, 2), round(c, 2), None, 1]
+    return out
+
+
+def fetch_etf_volume_yahoo(client: PoliteClient, have: Dict[str, Dict], symbols: Iterable[str], days: int) -> Dict[str, Dict]:
+    """Fallback when NSE refuses us: fill the days we do not have, per symbol, from Yahoo (approximate value)."""
+    cutoff = (date.today() - timedelta(days=days)).isoformat()
+    rng = "1mo" if days <= 28 else "3mo" if days <= 85 else "1y"
+    out: Dict[str, Dict] = {}
+    for sym in symbols:
+        try:
+            doc = client.get(YAHOO_CHART.format(sym=sym, rng=rng), accept="application/json").json()
+        except Exception as exc:
+            log.info("etfvol yahoo %s: %s", sym, str(exc)[:80])
+            continue
+        for day, row in parse_yahoo_volume(doc, sym).items():
+            if day >= cutoff and sym not in have.get(day, {}):
+                out.setdefault(day, {})[sym] = row
     return out
 
 

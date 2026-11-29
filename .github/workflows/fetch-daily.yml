@@ -67,6 +67,16 @@ jobs:
         working-directory: fetcher
         run: python -m fii_fetcher delivery --days 7
 
+      # Volume and traded value for every NSE ETF. Falls back to Yahoo (value = close x volume,
+      # flagged estimate) for the liquid ETFs if NSE blocks the runner; NSE rows replace estimates later.
+      - name: ETF volume and traded value
+        id: etfvol
+        continue-on-error: true
+        working-directory: fetcher
+        run: |
+          python -m fii_fetcher etf-universe || echo "etf-universe not refreshed; using the committed list"
+          python -m fii_fetcher etfvol --days 7
+
       - name: Substantial-holder filings
         id: sast
         continue-on-error: true
@@ -76,10 +86,10 @@ jobs:
       - name: Commit data
         run: |
           .github/scripts/commit-data.sh "data: daily market feeds $(date -u +%F)" \
-            web/public/data/flows.json web/public/data/deals web/public/data/delivery web/public/data/sast
+            web/public/data/flows.json web/public/data/deals web/public/data/delivery web/public/data/sast web/public/data/etf-volume web/public/data/etf-universe.json
 
       - name: Report failed feeds
-        if: steps.flows.outcome == 'failure' || steps.deals.outcome == 'failure' || steps.delivery.outcome == 'failure' || steps.sast.outcome == 'failure'
+        if: steps.flows.outcome == 'failure' || steps.deals.outcome == 'failure' || steps.delivery.outcome == 'failure' || steps.sast.outcome == 'failure' || steps.etfvol.outcome == 'failure'
         run: |
-          echo "flows=${{ steps.flows.outcome }} deals=${{ steps.deals.outcome }} delivery=${{ steps.delivery.outcome }} sast=${{ steps.sast.outcome }}"
+          echo "flows=${{ steps.flows.outcome }} deals=${{ steps.deals.outcome }} delivery=${{ steps.delivery.outcome }} sast=${{ steps.sast.outcome }} etfvol=${{ steps.etfvol.outcome }}"
           exit 1

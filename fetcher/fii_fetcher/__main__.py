@@ -9,6 +9,8 @@
   import-nsdl    merge a NSDL FPI Monitor CSV into flows.json
   deals          bulk + block deals                -> deals/YYYY-MM.json
   delivery       delivery volume / % per stock     -> delivery/YYYY-MM.json
+  etf-universe   every NSE-listed ETF + liquid flag -> etf-universe.json
+  etfvol         daily volume + traded value / ETF  -> etf-volume/YYYY-MM.json
   sast           Reg 29 substantial-holder filings -> sast/YYYY-MM.json
   all            universe + fetch + summarize
 """
@@ -230,6 +232,46 @@ def cmd_delivery(args, store: Store, client: PoliteClient) -> None:
     log.info("delivery: %d new days", len(new))
 
 
+def cmd_etf_universe(args, store: Store, client: PoliteClient) -> None:
+    rows = deals_mod.parse_etf_snapshot(deals_mod.fetch_etf_snapshot(client))
+    if len(rows) < 50:
+        raise SystemExit(f"etf-universe: only {len(rows)} ETFs in the NSE snapshot; not overwriting")
+    for r in rows:
+        r["liquid"] = r["qty"] >= deals_mod.LIQUID_MIN_QTY and r["value_cr"] > deals_mod.LIQUID_MIN_CR
+    rows.sort(key=lambda r: (-r["value_cr"], r["symbol"]))
+    store._write(store.out / "etf-universe.json", {"asOf": date.today().isoformat(), "etfs": [
+        {"symbol": r["symbol"], "assets": r["assets"], "liquid": r["liquid"], "qty": r["qty"], "valueCr": r["value_cr"]} for r in rows]}, compact=False)
+    log.info("etf-universe: %d ETFs, %d liquid", len(rows), sum(r["liquid"] for r in rows))
+
+
+def cmd_etfvol(args, store: Store, client: PoliteClient) -> None:
+    uni = store._read(store.out / "etf-universe.json", {}).get("etfs", [])
+    if not uni:
+        raise SystemExit("etfvol: run etf-universe first")
+    symbols = {u["symbol"] for u in uni}
+    liquid = [u["symbol"] for u in uni if u["liquid"]]
+    months = sorted({(date.today() - timedelta(days=d)).strftime("%Y-%m") for d in range(0, args.days + 1)})
+    docs = {m: store.read_month("etf-volume", m, {}) for m in months}
+    have = {d: rows for doc in docs.values() for d, rows in doc.items()}
+    try:
+        new = deals_mod.fetch_etf_volume(client, have, args.days, symbols)
+        src = "nse"
+    except BlockedError as exc:
+        log.warning("%s; falling back to Yahoo for the %d liquid ETFs (value = close x volume, flagged est)", exc, len(liquid))
+        new = deals_mod.fetch_etf_volume_yahoo(PoliteClient(delay=0.3), have, liquid, args.days)
+        src = "yahoo"
+    for d, rows in new.items():
+        month = deals_mod.month_key(d)
+        doc = docs.get(month) or store.read_month("etf-volume", month, {})
+        # official NSE rows replace earlier estimates; estimates never overwrite official rows
+        doc.setdefault(d, {}).update(rows)
+        docs[month] = doc
+    for month, doc in docs.items():
+        if doc:
+            store.write_month("etf-volume", month, doc)
+    log.info("etfvol (%s): %d new days", src, len(new))
+
+
 def cmd_sast(args, store: Store, client: PoliteClient) -> None:
     to = date.today()
     rows = deals_mod.fetch_sast(client, to - timedelta(days=args.days), to)
@@ -279,6 +321,9 @@ def main(argv: Optional[List[str]] = None) -> None:
     for name in ("delivery", "sast"):
         sp = sub.add_parser(name)
         sp.add_argument("--days", type=int, default=30, help="look back this many calendar days (default 30)")
+    sp = sub.add_parser("etfvol")
+    sp.add_argument("--days", type=int, default=30, help="look back this many calendar days (default 30)")
+    sub.add_parser("etf-universe")
     sub.add_parser("deals")
     sp = sub.add_parser("import-nsdl")
     sp.add_argument("file", help="CSV: date, category, gross_purchases, gross_sales, net")
@@ -286,7 +331,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(levelname)s %(message)s")
     store = Store(Path(args.out))
-    needs_net = args.cmd in ("universe", "fetch", "all", "flows", "deals", "delivery", "sast")
+    needs_net = args.cmd in ("universe", "fetch", "all", "flows", "deals", "delivery", "sast", "etf-universe", "etfvol")
     client = PoliteClient(delay=args.delay) if needs_net else None
     try:
         if args.cmd == "all":
@@ -305,6 +350,8 @@ def main(argv: Optional[List[str]] = None) -> None:
                 "deals": cmd_deals,
                 "delivery": cmd_delivery,
                 "sast": cmd_sast,
+                "etf-universe": cmd_etf_universe,
+                "etfvol": cmd_etfvol,
             }[args.cmd](args, store, client)
     except BlockedError as exc:
         log.error("%s", exc)
