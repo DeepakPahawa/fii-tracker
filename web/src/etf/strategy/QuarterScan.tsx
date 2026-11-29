@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type QuarterResult, type StrategyOutcome } from './momentum';
-import { hitCell, HoverTip, navTitle, RsiBadge, tone } from './cells';
+import { hitCell, HoverTip, navTitle, RsiBadge, stGap, tone } from './cells';
 import { multiSort, promote, SortBuilder, type SortLevel } from './sortLevels';
 import { useSectors } from './sector';
 
@@ -84,7 +84,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
       if (q && (!sectorFilter || sectors?.get(etf.symbol)?.sector === sectorFilter)) r.push({ etf, q });
     }
     return multiSort(r, [...levels, { key: 'ret', desc: true }], (x, k) =>
-      k === 'ret' ? x.q.pct : k === 'st' ? (x.q.trend ? Number(x.q.trend.bull) : null) : k === 'rsi' ? (x.q.rsi == null ? null : Number(x.q.rsi >= 50)) : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
+      k === 'ret' ? x.q.pct : k === 'st' ? stGap(x.q.exit, x.q.trend) : k === 'rsi' ? x.q.rsi : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
     );
   }, [state, selected, levels, sectorFilter, sectors]);
 
@@ -194,7 +194,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
                 <td className="px-2 py-1.5 sm:px-3">
                   {q.trend ? (
                     <span className={`rounded px-1.5 py-0.5 font-medium ${q.trend.bull ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
-                      {q.trend.bull ? 'Bullish' : 'Bearish'} <span className="font-normal opacity-70">· ST {inr(q.trend.value)}</span>
+                      {q.trend.bull ? 'Bullish' : 'Bearish'} <span className="font-normal opacity-70">· ST {inr(q.trend.value)} · {signed(stGap(q.exit, q.trend)!)}% from line</span>
                     </span>
                   ) : (
                     <span className="text-slate-600">–</span>

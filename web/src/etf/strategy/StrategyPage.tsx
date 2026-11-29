@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentum';
-import { hitCell, HoverTip, navTitle, RsiBadge, tone } from './cells';
+import { hitCell, HoverTip, navTitle, RsiBadge, stGap, tone } from './cells';
 import { multiSort, promote, SortBuilder, type SortLevel } from './sortLevels';
 import QuarterScan from './QuarterScan';
 import { useSectors } from './sector';
@@ -46,7 +46,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
     const q = run.out.quarters.filter((x) => Math.abs(x.pct) >= minAbs);
-    return multiSort(q, [...levels, { key: 'time', desc: true }], (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? (x.trend ? Number(x.trend.bull) : null) : x.rsi == null ? null : Number(x.rsi >= 50)));
+    return multiSort(q, [...levels, { key: 'time', desc: true }], (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? stGap(x.exit, x.trend) : x.rsi));
   }, [run, levels, minAbs]);
 
   const sortBtn = (k: SortBy, label: string) => (
@@ -162,7 +162,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                       <td className="px-2 py-1.5 sm:px-3">
                         {q.trend ? (
                           <span className={`rounded px-1.5 py-0.5 font-medium ${q.trend.bull ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
-                            {q.trend.bull ? 'Bullish' : 'Bearish'} <span className="font-normal opacity-70">· ST {inr(q.trend.value)}</span>
+                            {q.trend.bull ? 'Bullish' : 'Bearish'} <span className="font-normal opacity-70">· ST {inr(q.trend.value)} · {signed(stGap(q.exit, q.trend)!)}% from line</span>
                           </span>
                         ) : (
                           <span className="text-slate-600">–</span>

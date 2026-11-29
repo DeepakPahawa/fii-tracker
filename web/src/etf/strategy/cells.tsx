@@ -60,3 +60,6 @@ export function RsiBadge({ rsi }: { rsi: number | null }) {
     </span>
   );
 }
+
+/** How far the exit close sits above (+) or below (−) the Supertrend line, in %. Positive = Bullish, so it orders Bullish above Bearish by strength. */
+export const stGap = (exit: number, trend: { value: number } | null) => (trend ? ((exit - trend.value) / exit) * 100 : null);
