@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type QuarterResult, type StrategyOutcome } from './momentum';
-import { hitCell, HoverTip, navTitle, tone } from './cells';
+import { hitCell, HoverTip, navTitle, RsiBadge, tone } from './cells';
+import { multiSort, promote, SortBuilder, type SortLevel } from './sortLevels';
 import { useSectors } from './sector';
 
 interface Loaded {
@@ -11,15 +12,21 @@ interface Loaded {
   out: StrategyOutcome;
 }
 type State = { phase: 'loading'; done: number; total: number } | { phase: 'error'; message: string } | { phase: 'ready'; etfs: Loaded[]; failed: number };
-type SortKey = 'ret' | 'sym' | 'sec';
+type SortKey = 'ret' | 'sym' | 'sec' | 'st' | 'rsi';
+const SORT_OPTIONS: { key: SortKey; label: string; hint?: string }[] = [
+  { key: 'ret', label: 'Return' },
+  { key: 'st', label: 'Supertrend', hint: 'High → Low puts Bullish first' },
+  { key: 'rsi', label: 'RSI', hint: 'High → Low puts the highest RSI (Bullish) first' },
+  { key: 'sec', label: 'Sector' },
+  { key: 'sym', label: 'ETF name' },
+];
 
 const CONCURRENCY = 8;
 
 export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string) => void }) {
   const [state, setState] = useState<State>({ phase: 'loading', done: 0, total: 0 });
   const [quarter, setQuarter] = useState('');
-  const [sortKey, setSortKey] = useState<SortKey>('ret');
-  const [desc, setDesc] = useState(true);
+  const [levels, setLevels] = useState<SortLevel<SortKey>[]>([{ key: 'ret', desc: true }]);
   const [sectorFilter, setSectorFilter] = useState('');
   const sectors = useSectors();
 
@@ -76,12 +83,10 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
       const q = etf.out.quarters.find((x) => x.startMonth === selected);
       if (q && (!sectorFilter || sectors?.get(etf.symbol)?.sector === sectorFilter)) r.push({ etf, q });
     }
-    const sec = (x: Loaded) => sectors?.get(x.symbol)?.sector ?? '';
-    r.sort((a, b) =>
-      sortKey === 'ret' ? a.q.pct - b.q.pct : sortKey === 'sec' ? sec(a.etf).localeCompare(sec(b.etf)) || b.q.pct - a.q.pct : a.etf.symbol.localeCompare(b.etf.symbol),
+    return multiSort(r, levels, (x, k) =>
+      k === 'ret' ? x.q.pct : k === 'st' ? (x.q.trend ? Number(x.q.trend.bull) : null) : k === 'rsi' ? x.q.rsi : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
     );
-    return desc ? r.reverse() : r;
-  }, [state, selected, sortKey, desc, sectorFilter, sectors]);
+  }, [state, selected, levels, sectorFilter, sectors]);
 
   const sectorOptions = useMemo(() => (sectors ? [...new Set([...sectors.values()].map((s) => s.sector))].sort() : []), [sectors]);
 
@@ -97,9 +102,9 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
   const wins = rows.filter((r) => r.q.gain > 0).length;
   const avg = rows.length ? rows.reduce((s, r) => s + r.q.pct, 0) / rows.length : 0;
   const inProgress = rows.some((r) => r.q.inProgress);
-  const sortBtn = (k: SortKey, label: string) => (
-    <button type="button" onClick={() => (sortKey === k ? setDesc(!desc) : (setSortKey(k), setDesc(true)))} className="hover:text-slate-100">
-      {label}{sortKey === k ? (desc ? ' ↓' : ' ↑') : ''}
+  const sortBtn = (k: SortKey, label: string, defaultDesc = true) => (
+    <button type="button" onClick={() => setLevels(promote(levels, k, defaultDesc))} className="hover:text-slate-100">
+      {label}{levels[0]?.key === k ? (levels[0].desc ? ' ↓' : ' ↑') : ''}
     </button>
   );
 
@@ -137,6 +142,9 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
             </>
           )}
         </div>
+        <div className="mt-3">
+          <SortBuilder options={SORT_OPTIONS} levels={levels} onChange={setLevels} />
+        </div>
       </section>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -153,7 +161,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
         ))}
       </div>
       <p className="text-xs text-slate-500">
-        Entry = close before the quarter starts, exit = close of its last trading day{inProgress ? ' (this quarter is still in progress, so exit is the latest close)' : ''}. Days to +X% and Supertrend are measured from the exit close, as on the single-ETF view.
+        Entry = close before the quarter starts, exit = close of its last trading day{inProgress ? ' (this quarter is still in progress, so exit is the latest close)' : ''}. Days to +X%, Supertrend and RSI (14; Bullish at 50 or above, Bearish below) are measured from the exit close, as on the single-ETF view.
         {state.failed > 0 && ` ${state.failed} ETF(s) skipped (no usable history).`}
       </p>
 
@@ -161,13 +169,14 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
         <table className="w-full whitespace-nowrap text-xs sm:text-sm">
           <thead className="bg-slate-900 text-left text-xs text-slate-400">
             <tr>
-              <th className="px-2 py-2 sm:px-3">{sortBtn('sym', 'ETF')}</th>
-              <th className="px-2 py-2 sm:px-3">{sortBtn('sec', 'Sector')}</th>
+              <th className="px-2 py-2 sm:px-3">{sortBtn('sym', 'ETF', false)}</th>
+              <th className="px-2 py-2 sm:px-3">{sortBtn('sec', 'Sector', false)}</th>
               <th className="px-2 py-2 sm:px-3">Entry</th>
               <th className="px-2 py-2 sm:px-3">Exit</th>
               <th className="px-2 py-2 text-right sm:px-3">Gain / loss (₹)</th>
               <th className="px-2 py-2 text-right sm:px-3">{sortBtn('ret', 'Return')}</th>
-              <th className="px-2 py-2 sm:px-3">Supertrend (Daily)</th>
+              <th className="px-2 py-2 sm:px-3">{sortBtn('st', 'Supertrend (Daily)')}</th>
+              <th className="px-2 py-2 sm:px-3">{sortBtn('rsi', 'RSI (Daily, 14)')}</th>
               {TARGETS.map((t) => (
                 <th key={t} className="px-2 py-2 text-right sm:px-3">Days to +{t}%</th>
               ))}
@@ -191,6 +200,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
                     <span className="text-slate-600">–</span>
                   )}
                 </td>
+                <td className="px-2 py-1.5 sm:px-3"><RsiBadge rsi={q.rsi} /></td>
                 {TARGETS.map((t) => (
                   <td key={t} className="px-2 py-1.5 text-right sm:px-3">{hitCell(q.hits[t])}</td>
                 ))}

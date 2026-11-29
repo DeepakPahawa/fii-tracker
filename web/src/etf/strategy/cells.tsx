@@ -48,3 +48,15 @@ export function HoverTip({ text, children }: { text: string; children: ReactNode
     </span>
   );
 }
+
+/** RSI value with its read: bullish at 50 or above, bearish below (70+ / 30- noted as overbought / oversold). */
+export function RsiBadge({ rsi }: { rsi: number | null }) {
+  if (rsi == null) return <span className="text-slate-600">–</span>;
+  const bull = rsi >= 50;
+  const note = rsi >= 70 ? 'overbought' : rsi <= 30 ? 'oversold' : '';
+  return (
+    <span className={`rounded px-1.5 py-0.5 font-medium ${bull ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
+      {bull ? 'Bullish' : 'Bearish'} <span className="font-normal opacity-70">· RSI {rsi.toFixed(1)}{note && ` · ${note}`}</span>
+    </span>
+  );
+}

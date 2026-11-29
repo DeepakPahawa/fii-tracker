@@ -14,6 +14,7 @@ export interface Hit {
 
 export const ST_PERIOD = 10;
 export const ST_MULT = 3;
+export const RSI_PERIOD = 14;
 
 export interface SupertrendPoint {
   /** Supertrend line value. */
@@ -44,6 +45,8 @@ export interface QuarterResult {
   exitNav: NavPoint | null;
   /** Daily Supertrend on the exit date (the quarter's last trading day); null during the indicator warm-up. */
   trend: SupertrendPoint | null;
+  /** Daily RSI (14, Wilder) on the exit date; null during the warm-up. Bullish at 50 or above, bearish below. */
+  rsi: number | null;
   /** Buying at this quarter's exit close: first day the daily high reached +10/15/20%, or null if not (yet) reached. */
   hits: Record<Target, Hit | null>;
 }
@@ -85,6 +88,7 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
   const lastMonthComplete = lastDate.getUTCDate() >= endOfLast - 3;
 
   const st = supertrend(rows);
+  const rs = rsiSeries(rows);
   const quarters: QuarterResult[] = [];
   for (let s = firstMonth + 1; s + 2 <= lastMonth; s++) {
     const entryRow = lastOfMonth.get(s - 1) ?? findBefore(rows, s);
@@ -104,6 +108,7 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
       entryNav: navOf(entryRow),
       exitNav: navOf(exitRow),
       trend: st[lastIdx.get(s + 2)!],
+      rsi: rs[lastIdx.get(s + 2)!],
       hits: timeToTargets(rows, lastIdx.get(s + 2)!),
     });
   }
@@ -181,6 +186,30 @@ export function supertrend(rows: HRow[], period = ST_PERIOD, mult = ST_MULT): (S
     }
     prevSt = bull ? fl : fu;
     out[i] = { value: prevSt, bull };
+  }
+  return out;
+}
+
+/** RSI on daily closes with Wilder's smoothing (TradingView default, period 14). Null until `period` changes exist. */
+export function rsiSeries(rows: HRow[], period = RSI_PERIOD): (number | null)[] {
+  const out: (number | null)[] = new Array(rows.length).fill(null);
+  let gain = 0;
+  let loss = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const ch = rows[i].c - rows[i - 1].c;
+    const g = Math.max(ch, 0);
+    const l = Math.max(-ch, 0);
+    if (i <= period) {
+      gain += g;
+      loss += l;
+      if (i < period) continue;
+      gain /= period;
+      loss /= period;
+    } else {
+      gain = (gain * (period - 1) + g) / period;
+      loss = (loss * (period - 1) + l) / period;
+    }
+    out[i] = loss === 0 ? (gain === 0 ? 50 : 100) : 100 - 100 / (1 + gain / loss);
   }
   return out;
 }

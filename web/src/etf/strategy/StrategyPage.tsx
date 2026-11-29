@@ -2,13 +2,20 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentum';
-import { hitCell, HoverTip, navTitle, tone } from './cells';
+import { hitCell, HoverTip, navTitle, RsiBadge, tone } from './cells';
+import { multiSort, promote, SortBuilder, type SortLevel } from './sortLevels';
 import QuarterScan from './QuarterScan';
 import { useSectors } from './sector';
 import { useEtfList } from './etfList';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
-type SortBy = 'time' | 'pct';
+type SortBy = 'time' | 'pct' | 'st' | 'rsi';
+const SORT_OPTIONS: { key: SortBy; label: string; hint?: string }[] = [
+  { key: 'pct', label: 'Return' },
+  { key: 'st', label: 'Supertrend', hint: 'High → Low puts Bullish first' },
+  { key: 'rsi', label: 'RSI', hint: 'High → Low puts the highest RSI (Bullish) first' },
+  { key: 'time', label: 'Quarter (date)' },
+];
 
 function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbol: (s: string) => void; runRequest: number }) {
   const sectors = useSectors();
@@ -16,9 +23,8 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   const latest = useRef(0);
   const [run, setRun] = useState<Run>({ state: 'idle' });
   const info = sectors?.get(symbol);
-  const [sortBy, setSortBy] = useState<SortBy>('time');
+  const [levels, setLevels] = useState<SortLevel<SortBy>[]>([{ key: 'time', desc: true }]);
   const [minAbs, setMinAbs] = useState(0);
-  const [desc, setDesc] = useState(true);
 
   const execute = async () => {
     const id = ++latest.current;
@@ -40,13 +46,12 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
     const q = run.out.quarters.filter((x) => Math.abs(x.pct) >= minAbs);
-    q.sort((a, b) => (sortBy === 'time' ? a.startMonth.localeCompare(b.startMonth) : a.pct - b.pct));
-    return desc ? q.reverse() : q;
-  }, [run, sortBy, desc, minAbs]);
+    return multiSort(q, levels, (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? (x.trend ? Number(x.trend.bull) : null) : x.rsi));
+  }, [run, levels, minAbs]);
 
   const sortBtn = (k: SortBy, label: string) => (
-    <button type="button" onClick={() => (sortBy === k ? setDesc(!desc) : (setSortBy(k), setDesc(true)))} className="hover:text-slate-100">
-      {label}{sortBy === k ? (desc ? ' ↓' : ' ↑') : ''}
+    <button type="button" onClick={() => setLevels(promote(levels, k))} className="hover:text-slate-100">
+      {label}{levels[0]?.key === k ? (levels[0].desc ? ' ↓' : ' ↑') : ''}
     </button>
   );
 
@@ -109,7 +114,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
               ))}
             </div>
             <p className="text-xs text-slate-500">
-              {run.symbol}{sectors?.get(run.symbol) ? ` · ${sectors.get(run.symbol)!.sector}` : ''} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. Hover an entry or exit cell to see that day’s NAV and the close’s premium / discount to it. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
+              {run.symbol}{sectors?.get(run.symbol) ? ` · ${sectors.get(run.symbol)!.sector}` : ''} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. Hover an entry or exit cell to see that day’s NAV and the close’s premium / discount to it. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. RSI is the daily 14-period RSI on the same date: Bullish at 50 or above, Bearish below (70+ overbought, 30 or below oversold). “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -128,6 +133,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
               </div>
               <span className="text-xs text-slate-500">Showing {list.length} of {run.out.quarters.length} quarters</span>
             </div>
+            <SortBuilder options={SORT_OPTIONS} levels={levels} onChange={setLevels} />
 
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">
@@ -138,7 +144,8 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                     <th className="px-2 py-2 sm:px-3">Exit</th>
                     <th className="px-2 py-2 sm:px-3 text-right">Gain / loss (₹)</th>
                     <th className="px-2 py-2 sm:px-3 text-right">{sortBtn('pct', 'Return')}</th>
-                    <th className="px-2 py-2 sm:px-3">Supertrend (Daily)</th>
+                    <th className="px-2 py-2 sm:px-3">{sortBtn('st', 'Supertrend (Daily)')}</th>
+                    <th className="px-2 py-2 sm:px-3">{sortBtn('rsi', 'RSI (Daily, 14)')}</th>
                     {TARGETS.map((t) => (
                       <th key={t} className="px-2 py-2 sm:px-3 text-right">Days to +{t}%</th>
                     ))}
@@ -161,6 +168,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                           <span className="text-slate-600">–</span>
                         )}
                       </td>
+                      <td className="px-2 py-1.5 sm:px-3"><RsiBadge rsi={q.rsi} /></td>
                       {TARGETS.map((t) => (
                         <td key={t} className="whitespace-nowrap px-2 py-1.5 sm:px-3 text-right">{hitCell(q.hits[t])}</td>
                       ))}
