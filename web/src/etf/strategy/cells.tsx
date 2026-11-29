@@ -24,7 +24,7 @@ export function HoverTip({ text, children }: { text: string; children: ReactNode
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const show = (el: HTMLElement) => {
     const r = el.getBoundingClientRect();
-    setPos({ x: r.left, y: r.bottom + 6 });
+    setPos({ x: r.left, y: r.top - 6 });
   };
   return (
     <span
@@ -39,7 +39,7 @@ export function HoverTip({ text, children }: { text: string; children: ReactNode
       {pos && (
         <span
           role="tooltip"
-          style={{ position: 'fixed', left: Math.max(8, Math.min(pos.x, window.innerWidth - 330)), top: pos.y }}
+          style={{ position: 'fixed', left: Math.max(8, Math.min(pos.x, window.innerWidth - 330)), top: pos.y, transform: 'translateY(-100%)' }}
           className="pointer-events-none z-50 whitespace-nowrap rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-100 shadow-lg"
         >
           {text}
