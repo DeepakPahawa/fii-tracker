@@ -203,7 +203,7 @@ export default function StrategyPage() {
         <div role="group" aria-label="View" className="inline-flex rounded-full border border-slate-700 p-0.5">
           <button type="button" aria-pressed={tab === 'single'} onClick={() => show('single')} className={chip(tab === 'single')}>One ETF · all quarters</button>
           <button type="button" aria-pressed={tab === 'scan'} onClick={() => show('scan')} className={chip(tab === 'scan')}>All ETFs · one quarter</button>
-          <button type="button" aria-pressed={tab === 'flip'} onClick={() => show('flip')} className={chip(tab === 'flip')}>Supertrend flip + RSI</button>
+          <button type="button" aria-pressed={tab === 'flip'} onClick={() => show('flip')} className={chip(tab === 'flip')}>EMA 9/26 cross + RSI</button>
         </div>
         {/* Both views stay mounted once opened, so switching back keeps the loaded data and selections. */}
         <div hidden={tab !== 'single'}>

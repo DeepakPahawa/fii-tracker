@@ -37,11 +37,11 @@ export default function FlipStrategy() {
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <h2 className="text-lg font-semibold text-slate-100">Supertrend Flip + RSI Strategy</h2>
+        <h2 className="text-lg font-semibold text-slate-100">EMA 9/26 Cross + RSI Strategy</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
-          <li>Daily Supertrend (ATR 10, multiplier 3) and daily RSI (14).</li>
-          <li>Signal: Supertrend flips from Bearish to Bullish on a day when RSI is above {RSI_MIN}.</li>
-          <li>Entry is that day&apos;s close; compare the close 5, 10 and 20 trading days later.</li>
+          <li>Daily EMA 9, EMA 26 and RSI (14).</li>
+          <li>Signal: EMA 9 crosses above EMA 26 on a day when RSI is above {RSI_MIN}.</li>
+          <li>Entry is that day&apos;s close; compare the close 5, 15, 20 and 30 trading days later.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm text-slate-400" htmlFor="flip-etf">ETF</label>
@@ -63,7 +63,7 @@ export default function FlipStrategy() {
             <p className="text-sm text-slate-400">No signals in this ETF&apos;s history.</p>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {run.out.summary.map((s) => (
                   <div key={s.horizon} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
                     <div className="text-xs text-slate-500">After {s.horizon} trading days · {s.count} signals</div>
@@ -82,7 +82,8 @@ export default function FlipStrategy() {
                         <button type="button" onClick={() => setNewestFirst(!newestFirst)} className="hover:text-slate-100">Signal date {newestFirst ? '↓' : '↑'}</button>
                       </th>
                       <th className="px-2 py-2 text-right sm:px-3">Close</th>
-                      <th className="px-2 py-2 text-right sm:px-3">Supertrend line</th>
+                      <th className="px-2 py-2 text-right sm:px-3">EMA 9</th>
+                      <th className="px-2 py-2 text-right sm:px-3">EMA 26</th>
                       <th className="px-2 py-2 text-right sm:px-3">RSI</th>
                       {HORIZONS.map((h) => (
                         <th key={h} className="px-2 py-2 text-right sm:px-3">After {h} days</th>
@@ -94,7 +95,8 @@ export default function FlipStrategy() {
                       <tr key={s.date} className="border-t border-slate-800/70 hover:bg-slate-900/50">
                         <td className="px-2 py-1.5 text-slate-100 sm:px-3">{s.date}</td>
                         <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{inr(s.price)}</td>
-                        <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{inr(s.stLine)}</td>
+                        <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{inr(s.ema9)}</td>
+                        <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{inr(s.ema26)}</td>
                         <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{s.rsi.toFixed(1)}</td>
                         {HORIZONS.map((h) => (
                           <td key={h} className="px-2 py-1.5 text-right sm:px-3">{cell(s.after[h])}</td>
