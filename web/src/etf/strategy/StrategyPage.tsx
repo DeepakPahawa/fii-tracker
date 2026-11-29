@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentum';
-import { hitCell, navCell, tone } from './cells';
+import { hitCell, navTitle, tone } from './cells';
 import QuarterScan from './QuarterScan';
 import { useSectors } from './sector';
 import { useEtfList } from './etfList';
@@ -109,7 +109,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
               ))}
             </div>
             <p className="text-xs text-slate-500">
-              {run.symbol}{sectors?.get(run.symbol) ? ` · ${sectors.get(run.symbol)!.sector}` : ''} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. NAV is the end-of-day NAV on the entry / exit date, with the close’s premium (+) or discount (−) to it in brackets. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
+              {run.symbol}{sectors?.get(run.symbol) ? ` · ${sectors.get(run.symbol)!.sector}` : ''} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. Hover an entry or exit cell to see that day’s NAV and the close’s premium / discount to it. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -136,8 +136,6 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                     <th className="px-2 py-2 sm:px-3">{sortBtn('time', 'Quarter')}</th>
                     <th className="px-2 py-2 sm:px-3">Entry</th>
                     <th className="px-2 py-2 sm:px-3">Exit</th>
-                    <th className="px-2 py-2 sm:px-3">NAV @ entry (prem/disc)</th>
-                    <th className="px-2 py-2 sm:px-3">NAV @ exit (prem/disc)</th>
                     <th className="px-2 py-2 sm:px-3 text-right">Gain / loss (₹)</th>
                     <th className="px-2 py-2 sm:px-3 text-right">{sortBtn('pct', 'Return')}</th>
                     <th className="px-2 py-2 sm:px-3">Supertrend (Daily)</th>
@@ -150,10 +148,8 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                   {list.map((q) => (
                     <tr key={q.startMonth} className="border-t border-slate-800/70 hover:bg-slate-900/50">
                       <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3">{q.label}{q.inProgress && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-xs text-amber-300">in progress</span>}</td>
-                      <td className="px-2 py-1.5 sm:px-3 text-slate-400">{q.entryDate} · {inr(q.entry)}</td>
-                      <td className="px-2 py-1.5 sm:px-3 text-slate-400">{q.exitDate} · {inr(q.exit)}</td>
-                      <td className="px-2 py-1.5 sm:px-3">{navCell(q.entryNav)}</td>
-                      <td className="px-2 py-1.5 sm:px-3">{navCell(q.exitNav)}</td>
+                      <td className="px-2 py-1.5 sm:px-3 text-slate-400" title={navTitle(q.entry, q.entryNav)}><span className="cursor-help decoration-slate-600 decoration-dotted underline underline-offset-4">{q.entryDate} · {inr(q.entry)}</span></td>
+                      <td className="px-2 py-1.5 sm:px-3 text-slate-400" title={navTitle(q.exit, q.exitNav)}><span className="cursor-help decoration-slate-600 decoration-dotted underline underline-offset-4">{q.exitDate} · {inr(q.exit)}</span></td>
                       <td className={`px-2 py-1.5 sm:px-3 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
                       <td className={`px-2 py-1.5 sm:px-3 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
                       <td className="px-2 py-1.5 sm:px-3">
