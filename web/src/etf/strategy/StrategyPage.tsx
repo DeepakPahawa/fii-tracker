@@ -12,7 +12,7 @@ const tone = (n: number) => (n > 0 ? 'text-emerald-400' : n < 0 ? 'text-rose-400
 const hitCell = (h: Hit | null) =>
   h ? (
     <span className="text-emerald-400">
-      {h.tradingDays} trading d <span className="text-slate-500">({h.calendarDays} cal)</span>
+      {h.tradingDays}d <span className="text-slate-500">({h.calendarDays} cal)</span>
     </span>
   ) : (
     <span className="text-slate-600">not reached</span>
@@ -50,7 +50,7 @@ export default function StrategyPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
-      <div className="mx-auto w-full max-w-[1100px] space-y-4 px-4 py-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[1500px] space-y-4 px-4 py-4 sm:px-6">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Strategy Tester</h1>
@@ -75,7 +75,7 @@ export default function StrategyPage() {
               id="etf"
               value={symbol}
               onChange={(e) => setSymbol(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500"
+              className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 sm:px-3 text-sm text-slate-100 outline-none focus:border-emerald-500"
             >
               {ETF_UNIVERSE.map((e) => (
                 <option key={e.symbol} value={e.symbol}>{e.symbol} · {e.name}</option>
@@ -92,13 +92,13 @@ export default function StrategyPage() {
           </div>
         </section>
 
-        {run.state === 'error' && <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{run.message}</p>}
+        {run.state === 'error' && <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-2 py-2 sm:px-3 text-sm text-rose-300">{run.message}</p>}
 
         {run.state === 'done' && !run.out && <p className="text-sm text-slate-400">Not enough history in {run.symbol} to form a full quarter.</p>}
 
         {run.state === 'done' && run.out && (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {[
                 ['Quarters tested', String(run.out.quarters.length), 'text-slate-100'],
                 ['Profitable', `${run.out.wins} (${run.out.winRate.toFixed(0)}%)`, 'text-emerald-400'],
@@ -134,29 +134,29 @@ export default function StrategyPage() {
             </div>
 
             <div className="overflow-x-auto rounded-xl border border-slate-800">
-              <table className="w-full text-sm">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
                 <thead className="bg-slate-900 text-left text-xs text-slate-400">
                   <tr>
-                    <th className="px-3 py-2">{sortBtn('time', 'Quarter')}</th>
-                    <th className="px-3 py-2">Entry</th>
-                    <th className="px-3 py-2">Exit</th>
-                    <th className="px-3 py-2 text-right">Gain / loss (₹)</th>
-                    <th className="px-3 py-2 text-right">{sortBtn('pct', 'Return')}</th>
+                    <th className="px-2 py-2 sm:px-3">{sortBtn('time', 'Quarter')}</th>
+                    <th className="px-2 py-2 sm:px-3">Entry</th>
+                    <th className="px-2 py-2 sm:px-3">Exit</th>
+                    <th className="px-2 py-2 sm:px-3 text-right">Gain / loss (₹)</th>
+                    <th className="px-2 py-2 sm:px-3 text-right">{sortBtn('pct', 'Return')}</th>
                     {TARGETS.map((t) => (
-                      <th key={t} className="px-3 py-2 text-right">Days to +{t}%</th>
+                      <th key={t} className="px-2 py-2 sm:px-3 text-right">Days to +{t}%</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
                   {list.map((q) => (
                     <tr key={q.startMonth} className="border-t border-slate-800/70 hover:bg-slate-900/50">
-                      <td className="px-3 py-1.5 text-slate-100">{q.label}{q.inProgress && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-xs text-amber-300">in progress</span>}</td>
-                      <td className="px-3 py-1.5 text-slate-400">{q.entryDate} · {inr(q.entry)}</td>
-                      <td className="px-3 py-1.5 text-slate-400">{q.exitDate} · {inr(q.exit)}</td>
-                      <td className={`px-3 py-1.5 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
-                      <td className={`px-3 py-1.5 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
+                      <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3">{q.label}{q.inProgress && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-xs text-amber-300">in progress</span>}</td>
+                      <td className="px-2 py-1.5 sm:px-3 text-slate-400">{q.entryDate} · {inr(q.entry)}</td>
+                      <td className="px-2 py-1.5 sm:px-3 text-slate-400">{q.exitDate} · {inr(q.exit)}</td>
+                      <td className={`px-2 py-1.5 sm:px-3 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
+                      <td className={`px-2 py-1.5 sm:px-3 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
                       {TARGETS.map((t) => (
-                        <td key={t} className="whitespace-nowrap px-3 py-1.5 text-right">{hitCell(q.hits[t])}</td>
+                        <td key={t} className="whitespace-nowrap px-2 py-1.5 sm:px-3 text-right">{hitCell(q.hits[t])}</td>
                       ))}
                     </tr>
                   ))}
