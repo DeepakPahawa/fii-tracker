@@ -3,19 +3,13 @@ import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentum';
 import { hitCell, HoverTip, navTitle, RsiBadge, stGap, tone } from './cells';
-import { multiSort, promote, SortBuilder, type SortLevel } from './sortLevels';
+import { multiSort, promote, type SortLevel } from './sortLevels';
 import QuarterScan from './QuarterScan';
 import { useSectors } from './sector';
 import { useEtfList } from './etfList';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
 type SortBy = 'time' | 'pct' | 'st' | 'rsi';
-const SORT_OPTIONS: { key: SortBy; label: string; trend?: boolean }[] = [
-  { key: 'pct', label: 'Return' },
-  { key: 'st', label: 'Supertrend', trend: true },
-  { key: 'rsi', label: 'RSI', trend: true },
-  { key: 'time', label: 'Quarter (date)' },
-];
 
 function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbol: (s: string) => void; runRequest: number }) {
   const sectors = useSectors();
@@ -133,7 +127,6 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
               </div>
               <span className="text-xs text-slate-500">Showing {list.length} of {run.out.quarters.length} quarters</span>
             </div>
-            <SortBuilder options={SORT_OPTIONS} levels={levels} onChange={setLevels} />
 
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">

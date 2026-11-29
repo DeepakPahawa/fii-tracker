@@ -3,7 +3,7 @@ import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type QuarterResult, type StrategyOutcome } from './momentum';
 import { hitCell, HoverTip, navTitle, RsiBadge, stGap, tone } from './cells';
-import { multiSort, promote, SortBuilder, type SortLevel } from './sortLevels';
+import { multiSort, promote, type SortLevel } from './sortLevels';
 import { useSectors } from './sector';
 
 interface Loaded {
@@ -13,13 +13,6 @@ interface Loaded {
 }
 type State = { phase: 'loading'; done: number; total: number } | { phase: 'error'; message: string } | { phase: 'ready'; etfs: Loaded[]; failed: number };
 type SortKey = 'ret' | 'sym' | 'sec' | 'st' | 'rsi';
-const SORT_OPTIONS: { key: SortKey; label: string; trend?: boolean }[] = [
-  { key: 'ret', label: 'Return' },
-  { key: 'st', label: 'Supertrend', trend: true },
-  { key: 'rsi', label: 'RSI', trend: true },
-  { key: 'sec', label: 'Sector' },
-  { key: 'sym', label: 'ETF name' },
-];
 
 const CONCURRENCY = 8;
 
@@ -141,9 +134,6 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
               </select>
             </>
           )}
-        </div>
-        <div className="mt-3">
-          <SortBuilder options={SORT_OPTIONS} levels={levels} onChange={setLevels} />
         </div>
       </section>
 
