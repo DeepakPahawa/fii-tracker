@@ -5,6 +5,7 @@ import { runEtfMomentumStrategy, TARGETS, type QuarterResult, type StrategyOutco
 import { hitCell, HoverTip, navTitle, RsiBadge, stGap, tone } from './cells';
 import { multiSort, promote, type SortLevel } from './sortLevels';
 import { useSectors } from './sector';
+import { starred } from './etfList';
 
 interface Loaded {
   symbol: string;
@@ -175,7 +176,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
           <tbody>
             {rows.map(({ etf, q }) => (
               <tr key={etf.symbol} className="border-t border-slate-800/70 hover:bg-slate-900/50">
-                <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3" ><button type="button" onClick={() => onOpenEtf(etf.symbol)} title={`${etf.name}: open all quarters for ${etf.symbol}`} className="font-medium text-emerald-300 underline-offset-2 hover:underline">{etf.symbol}</button></td>
+                <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3" ><button type="button" onClick={() => onOpenEtf(etf.symbol)} title={`${etf.name}: open all quarters for ${etf.symbol}`} className="font-medium text-emerald-300 underline-offset-2 hover:underline">{starred(etf.symbol) && <span className="mr-1 text-amber-400">★</span>}{etf.symbol}</button></td>
                 <td className="px-2 py-1.5 text-slate-300 sm:px-3" title={sectors?.get(etf.symbol)?.index}>{sectors?.get(etf.symbol)?.sector ?? '–'}</td>
                 <td className="px-2 py-1.5 text-slate-400 sm:px-3"><HoverTip text={navTitle(q.entry, q.entryNav)}>{q.entryDate} · {inr(q.entry)}</HoverTip></td>
                 <td className="px-2 py-1.5 text-slate-400 sm:px-3"><HoverTip text={navTitle(q.exit, q.exitNav)}>{q.exitDate} · {inr(q.exit)}</HoverTip></td>

@@ -3,7 +3,7 @@ import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { HORIZONS, RSI_MIN, runStRsiFlip, type After, type FlipOutcome } from './stRsiFlip';
 import { tone } from './cells';
-import { useEtfList } from './etfList';
+import EtfSelect from './EtfSelect';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: FlipOutcome };
 
@@ -18,7 +18,6 @@ const cell = (a: After | null) =>
   );
 
 export default function FlipStrategy() {
-  const etfs = useEtfList();
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [run, setRun] = useState<Run>({ state: 'idle' });
   const [newestFirst, setNewestFirst] = useState(true);
@@ -46,11 +45,7 @@ export default function FlipStrategy() {
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm text-slate-400" htmlFor="flip-etf">ETF</label>
-          <select id="flip-etf" value={symbol} onChange={(e) => setSymbol(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500 sm:px-3">
-            {etfs.map((e) => (
-              <option key={e.symbol} value={e.symbol}>{e.symbol} · {e.name}</option>
-            ))}
-          </select>
+          <EtfSelect id="flip-etf" value={symbol} onChange={setSymbol} />
           <button type="button" onClick={() => void execute()} disabled={run.state === 'running'} className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50">
             {run.state === 'running' ? 'Running…' : 'Run strategy'}
           </button>

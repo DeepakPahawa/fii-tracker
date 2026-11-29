@@ -31,3 +31,38 @@ export function useEtfList(): EtfOption[] {
   }, []);
   return list;
 }
+
+/** Starred ETFs (the user's shortlist). */
+export const STARRED = new Set([
+  'SENSEXIETF',
+  'MOLOWVOL',
+  'PSUBNKBEES',
+  'NIFTYQLITY',
+  'CONSUMBEES',
+  'PHARMABEES',
+  'GOLDBEES',
+  'MONIFTY500',
+  'CPSEETF',
+  'SETFGOLD',
+  'HEALTHY',
+  'DIVOPPBEES',
+  'INFRABEES',
+  'NV20BEES',
+  'HDFCBSE500',
+  'QUAL30IETF',
+  'NIFTYBEES',
+  'AUTOBEES',
+  'AXISBNKETF',
+  'MID150BEES',
+  'JUNIORBEES',
+  'MAKEINDIA',
+  'BANKBEES',
+  'ITBEES',
+  'ALPHAETF',
+  'COMMOIETF',
+  'SILVERBEES',
+  'MOMOMENTUM',
+  'MAFANG',
+]);
+export const STAR = '★';
+export const starred = (symbol: string) => STARRED.has(symbol);

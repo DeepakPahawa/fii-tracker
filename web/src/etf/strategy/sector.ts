@@ -29,7 +29,7 @@ const RULES: [RegExp, string][] = [
   [/defence/, 'Defence'],
   [/manufacturing/, 'Manufacturing'],
   [/capital market/, 'Capital Markets'],
-  [/momentum|low vol|quality|alpha|value|dividend/, 'Factor / Strategy'],
+  [/momentum|low ?vol|quality|alpha|value|dividend/, 'Factor / Strategy'],
   [/smallcap/, 'Small Cap'],
   [/midcap/, 'Mid Cap'],
   [/nifty|sensex|bse|s&p/, 'Broad Market'],

@@ -7,14 +7,13 @@ import { multiSort, promote, type SortLevel } from './sortLevels';
 import QuarterScan from './QuarterScan';
 import FlipStrategy from './FlipStrategy';
 import { useSectors } from './sector';
-import { useEtfList } from './etfList';
+import EtfSelect from './EtfSelect';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
 type SortBy = 'time' | 'pct' | 'st' | 'rsi';
 
 function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbol: (s: string) => void; runRequest: number }) {
   const sectors = useSectors();
-  const etfs = useEtfList();
   const latest = useRef(0);
   const [run, setRun] = useState<Run>({ state: 'idle' });
   const info = sectors?.get(symbol);
@@ -61,16 +60,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
           </ol>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <label className="text-sm text-slate-400" htmlFor="etf">ETF</label>
-            <select
-              id="etf"
-              value={symbol}
-              onChange={(e) => setSymbol(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 sm:px-3 text-sm text-slate-100 outline-none focus:border-emerald-500"
-            >
-              {etfs.map((e) => (
-                <option key={e.symbol} value={e.symbol}>{e.symbol} · {e.name}</option>
-              ))}
-            </select>
+            <EtfSelect id="etf" value={symbol} onChange={setSymbol} />
             {info && (
               <span className="rounded-full border border-slate-700 px-2.5 py-1 text-xs text-slate-300" title={info.index}>
                 Sector: <span className="font-medium text-emerald-300">{info.sector}</span>
