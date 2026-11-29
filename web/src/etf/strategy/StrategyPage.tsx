@@ -6,6 +6,7 @@ import { hitCell, HoverTip, navTitle, RsiBadge, stGap, tone } from './cells';
 import { multiSort, promote, type SortLevel } from './sortLevels';
 import QuarterScan from './QuarterScan';
 import FlipStrategy from './FlipStrategy';
+import StarredFlip from './StarredFlip';
 import { useSectors } from './sector';
 import EtfSelect from './EtfSelect';
 
@@ -167,12 +168,13 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   );
 }
 
-type Tab = 'single' | 'scan' | 'flip';
+type Tab = 'single' | 'scan' | 'flip' | 'starred';
 
 export default function StrategyPage() {
   const [tab, setTab] = useState<Tab>('single');
   const [scanOpened, setScanOpened] = useState(false);
   const [flipOpened, setFlipOpened] = useState(false);
+  const [starredOpened, setStarredOpened] = useState(false);
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [runRequest, setRunRequest] = useState(0);
   const openEtf = (s: string) => {
@@ -183,6 +185,7 @@ export default function StrategyPage() {
   const show = (t: Tab) => {
     if (t === 'scan') setScanOpened(true);
     if (t === 'flip') setFlipOpened(true);
+    if (t === 'starred') setStarredOpened(true);
     setTab(t);
   };
   const chip = (active: boolean) =>
@@ -204,6 +207,7 @@ export default function StrategyPage() {
           <button type="button" aria-pressed={tab === 'single'} onClick={() => show('single')} className={chip(tab === 'single')}>One ETF · all quarters</button>
           <button type="button" aria-pressed={tab === 'scan'} onClick={() => show('scan')} className={chip(tab === 'scan')}>All ETFs · one quarter</button>
           <button type="button" aria-pressed={tab === 'flip'} onClick={() => show('flip')} className={chip(tab === 'flip')}>EMA 9/26 cross + RSI</button>
+          <button type="button" aria-pressed={tab === 'starred'} onClick={() => show('starred')} className={chip(tab === 'starred')}>★ Starred ETFs · EMA cross</button>
         </div>
         {/* Both views stay mounted once opened, so switching back keeps the loaded data and selections. */}
         <div hidden={tab !== 'single'}>
@@ -217,6 +221,11 @@ export default function StrategyPage() {
         {flipOpened && (
           <div hidden={tab !== 'flip'}>
             <FlipStrategy />
+          </div>
+        )}
+        {starredOpened && (
+          <div hidden={tab !== 'starred'}>
+            <StarredFlip />
           </div>
         )}
       </div>
