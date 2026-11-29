@@ -1,0 +1,138 @@
+import { useMemo, useState } from 'react';
+import { ETF_UNIVERSE } from '../universe';
+import { loadHistory } from '../analysis/history';
+import { inr, pct, signed } from '../format';
+import { runEtfMomentumStrategy, type StrategyOutcome } from './momentum';
+
+type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
+type SortBy = 'time' | 'pct';
+
+const tone = (n: number) => (n > 0 ? 'text-emerald-400' : n < 0 ? 'text-rose-400' : 'text-slate-400');
+
+export default function StrategyPage() {
+  const [symbol, setSymbol] = useState('PSUBNKBEES');
+  const [run, setRun] = useState<Run>({ state: 'idle' });
+  const [sortBy, setSortBy] = useState<SortBy>('time');
+  const [desc, setDesc] = useState(true);
+
+  const execute = async () => {
+    setRun({ state: 'running' });
+    try {
+      const rows = await loadHistory(symbol);
+      setRun({ state: 'done', symbol, from: rows[0].d, to: rows[rows.length - 1].d, out: runEtfMomentumStrategy(rows) });
+    } catch (e) {
+      setRun({ state: 'error', message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
+  const list = useMemo(() => {
+    if (run.state !== 'done' || !run.out) return [];
+    const q = [...run.out.quarters];
+    q.sort((a, b) => (sortBy === 'time' ? a.startMonth.localeCompare(b.startMonth) : a.pct - b.pct));
+    return desc ? q.reverse() : q;
+  }, [run, sortBy, desc]);
+
+  const sortBtn = (k: SortBy, label: string) => (
+    <button type="button" onClick={() => (sortBy === k ? setDesc(!desc) : (setSortBy(k), setDesc(true)))} className="hover:text-slate-100">
+      {label}{sortBy === k ? (desc ? ' ↓' : ' ↑') : ''}
+    </button>
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
+      <div className="mx-auto w-full max-w-[1100px] space-y-4 px-4 py-4 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Strategy Tester</h1>
+            <p className="mt-0.5 text-sm text-slate-400">Run a strategy over an ETF&apos;s full daily history.</p>
+          </div>
+          <nav className="flex gap-4 text-sm">
+            <a href="#/etf" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← ETF Tracker</a>
+            <a href="#/" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">FII Tracker</a>
+          </nav>
+        </header>
+
+        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          <h2 className="text-lg font-semibold text-slate-100">ETF Momentum Strategy</h2>
+          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
+            <li>Scan the ETF&apos;s entire daily history.</li>
+            <li>A quarter is any 3 consecutive months (Sep–Nov, Aug–Oct, …), so 12 overlapping quarters a year.</li>
+            <li>Buy at the close before the quarter starts, sell at the close of its last trading day; report the gain / loss of each quarter.</li>
+          </ol>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <label className="text-sm text-slate-400" htmlFor="etf">ETF</label>
+            <select
+              id="etf"
+              value={symbol}
+              onChange={(e) => setSymbol(e.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500"
+            >
+              {ETF_UNIVERSE.map((e) => (
+                <option key={e.symbol} value={e.symbol}>{e.symbol} · {e.name}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => void execute()}
+              disabled={run.state === 'running'}
+              className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+            >
+              {run.state === 'running' ? 'Running…' : 'Run strategy'}
+            </button>
+          </div>
+        </section>
+
+        {run.state === 'error' && <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{run.message}</p>}
+
+        {run.state === 'done' && !run.out && <p className="text-sm text-slate-400">Not enough history in {run.symbol} to form a full quarter.</p>}
+
+        {run.state === 'done' && run.out && (
+          <>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {[
+                ['Quarters tested', String(run.out.quarters.length), 'text-slate-100'],
+                ['Profitable', `${run.out.wins} (${run.out.winRate.toFixed(0)}%)`, 'text-emerald-400'],
+                ['Losing', String(run.out.losses), 'text-rose-400'],
+                ['Average quarter', pct(run.out.avgPct), tone(run.out.avgPct)],
+                ['Best / worst', `${pct(run.out.best.pct, 1)} / ${pct(run.out.worst.pct, 1)}`, 'text-slate-100'],
+              ].map(([k, v, c]) => (
+                <div key={k} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                  <div className="text-xs text-slate-500">{k}</div>
+                  <div className={`mt-1 text-lg font-semibold ${c}`}>{v}</div>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-slate-500">
+              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends.
+            </p>
+
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full text-sm">
+                <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className="px-3 py-2">{sortBtn('time', 'Quarter')}</th>
+                    <th className="px-3 py-2">Entry</th>
+                    <th className="px-3 py-2">Exit</th>
+                    <th className="px-3 py-2 text-right">Gain / loss (₹)</th>
+                    <th className="px-3 py-2 text-right">{sortBtn('pct', 'Return')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((q) => (
+                    <tr key={q.startMonth} className="border-t border-slate-800/70 hover:bg-slate-900/50">
+                      <td className="px-3 py-1.5 text-slate-100">{q.label}{q.inProgress && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-xs text-amber-300">in progress</span>}</td>
+                      <td className="px-3 py-1.5 text-slate-400">{q.entryDate} · {inr(q.entry)}</td>
+                      <td className="px-3 py-1.5 text-slate-400">{q.exitDate} · {inr(q.exit)}</td>
+                      <td className={`px-3 py-1.5 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
+                      <td className={`px-3 py-1.5 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
