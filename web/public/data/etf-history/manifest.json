@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-29T10:16:37.028Z",
+  "fetchedAt": "2026-11-29T10:43:11.123Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
@@ -1328,6 +1328,1145 @@
       },
       "yahooDays": 726,
       "navDays": 1552
+    },
+    "SENSEXIETF": {
+      "scheme": "ICICI Prudential BSE Sensex ETF",
+      "schemeCode": 101705,
+      "dailyRows": 723,
+      "weeklyRows": 155,
+      "from": "2023-12-12",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 726,
+      "navDays": 4968
+    },
+    "MOLOWVOL": {
+      "scheme": "Motilal Oswal BSE Low Volatility ETF",
+      "schemeCode": 149921,
+      "dailyRows": 1144,
+      "weeklyRows": 244,
+      "from": "2022-03-30",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2022-08-11",
+            "factor": "5:1 split"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2022-08-16",
+            "factor": "5:1 split"
+          }
+        ]
+      },
+      "yahooDays": 1149,
+      "navDays": 1152
+    },
+    "NIFTYQLITY": {
+      "scheme": "Aditya Birla Sun Life Nifty 200 Quality 30 ETF",
+      "schemeCode": 150497,
+      "dailyRows": 1046,
+      "weeklyRows": 224,
+      "from": "2022-08-19",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1051,
+      "navDays": 1054
+    },
+    "CONSUMBEES": {
+      "scheme": "Nippon India ETF Nifty India Consumption - Direct Plan",
+      "schemeCode": 128331,
+      "dailyRows": 2947,
+      "weeklyRows": 657,
+      "from": "2014-04-22",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 2956,
+      "navDays": 3110
+    },
+    "MONIFTY500": {
+      "scheme": "Motilal Oswal Nifty 500 ETF",
+      "schemeCode": 152106,
+      "dailyRows": 770,
+      "weeklyRows": 165,
+      "from": "2023-10-06",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 778,
+      "navDays": 776
+    },
+    "HEALTHY": {
+      "scheme": "Aditya Birla Sun Life Nifty Healthcare ETF",
+      "schemeCode": 149262,
+      "dailyRows": 1251,
+      "weeklyRows": 266,
+      "from": "2021-10-26",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1258,
+      "navDays": 1256
+    },
+    "DIVOPPBEES": {
+      "scheme": "Nippon India ETF Nifty Dividend Opportunities 50 - Direct Plan",
+      "schemeCode": 128639,
+      "dailyRows": 1843,
+      "weeklyRows": 423,
+      "from": "2018-05-11",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1850,
+      "navDays": 3105
+    },
+    "INFRABEES": {
+      "scheme": "Nippon India ETF Nifty Infrastructure BeES - Direct Plan",
+      "schemeCode": 140102,
+      "dailyRows": 2475,
+      "weeklyRows": 525,
+      "from": "2016-11-07",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 3982,
+      "navDays": 2483
+    },
+    "NV20BEES": {
+      "scheme": "Nippon India ETF Nifty 50 Value 20 - Direct Plan",
+      "schemeCode": 134782,
+      "dailyRows": 2814,
+      "weeklyRows": 598,
+      "from": "2015-06-19",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2015-06-24",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-07-07",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-10",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-07-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-15",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-07-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-21",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-07-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-28",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-08-03",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-08-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-08-05",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-08-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-08-07",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-08-13",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-08-14",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2015-09-08",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2015-09-11",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-09-14",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-09-18",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-09-23",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-09-28",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2015-09-29",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2015-10-01",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-10-07",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-10-08",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-10-09",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-10-12",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-10-13",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-10-16",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-10-21",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-10-26",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-10-27",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-10-30",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-11-05",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-11-09",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-11-10",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-11-13",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-11-20",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2015-11-26",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2015-12-03",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-12-08",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-12-09",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-12-11",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-12-16",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2015-12-18",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-12-22",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-12-28",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2015-12-30",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2016-01-01",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2016-01-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-01-08",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2016-01-11",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2016-01-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-02-11",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-02-12",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-02-15",
+            "factor": "1:11 consolidation"
+          },
+          {
+            "date": "2016-02-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-02-24",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-02-25",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-02-29",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-08",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-10",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-14",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-15",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-16",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-17",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-29",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-30",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-04-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-04-08",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-04-12",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-04-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-04-25",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-04-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-04-28",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-02",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-05",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-06",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-11",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-16",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-20",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-30",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-03",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-06",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-08",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-13",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-20",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-23",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-24",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-05",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-07",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-14",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-21",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-22",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-08-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-08-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-08-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-08-12",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-08-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-08-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-08-29",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-08-30",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-09-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-09-07",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-09-16",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-09-20",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-09-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-09-26",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-09-28",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-13",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-14",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-20",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-21",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-24",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-25",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-27",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-09",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-10",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-11",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-15",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-22",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-25",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-28",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-29",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-30",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-06",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-07",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-09",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-12",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-15",
+            "factor": "1:12 consolidation"
+          },
+          {
+            "date": "2016-12-19",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-20",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-26",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-27",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-29",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-02",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-06",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-09",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-16",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-20",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-23",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-25",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-30",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-03",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-14",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-21",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-22",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-23",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-27",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-03",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-07",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-09",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-14",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-21",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-24",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-31",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-04-05",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-04-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-04-11",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-04-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-04-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-04-28",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-05-03",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-05-12",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-05-15",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-05-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-05-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-05-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-05-29",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-05-31",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-06-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-06-09",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-06-12",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-06-16",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-06-20",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-06-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-06-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-07-03",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-07-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-07-14",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-07-17",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-07-21",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-07-24",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-07-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-07-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-08-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2019-12-19",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2019-12-20",
+            "factor": "1:10 consolidation"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2019-12-23",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 2824,
+      "navDays": 2822
+    },
+    "HDFCBSE500": {
+      "scheme": "HDFC BSE 500 ETF - Growth Option",
+      "schemeCode": 151376,
+      "dailyRows": 921,
+      "weeklyRows": 197,
+      "from": "2023-02-21",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 925,
+      "navDays": 933
+    },
+    "QUAL30IETF": {
+      "scheme": "ICICI Prudential Nifty 200 Quality 30 ETF",
+      "schemeCode": 151907,
+      "dailyRows": 805,
+      "weeklyRows": 173,
+      "from": "2023-08-10",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2024-05-13",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 808,
+      "navDays": 816
+    },
+    "ALPHAETF": {
+      "scheme": "Mirae Asset Nifty 200 Alpha 30 ETF",
+      "schemeCode": 152134,
+      "dailyRows": 423,
+      "weeklyRows": 91,
+      "from": "2025-03-03",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 426,
+      "navDays": 765
+    },
+    "COMMOIETF": {
+      "scheme": "ICICI Prudential Nifty Commodities ETF",
+      "schemeCode": 151207,
+      "dailyRows": 723,
+      "weeklyRows": 155,
+      "from": "2023-12-12",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 726,
+      "navDays": 975
+    },
+    "MOMOMENTUM": {
+      "scheme": "Motilal Oswal Nifty 200 Momentum 30 ETF",
+      "schemeCode": 149801,
+      "dailyRows": 423,
+      "weeklyRows": 91,
+      "from": "2025-03-03",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 426,
+      "navDays": 1180
+    },
+    "BNKETFAXIS": {
+      "scheme": "Axis NIFTY Bank ETF",
+      "schemeCode": 148559,
+      "dailyRows": 1488,
+      "weeklyRows": 316,
+      "from": "2020-11-09",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1495,
+      "navDays": 1501
     }
   },
   "failed": {}
