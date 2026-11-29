@@ -46,7 +46,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
     const q = run.out.quarters.filter((x) => Math.abs(x.pct) >= minAbs);
-    return multiSort(q, levels, (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? (x.trend ? Number(x.trend.bull) : null) : x.rsi == null ? null : Number(x.rsi >= 50)));
+    return multiSort(q, [...levels, { key: 'time', desc: true }], (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? (x.trend ? Number(x.trend.bull) : null) : x.rsi == null ? null : Number(x.rsi >= 50)));
   }, [run, levels, minAbs]);
 
   const sortBtn = (k: SortBy, label: string) => (

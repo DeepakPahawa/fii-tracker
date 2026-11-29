@@ -83,7 +83,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
       const q = etf.out.quarters.find((x) => x.startMonth === selected);
       if (q && (!sectorFilter || sectors?.get(etf.symbol)?.sector === sectorFilter)) r.push({ etf, q });
     }
-    return multiSort(r, levels, (x, k) =>
+    return multiSort(r, [...levels, { key: 'ret', desc: true }], (x, k) =>
       k === 'ret' ? x.q.pct : k === 'st' ? (x.q.trend ? Number(x.q.trend.bull) : null) : k === 'rsi' ? (x.q.rsi == null ? null : Number(x.q.rsi >= 50)) : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
     );
   }, [state, selected, levels, sectorFilter, sectors]);
