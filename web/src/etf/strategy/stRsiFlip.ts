@@ -1,4 +1,4 @@
-// EMA cross strategy: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above 60.
+// EMA cross strategy: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above 50.
 // Then measure how many trading days the price takes to reach +2% / +3% / +4% / +5% above the signal-day close.
 import type { HRow } from '../analysis/history';
 import { rsiSeries } from './momentum';
@@ -39,7 +39,7 @@ export interface FlipOutcome {
   summary: FlipSummary[];
 }
 
-export const RSI_MIN = 60;
+export const RSI_MIN = 50;
 export const EMA_FAST = 9;
 export const EMA_SLOW = 26;
 
