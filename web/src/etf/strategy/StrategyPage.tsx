@@ -1,21 +1,18 @@
 import { useMemo, useState } from 'react';
 import { ETF_UNIVERSE } from '../universe';
 import { loadHistory } from '../analysis/history';
-import { inr } from '../format';
-import { runEtfMomentumStrategy, TARGETS, type Hit, type StrategyOutcome } from './momentum';
+import { inr, pct, signed } from '../format';
+import { runEtfMomentumStrategy, type StrategyOutcome } from './momentum';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
-const days = (n: number) => (Number.isFinite(n) ? n.toFixed(0) : '–');
-const cell = (h: Hit | null) =>
-  h ? (
-    <span className="text-emerald-400">{h.tradingDays}d <span className="text-slate-500">({h.calendarDays} cal · {h.date})</span></span>
-  ) : (
-    <span className="text-slate-600">not reached</span>
-  );
+type SortBy = 'time' | 'pct';
+
+const tone = (n: number) => (n > 0 ? 'text-emerald-400' : n < 0 ? 'text-rose-400' : 'text-slate-400');
 
 export default function StrategyPage() {
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [run, setRun] = useState<Run>({ state: 'idle' });
+  const [sortBy, setSortBy] = useState<SortBy>('time');
   const [desc, setDesc] = useState(true);
 
   const execute = async () => {
@@ -31,9 +28,15 @@ export default function StrategyPage() {
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
     const q = [...run.out.quarters];
-    q.sort((a, b) => a.startMonth.localeCompare(b.startMonth));
+    q.sort((a, b) => (sortBy === 'time' ? a.startMonth.localeCompare(b.startMonth) : a.pct - b.pct));
     return desc ? q.reverse() : q;
-  }, [run, desc]);
+  }, [run, sortBy, desc]);
+
+  const sortBtn = (k: SortBy, label: string) => (
+    <button type="button" onClick={() => (sortBy === k ? setDesc(!desc) : (setSortBy(k), setDesc(true)))} className="hover:text-slate-100">
+      {label}{sortBy === k ? (desc ? ' ↓' : ' ↑') : ''}
+    </button>
+  );
 
   return (
     <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
@@ -54,8 +57,7 @@ export default function StrategyPage() {
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
             <li>Scan the ETF&apos;s entire daily history.</li>
             <li>A quarter is any 3 consecutive months (Sep–Nov, Aug–Oct, …), so 12 overlapping quarters a year.</li>
-            <li>Buy at the close of the last trading day before the quarter&apos;s first month. There is no exit rule.</li>
-            <li>Measure how long the ETF then takes to make +10%, +15% and +20% from that entry.</li>
+            <li>Buy at the close before the quarter starts, sell at the close of its last trading day; report the gain / loss of each quarter.</li>
           </ol>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <label className="text-sm text-slate-400" htmlFor="etf">ETF</label>
@@ -86,53 +88,43 @@ export default function StrategyPage() {
 
         {run.state === 'done' && run.out && (
           <>
-            <div className="overflow-x-auto rounded-xl border border-slate-800">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-900 text-left text-xs text-slate-400">
-                  <tr>
-                    <th className="px-3 py-2">Target</th>
-                    <th className="px-3 py-2 text-right">Quarters reached</th>
-                    <th className="px-3 py-2 text-right">Avg trading days</th>
-                    <th className="px-3 py-2 text-right">Median trading days</th>
-                    <th className="px-3 py-2 text-right">Avg calendar days</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {run.out.stats.map((t) => (
-                    <tr key={t.target} className="border-t border-slate-800/70">
-                      <td className="px-3 py-1.5 font-semibold text-slate-100">+{t.target}%</td>
-                      <td className="px-3 py-1.5 text-right">{t.reached} / {run.out!.quarters.length} ({t.hitRate.toFixed(0)}%)</td>
-                      <td className="px-3 py-1.5 text-right">{days(t.avgTradingDays)}</td>
-                      <td className="px-3 py-1.5 text-right">{days(t.medianTradingDays)}</td>
-                      <td className="px-3 py-1.5 text-right">{days(t.avgCalendarDays)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {[
+                ['Quarters tested', String(run.out.quarters.length), 'text-slate-100'],
+                ['Profitable', `${run.out.wins} (${run.out.winRate.toFixed(0)}%)`, 'text-emerald-400'],
+                ['Losing', String(run.out.losses), 'text-rose-400'],
+                ['Average quarter', pct(run.out.avgPct), tone(run.out.avgPct)],
+                ['Best / worst', `${pct(run.out.best.pct, 1)} / ${pct(run.out.worst.pct, 1)}`, 'text-slate-100'],
+              ].map(([k, v, c]) => (
+                <div key={k} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                  <div className="text-xs text-slate-500">{k}</div>
+                  <div className={`mt-1 text-lg font-semibold ${c}`}>{v}</div>
+                </div>
+              ))}
             </div>
             <p className="text-xs text-slate-500">
-              {run.symbol} · data {run.from} → {run.to}. Entry is the close before the quarter starts; a target counts as hit on the first day whose high reaches it, searched through the end of the data (no exit). Days are counted from the entry date.
+              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends.
             </p>
 
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full text-sm">
                 <thead className="bg-slate-900 text-left text-xs text-slate-400">
                   <tr>
-                    <th className="px-3 py-2"><button type="button" onClick={() => setDesc(!desc)} className="hover:text-slate-100">Quarter{desc ? ' ↓' : ' ↑'}</button></th>
+                    <th className="px-3 py-2">{sortBtn('time', 'Quarter')}</th>
                     <th className="px-3 py-2">Entry</th>
-                    {TARGETS.map((t) => (
-                      <th key={t} className="px-3 py-2">Time to +{t}%</th>
-                    ))}
+                    <th className="px-3 py-2">Exit</th>
+                    <th className="px-3 py-2 text-right">Gain / loss (₹)</th>
+                    <th className="px-3 py-2 text-right">{sortBtn('pct', 'Return')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {list.map((q) => (
                     <tr key={q.startMonth} className="border-t border-slate-800/70 hover:bg-slate-900/50">
-                      <td className="whitespace-nowrap px-3 py-1.5 text-slate-100">{q.label}</td>
-                      <td className="whitespace-nowrap px-3 py-1.5 text-slate-400">{q.entryDate} · {inr(q.entry)}</td>
-                      {TARGETS.map((t) => (
-                        <td key={t} className="whitespace-nowrap px-3 py-1.5">{cell(q.hits[t])}</td>
-                      ))}
+                      <td className="px-3 py-1.5 text-slate-100">{q.label}{q.inProgress && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-xs text-amber-300">in progress</span>}</td>
+                      <td className="px-3 py-1.5 text-slate-400">{q.entryDate} · {inr(q.entry)}</td>
+                      <td className="px-3 py-1.5 text-slate-400">{q.exitDate} · {inr(q.exit)}</td>
+                      <td className={`px-3 py-1.5 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
+                      <td className={`px-3 py-1.5 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
                     </tr>
                   ))}
                 </tbody>
