@@ -1,4 +1,5 @@
-// Up to three stacked sort levels: the first decides the order, each next one only breaks ties of the ones above.
+// Up to three stacked sorts, in the order they were added: each new one is applied on top of the previous ones,
+// so the LAST level decides the order and the earlier ones only order rows that tie on it.
 export interface SortLevel<K extends string> {
   key: K;
   desc: boolean;
@@ -8,10 +9,11 @@ export const MAX_LEVELS = 3;
 
 type Value = number | string | null;
 
-/** Comparator that applies each level in turn; missing values (null) always sink to the bottom. */
+/** Comparator: the last level is the primary key, earlier levels break its ties; missing values (null) always sink to the bottom. */
 export function multiSort<T, K extends string>(items: T[], levels: SortLevel<K>[], get: (item: T, key: K) => Value): T[] {
   return [...items].sort((a, b) => {
-    for (const { key, desc } of levels) {
+    for (let i = levels.length - 1; i >= 0; i--) {
+      const { key, desc } = levels[i];
       const x = get(a, key);
       const y = get(b, key);
       if (x == null || y == null) {
@@ -25,10 +27,11 @@ export function multiSort<T, K extends string>(items: T[], levels: SortLevel<K>[
   });
 }
 
-/** Header click: make `key` the first level (or flip it when it already is), dropping it from lower levels. */
+/** Header click: put `key` on top as the newest level (or flip it when it already is), dropping any older copy of it. */
 export function promote<K extends string>(levels: SortLevel<K>[], key: K, defaultDesc = true): SortLevel<K>[] {
-  if (levels[0]?.key === key) return [{ key, desc: !levels[0].desc }, ...levels.slice(1)];
-  return [{ key, desc: defaultDesc }, ...levels.filter((l) => l.key !== key)].slice(0, MAX_LEVELS);
+  const top = levels[levels.length - 1];
+  if (top?.key === key) return [...levels.slice(0, -1), { key, desc: !top.desc }];
+  return [...levels.filter((l) => l.key !== key), { key, desc: defaultDesc }].slice(-MAX_LEVELS);
 }
 
 export function SortBuilder<K extends string>({
@@ -51,7 +54,7 @@ export function SortBuilder<K extends string>({
         const taken = new Set(levels.filter((_, j) => j !== i).map((l) => l.key));
         return (
           <span key={i} className="inline-flex items-center gap-1.5">
-            <span className="text-xs text-slate-500">{i === 0 ? 'by' : 'then'}</span>
+            <span className="text-xs text-slate-500">{i === 0 ? 'first' : 'then on top'}</span>
             <select
               aria-label={`Sort level ${i + 1}`}
               value={lv?.key ?? ''}
@@ -83,7 +86,10 @@ export function SortBuilder<K extends string>({
         );
       })}
       {levels.length > 1 && (
-        <button type="button" onClick={() => onChange(levels.slice(0, 1))} className="text-xs text-slate-500 underline-offset-2 hover:text-slate-200 hover:underline">
+        <span className="text-xs text-slate-500">Order of priority: {[...levels].reverse().map((l) => options.find((o) => o.key === l.key)?.label ?? l.key).join(' → ')}</span>
+      )}
+      {levels.length > 1 && (
+        <button type="button" onClick={() => onChange(levels.slice(-1))} className="text-xs text-slate-500 underline-offset-2 hover:text-slate-200 hover:underline">
           clear extra levels
         </button>
       )}

@@ -46,12 +46,12 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
     const q = run.out.quarters.filter((x) => Math.abs(x.pct) >= minAbs);
-    return multiSort(q, [...levels, { key: 'time', desc: true }], (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? stGap(x.exit, x.trend) : x.rsi));
+    return multiSort(q, [{ key: 'time', desc: true }, ...levels], (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? stGap(x.exit, x.trend) : x.rsi));
   }, [run, levels, minAbs]);
 
   const sortBtn = (k: SortBy, label: string) => (
     <button type="button" onClick={() => setLevels(promote(levels, k))} className="hover:text-slate-100">
-      {label}{levels[0]?.key === k ? (levels[0].desc ? ' ↓' : ' ↑') : ''}
+      {label}{levels[levels.length - 1]?.key === k ? (levels[levels.length - 1].desc ? ' ↓' : ' ↑') : ''}
     </button>
   );
 

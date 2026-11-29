@@ -83,7 +83,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
       const q = etf.out.quarters.find((x) => x.startMonth === selected);
       if (q && (!sectorFilter || sectors?.get(etf.symbol)?.sector === sectorFilter)) r.push({ etf, q });
     }
-    return multiSort(r, [...levels, { key: 'ret', desc: true }], (x, k) =>
+    return multiSort(r, [{ key: 'ret', desc: true }, ...levels], (x, k) =>
       k === 'ret' ? x.q.pct : k === 'st' ? stGap(x.q.exit, x.q.trend) : k === 'rsi' ? x.q.rsi : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
     );
   }, [state, selected, levels, sectorFilter, sectors]);
@@ -104,7 +104,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
   const inProgress = rows.some((r) => r.q.inProgress);
   const sortBtn = (k: SortKey, label: string, defaultDesc = true) => (
     <button type="button" onClick={() => setLevels(promote(levels, k, defaultDesc))} className="hover:text-slate-100">
-      {label}{levels[0]?.key === k ? (levels[0].desc ? ' ↓' : ' ↑') : ''}
+      {label}{levels[levels.length - 1]?.key === k ? (levels[levels.length - 1].desc ? ' ↓' : ' ↑') : ''}
     </button>
   );
 
