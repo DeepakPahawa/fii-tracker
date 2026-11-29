@@ -13,6 +13,7 @@ export default function StrategyPage() {
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [run, setRun] = useState<Run>({ state: 'idle' });
   const [sortBy, setSortBy] = useState<SortBy>('time');
+  const [bigOnly, setBigOnly] = useState(false);
   const [desc, setDesc] = useState(true);
 
   const execute = async () => {
@@ -27,10 +28,10 @@ export default function StrategyPage() {
 
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
-    const q = [...run.out.quarters];
+    const q = run.out.quarters.filter((x) => !bigOnly || Math.abs(x.pct) >= 10);
     q.sort((a, b) => (sortBy === 'time' ? a.startMonth.localeCompare(b.startMonth) : a.pct - b.pct));
     return desc ? q.reverse() : q;
-  }, [run, sortBy, desc]);
+  }, [run, sortBy, desc, bigOnly]);
 
   const sortBtn = (k: SortBy, label: string) => (
     <button type="button" onClick={() => (sortBy === k ? setDesc(!desc) : (setSortBy(k), setDesc(true)))} className="hover:text-slate-100">
@@ -105,6 +106,18 @@ export default function StrategyPage() {
             <p className="text-xs text-slate-500">
               {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends.
             </p>
+
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <button
+                type="button"
+                aria-pressed={bigOnly}
+                onClick={() => setBigOnly(!bigOnly)}
+                className={`rounded-full border px-3.5 py-1.5 font-medium transition-colors ${bigOnly ? 'border-emerald-500 bg-emerald-500 text-slate-950' : 'border-slate-700 text-slate-400 hover:text-slate-100'}`}
+              >
+                Only ±10% or more
+              </button>
+              <span className="text-xs text-slate-500">Showing {list.length} of {run.out.quarters.length} quarters</span>
+            </div>
 
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full text-sm">
