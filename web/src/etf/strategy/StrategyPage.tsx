@@ -13,7 +13,7 @@ export default function StrategyPage() {
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [run, setRun] = useState<Run>({ state: 'idle' });
   const [sortBy, setSortBy] = useState<SortBy>('time');
-  const [bigOnly, setBigOnly] = useState(false);
+  const [minAbs, setMinAbs] = useState(0);
   const [desc, setDesc] = useState(true);
 
   const execute = async () => {
@@ -28,10 +28,10 @@ export default function StrategyPage() {
 
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
-    const q = run.out.quarters.filter((x) => !bigOnly || Math.abs(x.pct) >= 10);
+    const q = run.out.quarters.filter((x) => Math.abs(x.pct) >= minAbs);
     q.sort((a, b) => (sortBy === 'time' ? a.startMonth.localeCompare(b.startMonth) : a.pct - b.pct));
     return desc ? q.reverse() : q;
-  }, [run, sortBy, desc, bigOnly]);
+  }, [run, sortBy, desc, minAbs]);
 
   const sortBtn = (k: SortBy, label: string) => (
     <button type="button" onClick={() => (sortBy === k ? setDesc(!desc) : (setSortBy(k), setDesc(true)))} className="hover:text-slate-100">
@@ -108,14 +108,19 @@ export default function StrategyPage() {
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm">
-              <button
-                type="button"
-                aria-pressed={bigOnly}
-                onClick={() => setBigOnly(!bigOnly)}
-                className={`rounded-full border px-3.5 py-1.5 font-medium transition-colors ${bigOnly ? 'border-emerald-500 bg-emerald-500 text-slate-950' : 'border-slate-700 text-slate-400 hover:text-slate-100'}`}
-              >
-                Only ±10% or more
-              </button>
+              <div role="group" aria-label="Minimum return filter" className="inline-flex rounded-full border border-slate-700 p-0.5">
+                {[0, 10, 15].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={minAbs === m}
+                    onClick={() => setMinAbs(m)}
+                    className={`rounded-full px-3.5 py-1.5 font-medium transition-colors ${minAbs === m ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}
+                  >
+                    {m ? `±${m}% or more` : 'All'}
+                  </button>
+                ))}
+              </div>
               <span className="text-xs text-slate-500">Showing {list.length} of {run.out.quarters.length} quarters</span>
             </div>
 
