@@ -3,11 +3,14 @@
  "name": "Rubicon Research Ltd.",
  "quarters": {
   "2025-12-31": {
+   "diiPct": 9.45,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 7.9,
    "fpiCat2Pct": 0.09,
    "fpiPct": 7.99,
    "fpiShares": null,
+   "mfPct": 2.67,
    "promoterPct": 59.99,
    "publicPct": 40.01,
    "recordId": "206819",
@@ -16,11 +19,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1606618_21012026120123_WEB.xml"
   },
   "2026-03-31": {
+   "diiPct": 10.02,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 7.49,
    "fpiCat2Pct": 0.05,
    "fpiPct": 7.54,
    "fpiShares": null,
+   "mfPct": 2.85,
    "promoterPct": 59.86,
    "publicPct": 40.14,
    "recordId": "209884",
@@ -29,11 +35,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1655712_21042026104425_WEB.xml"
   },
   "2026-06-30": {
+   "diiPct": 9.43,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 7.27,
    "fpiCat2Pct": 0.25,
    "fpiPct": 7.52,
    "fpiShares": null,
+   "mfPct": 2.85,
    "promoterPct": 59.76,
    "publicPct": 40.24,
    "recordId": "211970",
@@ -42,11 +51,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1696024_18072026021120_WEB.xml"
   },
   "2026-09-30": {
+   "diiPct": 15.72,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 8.47,
    "fpiCat2Pct": 0.54,
    "fpiPct": 9.01,
    "fpiShares": null,
+   "mfPct": 4.09,
    "promoterPct": 51.25,
    "publicPct": 48.75,
    "recordId": "215646",

@@ -29,11 +29,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1696163_18072026043611_WEB.xml"
   },
   "2026-09-30": {
+   "diiPct": 10.72,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 6.55,
    "fpiCat2Pct": 0.25,
    "fpiPct": 6.8,
    "fpiShares": null,
+   "mfPct": 3.24,
    "promoterPct": 56.38,
    "publicPct": 43.46,
    "recordId": "215913",

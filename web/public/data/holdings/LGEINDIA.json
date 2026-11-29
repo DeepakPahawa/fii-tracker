@@ -3,11 +3,14 @@
  "name": "LG Electronics India Ltd.",
  "quarters": {
   "2025-12-31": {
+   "diiPct": 7.15,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 2.92,
    "fpiCat2Pct": 0.08,
    "fpiPct": 3.0,
    "fpiShares": null,
+   "mfPct": 5.4,
    "promoterPct": 85.0,
    "publicPct": 15.0,
    "recordId": "206640",
@@ -16,11 +19,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1625317_13022026055835_WEB.xml"
   },
   "2026-03-31": {
+   "diiPct": 8.03,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 2.71,
    "fpiCat2Pct": 0.02,
    "fpiPct": 2.73,
    "fpiShares": null,
+   "mfPct": 1.15,
    "promoterPct": 85.0,
    "publicPct": 15.0,
    "recordId": "209080",
@@ -29,11 +35,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1653294_17042026045409_WEB.xml"
   },
   "2026-06-30": {
+   "diiPct": 7.84,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 3.12,
    "fpiCat2Pct": 0.01,
    "fpiPct": 3.13,
    "fpiShares": null,
+   "mfPct": 5.23,
    "promoterPct": 85.0,
    "publicPct": 15.0,
    "recordId": "212059",
@@ -42,11 +51,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1696319_18072026081807_WEB.xml"
   },
   "2026-09-30": {
+   "diiPct": 8.79,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 2.58,
    "fpiCat2Pct": 0.02,
    "fpiPct": 2.6,
    "fpiShares": null,
+   "mfPct": 1.66,
    "promoterPct": 85.0,
    "publicPct": 15.0,
    "recordId": "215028",

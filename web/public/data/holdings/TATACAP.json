@@ -3,11 +3,14 @@
  "name": "Tata Capital Ltd.",
  "quarters": {
   "2025-12-31": {
+   "diiPct": 3.33,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 3.67,
    "fpiCat2Pct": 0.12,
    "fpiPct": 3.79,
    "fpiShares": null,
+   "mfPct": 1.58,
    "promoterPct": 85.41,
    "publicPct": 13.93,
    "recordId": "206939",
@@ -16,11 +19,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1607031_21012026035559_WEB.xml"
   },
   "2026-03-31": {
+   "diiPct": 3.61,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 3.99,
    "fpiCat2Pct": 0.05,
    "fpiPct": 4.04,
    "fpiShares": null,
+   "mfPct": 1.85,
    "promoterPct": 85.41,
    "publicPct": 13.93,
    "recordId": "208621",
@@ -29,11 +35,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1651919_16042026120409_WEB.xml"
   },
   "2026-06-30": {
+   "diiPct": 3.56,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 4.28,
    "fpiCat2Pct": 0.05,
    "fpiPct": 4.33,
    "fpiShares": null,
+   "mfPct": 1.82,
    "promoterPct": 85.41,
    "publicPct": 13.94,
    "recordId": "211522",
@@ -42,11 +51,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1694391_16072026052507_WEB.xml"
   },
   "2026-09-30": {
+   "diiPct": 3.88,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 4.16,
    "fpiCat2Pct": 0.06,
    "fpiPct": 4.22,
    "fpiShares": null,
+   "mfPct": 1.96,
    "promoterPct": 85.41,
    "publicPct": 13.95,
    "recordId": "214487",

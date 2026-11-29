@@ -3,11 +3,14 @@
  "name": "Emmvee Photovoltaic Power Ltd.",
  "quarters": {
   "2025-12-31": {
+   "diiPct": 12.57,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 3.96,
    "fpiCat2Pct": 0.01,
    "fpiPct": 3.97,
    "fpiShares": null,
+   "mfPct": 2.59,
    "promoterPct": 80.03,
    "publicPct": 19.97,
    "recordId": "205228",
@@ -16,11 +19,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1669879_20052026034955_WEB.xml"
   },
   "2026-03-31": {
+   "diiPct": 12.28,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 2.37,
    "fpiCat2Pct": 0.08,
    "fpiPct": 2.45,
    "fpiShares": null,
+   "mfPct": 2.66,
    "promoterPct": 80.03,
    "publicPct": 19.97,
    "recordId": "207755",
@@ -29,11 +35,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1648063_09042026043431_WEB.xml"
   },
   "2026-06-30": {
+   "diiPct": 9.8,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 2.18,
    "fpiCat2Pct": 0.74,
    "fpiPct": 2.92,
    "fpiShares": null,
+   "mfPct": 1.61,
    "promoterPct": 80.03,
    "publicPct": 19.97,
    "recordId": "212348",
@@ -42,11 +51,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1697164_20072026054540_WEB.xml"
   },
   "2026-09-30": {
+   "diiPct": 9.81,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 1.77,
    "fpiCat2Pct": 0.42,
    "fpiPct": 2.19,
    "fpiShares": null,
+   "mfPct": 1.24,
    "promoterPct": 80.03,
    "publicPct": 19.97,
    "recordId": "215563",

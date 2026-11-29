@@ -3,11 +3,14 @@
  "name": "ICICI Prudential Asset Management Company Ltd.",
  "quarters": {
   "2025-12-31": {
+   "diiPct": 6.53,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 2.43,
    "fpiCat2Pct": 0.22,
    "fpiPct": 2.65,
    "fpiShares": null,
+   "mfPct": 1.57,
    "promoterPct": 87.59,
    "publicPct": 12.41,
    "recordId": "207050",
@@ -16,11 +19,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1626962_17022026034818_WEB.xml"
   },
   "2026-03-31": {
+   "diiPct": 7.19,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 2.3,
    "fpiCat2Pct": 0.1,
    "fpiPct": 2.4,
    "fpiShares": null,
+   "mfPct": 5.13,
    "promoterPct": 87.59,
    "publicPct": 12.41,
    "recordId": "209910",
@@ -29,11 +35,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1680204_08062026041638_WEB.xml"
   },
   "2026-06-30": {
+   "diiPct": 6.81,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 2.8,
    "fpiCat2Pct": 0.16,
    "fpiPct": 2.96,
    "fpiShares": null,
+   "mfPct": 4.8,
    "promoterPct": 87.6,
    "publicPct": 12.4,
    "recordId": "212715",
@@ -42,11 +51,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1721015_03092026074309_WEB.xml"
   },
   "2026-09-30": {
+   "diiPct": 8.42,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 3.05,
    "fpiCat2Pct": 0.21,
    "fpiPct": 3.26,
    "fpiShares": null,
+   "mfPct": 1.55,
    "promoterPct": 85.6,
    "publicPct": 14.4,
    "recordId": "216245",
