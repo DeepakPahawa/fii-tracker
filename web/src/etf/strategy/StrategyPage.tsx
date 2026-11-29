@@ -2,32 +2,14 @@ import { useMemo, useState } from 'react';
 import { ETF_UNIVERSE } from '../universe';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
-import { runEtfMomentumStrategy, TARGETS, type Hit, type NavPoint, type StrategyOutcome } from './momentum';
+import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentum';
+import { hitCell, navCell, tone } from './cells';
+import QuarterScan from './QuarterScan';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
 type SortBy = 'time' | 'pct';
 
-const tone = (n: number) => (n > 0 ? 'text-emerald-400' : n < 0 ? 'text-rose-400' : 'text-slate-400');
-
-const hitCell = (h: Hit | null) =>
-  h ? (
-    <span className="text-emerald-400">
-      {h.tradingDays}d <span className="text-slate-500">({h.calendarDays} cal)</span>
-    </span>
-  ) : (
-    <span className="text-slate-600">not reached</span>
-  );
-
-const navCell = (n: NavPoint | null) =>
-  n ? (
-    <span className="text-slate-300">
-      {inr(n.nav)} <span className={n.premiumPct >= 0 ? 'text-amber-300/80' : 'text-sky-300/80'}>({signed(n.premiumPct)}%)</span>
-    </span>
-  ) : (
-    <span className="text-slate-600">–</span>
-  );
-
-export default function StrategyPage() {
+function SingleEtf() {
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [run, setRun] = useState<Run>({ state: 'idle' });
   const [sortBy, setSortBy] = useState<SortBy>('time');
@@ -58,19 +40,7 @@ export default function StrategyPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
-      <div className="mx-auto w-full max-w-[1500px] space-y-4 px-4 py-4 sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Strategy Tester</h1>
-            <p className="mt-0.5 text-sm text-slate-400">Run a strategy over an ETF&apos;s full daily history.</p>
-          </div>
-          <nav className="flex gap-4 text-sm">
-            <a href="#/etf" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← ETF Tracker</a>
-            <a href="#/" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">FII Tracker</a>
-          </nav>
-        </header>
-
+    <div className="space-y-4">
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <h2 className="text-lg font-semibold text-slate-100">ETF Momentum Strategy</h2>
           <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
@@ -188,6 +158,34 @@ export default function StrategyPage() {
             </div>
           </>
         )}
+    </div>
+  );
+}
+
+type Tab = 'single' | 'scan';
+
+export default function StrategyPage() {
+  const [tab, setTab] = useState<Tab>('single');
+  const chip = (active: boolean) =>
+    `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${active ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`;
+  return (
+    <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
+      <div className="mx-auto w-full max-w-[1500px] space-y-4 px-4 py-4 sm:px-6">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Strategy Tester</h1>
+            <p className="mt-0.5 text-sm text-slate-400">Run a strategy over an ETF&apos;s full daily history, or compare all ETFs in one quarter.</p>
+          </div>
+          <nav className="flex gap-4 text-sm">
+            <a href="#/etf" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← ETF Tracker</a>
+            <a href="#/" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">FII Tracker</a>
+          </nav>
+        </header>
+        <div role="group" aria-label="View" className="inline-flex rounded-full border border-slate-700 p-0.5">
+          <button type="button" aria-pressed={tab === 'single'} onClick={() => setTab('single')} className={chip(tab === 'single')}>One ETF · all quarters</button>
+          <button type="button" aria-pressed={tab === 'scan'} onClick={() => setTab('scan')} className={chip(tab === 'scan')}>All ETFs · one quarter</button>
+        </div>
+        {tab === 'single' ? <SingleEtf /> : <QuarterScan />}
       </div>
     </div>
   );
