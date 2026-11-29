@@ -13,10 +13,10 @@ interface Loaded {
 }
 type State = { phase: 'loading'; done: number; total: number } | { phase: 'error'; message: string } | { phase: 'ready'; etfs: Loaded[]; failed: number };
 type SortKey = 'ret' | 'sym' | 'sec' | 'st' | 'rsi';
-const SORT_OPTIONS: { key: SortKey; label: string; hint?: string }[] = [
+const SORT_OPTIONS: { key: SortKey; label: string; trend?: boolean }[] = [
   { key: 'ret', label: 'Return' },
-  { key: 'st', label: 'Supertrend', hint: 'High → Low puts Bullish first' },
-  { key: 'rsi', label: 'RSI', hint: 'High → Low puts the highest RSI (Bullish) first' },
+  { key: 'st', label: 'Supertrend', trend: true },
+  { key: 'rsi', label: 'RSI', trend: true },
   { key: 'sec', label: 'Sector' },
   { key: 'sym', label: 'ETF name' },
 ];
@@ -84,7 +84,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
       if (q && (!sectorFilter || sectors?.get(etf.symbol)?.sector === sectorFilter)) r.push({ etf, q });
     }
     return multiSort(r, levels, (x, k) =>
-      k === 'ret' ? x.q.pct : k === 'st' ? (x.q.trend ? Number(x.q.trend.bull) : null) : k === 'rsi' ? x.q.rsi : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
+      k === 'ret' ? x.q.pct : k === 'st' ? (x.q.trend ? Number(x.q.trend.bull) : null) : k === 'rsi' ? (x.q.rsi == null ? null : Number(x.q.rsi >= 50)) : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
     );
   }, [state, selected, levels, sectorFilter, sectors]);
 

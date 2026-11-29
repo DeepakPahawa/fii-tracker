@@ -36,11 +36,11 @@ export function SortBuilder<K extends string>({
   levels,
   onChange,
 }: {
-  options: { key: K; label: string; hint?: string }[];
+  options: { key: K; label: string; trend?: boolean }[];
   levels: SortLevel<K>[];
   onChange: (l: SortLevel<K>[]) => void;
 }) {
-  const hint = (k: K) => options.find((o) => o.key === k)?.hint;
+  const isTrend = (k: K) => !!options.find((o) => o.key === k)?.trend;
   const sel = 'rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-100 outline-none focus:border-emerald-500';
   const slots = Math.min(levels.length + 1, MAX_LEVELS);
   return (
@@ -73,11 +73,10 @@ export function SortBuilder<K extends string>({
             {lv && (
               <button
                 type="button"
-                title={hint(lv.key)}
                 onClick={() => onChange(levels.map((l, j) => (j === i ? { ...l, desc: !l.desc } : l)))}
                 className="rounded-lg border border-slate-700 px-2 py-1.5 text-xs text-slate-200 hover:border-emerald-500"
               >
-                {lv.desc ? '↓ High → Low' : '↑ Low → High'}
+                {isTrend(lv.key) ? (lv.desc ? '▲ Bullish first' : '▼ Bearish first') : lv.desc ? '↓ High → Low' : '↑ Low → High'}
               </button>
             )}
           </span>

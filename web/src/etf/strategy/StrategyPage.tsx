@@ -10,10 +10,10 @@ import { useEtfList } from './etfList';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
 type SortBy = 'time' | 'pct' | 'st' | 'rsi';
-const SORT_OPTIONS: { key: SortBy; label: string; hint?: string }[] = [
+const SORT_OPTIONS: { key: SortBy; label: string; trend?: boolean }[] = [
   { key: 'pct', label: 'Return' },
-  { key: 'st', label: 'Supertrend', hint: 'High → Low puts Bullish first' },
-  { key: 'rsi', label: 'RSI', hint: 'High → Low puts the highest RSI (Bullish) first' },
+  { key: 'st', label: 'Supertrend', trend: true },
+  { key: 'rsi', label: 'RSI', trend: true },
   { key: 'time', label: 'Quarter (date)' },
 ];
 
@@ -46,7 +46,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
     const q = run.out.quarters.filter((x) => Math.abs(x.pct) >= minAbs);
-    return multiSort(q, levels, (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? (x.trend ? Number(x.trend.bull) : null) : x.rsi));
+    return multiSort(q, levels, (x, k) => (k === 'time' ? x.startMonth : k === 'pct' ? x.pct : k === 'st' ? (x.trend ? Number(x.trend.bull) : null) : x.rsi == null ? null : Number(x.rsi >= 50)));
   }, [run, levels, minAbs]);
 
   const sortBtn = (k: SortBy, label: string) => (
