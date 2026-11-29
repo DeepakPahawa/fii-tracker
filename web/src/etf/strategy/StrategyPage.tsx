@@ -5,6 +5,7 @@ import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentu
 import { hitCell, HoverTip, navTitle, RsiBadge, stGap, tone } from './cells';
 import { multiSort, promote, type SortLevel } from './sortLevels';
 import QuarterScan from './QuarterScan';
+import FlipStrategy from './FlipStrategy';
 import { useSectors } from './sector';
 import { useEtfList } from './etfList';
 
@@ -176,11 +177,12 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   );
 }
 
-type Tab = 'single' | 'scan';
+type Tab = 'single' | 'scan' | 'flip';
 
 export default function StrategyPage() {
   const [tab, setTab] = useState<Tab>('single');
   const [scanOpened, setScanOpened] = useState(false);
+  const [flipOpened, setFlipOpened] = useState(false);
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [runRequest, setRunRequest] = useState(0);
   const openEtf = (s: string) => {
@@ -190,6 +192,7 @@ export default function StrategyPage() {
   };
   const show = (t: Tab) => {
     if (t === 'scan') setScanOpened(true);
+    if (t === 'flip') setFlipOpened(true);
     setTab(t);
   };
   const chip = (active: boolean) =>
@@ -210,6 +213,7 @@ export default function StrategyPage() {
         <div role="group" aria-label="View" className="inline-flex rounded-full border border-slate-700 p-0.5">
           <button type="button" aria-pressed={tab === 'single'} onClick={() => show('single')} className={chip(tab === 'single')}>One ETF · all quarters</button>
           <button type="button" aria-pressed={tab === 'scan'} onClick={() => show('scan')} className={chip(tab === 'scan')}>All ETFs · one quarter</button>
+          <button type="button" aria-pressed={tab === 'flip'} onClick={() => show('flip')} className={chip(tab === 'flip')}>Supertrend flip + RSI</button>
         </div>
         {/* Both views stay mounted once opened, so switching back keeps the loaded data and selections. */}
         <div hidden={tab !== 'single'}>
@@ -218,6 +222,11 @@ export default function StrategyPage() {
         {scanOpened && (
           <div hidden={tab !== 'scan'}>
             <QuarterScan onOpenEtf={openEtf} />
+          </div>
+        )}
+        {flipOpened && (
+          <div hidden={tab !== 'flip'}>
+            <FlipStrategy />
           </div>
         )}
       </div>
