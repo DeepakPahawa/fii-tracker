@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type QuarterResult, type StrategyOutcome } from './momentum';
-import { hitCell, navTitle, tone } from './cells';
+import { hitCell, HoverTip, navTitle, tone } from './cells';
 import { useSectors } from './sector';
 
 interface Loaded {
@@ -178,8 +178,8 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
               <tr key={etf.symbol} className="border-t border-slate-800/70 hover:bg-slate-900/50">
                 <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3" ><button type="button" onClick={() => onOpenEtf(etf.symbol)} title={`${etf.name}: open all quarters for ${etf.symbol}`} className="font-medium text-emerald-300 underline-offset-2 hover:underline">{etf.symbol}</button></td>
                 <td className="px-2 py-1.5 text-slate-300 sm:px-3" title={sectors?.get(etf.symbol)?.index}>{sectors?.get(etf.symbol)?.sector ?? '–'}</td>
-                <td className="px-2 py-1.5 text-slate-400 sm:px-3" title={navTitle(q.entry, q.entryNav)}><span className="cursor-help decoration-slate-600 decoration-dotted underline underline-offset-4">{q.entryDate} · {inr(q.entry)}</span></td>
-                <td className="px-2 py-1.5 text-slate-400 sm:px-3" title={navTitle(q.exit, q.exitNav)}><span className="cursor-help decoration-slate-600 decoration-dotted underline underline-offset-4">{q.exitDate} · {inr(q.exit)}</span></td>
+                <td className="px-2 py-1.5 text-slate-400 sm:px-3"><HoverTip text={navTitle(q.entry, q.entryNav)}>{q.entryDate} · {inr(q.entry)}</HoverTip></td>
+                <td className="px-2 py-1.5 text-slate-400 sm:px-3"><HoverTip text={navTitle(q.exit, q.exitNav)}>{q.exitDate} · {inr(q.exit)}</HoverTip></td>
                 <td className={`px-2 py-1.5 text-right sm:px-3 ${tone(q.gain)}`}>{signed(q.gain)}</td>
                 <td className={`px-2 py-1.5 text-right font-medium sm:px-3 ${tone(q.pct)}`}>{pct(q.pct)}</td>
                 <td className="px-2 py-1.5 sm:px-3">

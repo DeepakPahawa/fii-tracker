@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { inr } from '../format';
 import type { Hit, NavPoint } from './momentum';
 
@@ -17,3 +18,33 @@ export const navTitle = (close: number, n: NavPoint | null) =>
   n
     ? `NAV ${inr(n.nav)} · Close ${inr(close)} · ${n.premiumPct >= 0 ? 'Premium' : 'Discount'} ${Math.abs(n.premiumPct).toFixed(2)}%`
     : 'NAV not available';
+
+/** Hover / focus tip. Fixed-positioned so the table's scroll container can't clip it (native `title` tooltips don't show in the app). */
+export function HoverTip({ text, children }: { text: string; children: ReactNode }) {
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const show = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    setPos({ x: r.left, y: r.bottom + 6 });
+  };
+  return (
+    <span
+      tabIndex={0}
+      onMouseEnter={(e) => show(e.currentTarget)}
+      onFocus={(e) => show(e.currentTarget)}
+      onMouseLeave={() => setPos(null)}
+      onBlur={() => setPos(null)}
+      className="cursor-default decoration-slate-600 decoration-dotted underline underline-offset-4 outline-none"
+    >
+      {children}
+      {pos && (
+        <span
+          role="tooltip"
+          style={{ position: 'fixed', left: Math.max(8, Math.min(pos.x, window.innerWidth - 330)), top: pos.y }}
+          className="pointer-events-none z-50 whitespace-nowrap rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-xs text-slate-100 shadow-lg"
+        >
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}

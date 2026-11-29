@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentum';
-import { hitCell, navTitle, tone } from './cells';
+import { hitCell, HoverTip, navTitle, tone } from './cells';
 import QuarterScan from './QuarterScan';
 import { useSectors } from './sector';
 import { useEtfList } from './etfList';
@@ -148,8 +148,8 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                   {list.map((q) => (
                     <tr key={q.startMonth} className="border-t border-slate-800/70 hover:bg-slate-900/50">
                       <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3">{q.label}{q.inProgress && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-xs text-amber-300">in progress</span>}</td>
-                      <td className="px-2 py-1.5 sm:px-3 text-slate-400" title={navTitle(q.entry, q.entryNav)}><span className="cursor-help decoration-slate-600 decoration-dotted underline underline-offset-4">{q.entryDate} · {inr(q.entry)}</span></td>
-                      <td className="px-2 py-1.5 sm:px-3 text-slate-400" title={navTitle(q.exit, q.exitNav)}><span className="cursor-help decoration-slate-600 decoration-dotted underline underline-offset-4">{q.exitDate} · {inr(q.exit)}</span></td>
+                      <td className="px-2 py-1.5 sm:px-3 text-slate-400"><HoverTip text={navTitle(q.entry, q.entryNav)}>{q.entryDate} · {inr(q.entry)}</HoverTip></td>
+                      <td className="px-2 py-1.5 sm:px-3 text-slate-400"><HoverTip text={navTitle(q.exit, q.exitNav)}>{q.exitDate} · {inr(q.exit)}</HoverTip></td>
                       <td className={`px-2 py-1.5 sm:px-3 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
                       <td className={`px-2 py-1.5 sm:px-3 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
                       <td className="px-2 py-1.5 sm:px-3">
