@@ -1,16 +1,16 @@
 // EMA cross strategy: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above 60.
-// Then compare the close 5 / 15 / 20 / 30 trading days later with the close on the signal day.
+// Then measure how many trading days the price takes to reach +2% / +3% / +4% / +5% above the signal-day close.
 import type { HRow } from '../analysis/history';
 import { rsiSeries } from './momentum';
 
-export const HORIZONS = [5, 15, 20, 30] as const;
-export type Horizon = (typeof HORIZONS)[number];
+export const TARGETS = [2, 3, 4, 5] as const;
+export type Target = (typeof TARGETS)[number];
 
-export interface After {
+/** First day after the signal whose high reached entry × (1 + target%). */
+export interface Reach {
   date: string;
-  price: number;
-  diff: number; // ₹ per unit
-  pct: number;
+  tradingDays: number;
+  calendarDays: number;
 }
 
 export interface FlipSignal {
@@ -19,18 +19,19 @@ export interface FlipSignal {
   rsi: number;
   ema9: number;
   ema26: number;
-  /** null when the data ends before that many trading days have passed. */
-  after: Record<Horizon, After | null>;
+  /** null = not reached before the data ends. */
+  reach: Record<Target, Reach | null>;
 }
 
 export interface FlipSummary {
-  horizon: Horizon;
-  count: number; // signals with a result
-  wins: number;
-  winRate: number;
-  avgPct: number;
-  best: number;
-  worst: number;
+  target: Target;
+  count: number; // all signals
+  hit: number;
+  hitRate: number;
+  avgDays: number; // trading days, among those that hit
+  medianDays: number;
+  fastest: number;
+  slowest: number;
 }
 
 export interface FlipOutcome {
@@ -70,24 +71,32 @@ export function runStRsiFlip(rows: HRow[]): FlipOutcome {
     if (f == null || sl == null || pf == null || ps == null || rsi == null) continue;
     if (!(pf <= ps && f > sl && rsi > RSI_MIN)) continue;
     const price = rows[i].c;
-    const after = {} as Record<Horizon, After | null>;
-    for (const h of HORIZONS) {
-      const r = rows[i + h];
-      after[h] = r ? { date: r.d, price: r.c, diff: r.c - price, pct: ((r.c - price) / price) * 100 } : null;
+    const reach = {} as Record<Target, Reach | null>;
+    for (const t of TARGETS) {
+      const goal = price * (1 + t / 100);
+      let hit: Reach | null = null;
+      for (let j = i + 1; j < rows.length; j++) {
+        if (rows[j].h >= goal) {
+          hit = { date: rows[j].d, tradingDays: j - i, calendarDays: Math.round((rows[j].t - rows[i].t) / 864e5) };
+          break;
+        }
+      }
+      reach[t] = hit;
     }
-    signals.push({ date: rows[i].d, price, rsi, ema9: f, ema26: sl, after });
+    signals.push({ date: rows[i].d, price, rsi, ema9: f, ema26: sl, reach });
   }
-  const summary = HORIZONS.map((horizon): FlipSummary => {
-    const v = signals.map((s) => s.after[horizon]).filter((a): a is After => !!a);
-    const wins = v.filter((a) => a.pct > 0).length;
+  const summary = TARGETS.map((target): FlipSummary => {
+    const d = signals.map((s) => s.reach[target]?.tradingDays).filter((x): x is number => x != null).sort((x, y) => x - y);
+    const n = d.length;
     return {
-      horizon,
-      count: v.length,
-      wins,
-      winRate: v.length ? (wins / v.length) * 100 : 0,
-      avgPct: v.length ? v.reduce((s, a) => s + a.pct, 0) / v.length : 0,
-      best: v.length ? Math.max(...v.map((a) => a.pct)) : 0,
-      worst: v.length ? Math.min(...v.map((a) => a.pct)) : 0,
+      target,
+      count: signals.length,
+      hit: n,
+      hitRate: signals.length ? (n / signals.length) * 100 : 0,
+      avgDays: n ? d.reduce((x, y) => x + y, 0) / n : 0,
+      medianDays: n ? (n % 2 ? d[(n - 1) / 2] : (d[n / 2 - 1] + d[n / 2]) / 2) : 0,
+      fastest: n ? d[0] : 0,
+      slowest: n ? d[n - 1] : 0,
     };
   });
   return { signals, summary };

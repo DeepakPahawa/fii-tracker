@@ -1,20 +1,18 @@
 import { useState } from 'react';
 import { loadHistory } from '../analysis/history';
-import { inr, pct, signed } from '../format';
-import { HORIZONS, RSI_MIN, runStRsiFlip, type After, type FlipOutcome } from './stRsiFlip';
-import { tone } from './cells';
+import { inr } from '../format';
+import { RSI_MIN, runStRsiFlip, TARGETS, type FlipOutcome, type Reach } from './stRsiFlip';
 import EtfSelect from './EtfSelect';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: FlipOutcome };
 
-const cell = (a: After | null) =>
-  a ? (
-    <span className={tone(a.diff)}>
-      {signed(a.diff)} <span className="opacity-70">({pct(a.pct)})</span>
-      <span className="ml-1 text-slate-500">{inr(a.price)}</span>
+const cell = (r: Reach | null) =>
+  r ? (
+    <span className="text-emerald-400">
+      {r.tradingDays}d <span className="text-slate-500">({r.calendarDays} cal)</span>
     </span>
   ) : (
-    <span className="text-slate-600">pending</span>
+    <span className="text-slate-600">not reached</span>
   );
 
 export default function FlipStrategy() {
@@ -41,7 +39,7 @@ export default function FlipStrategy() {
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Daily EMA 9, EMA 26 and RSI (14).</li>
           <li>Signal: EMA 9 crosses above EMA 26 on a day when RSI is above {RSI_MIN}.</li>
-          <li>Entry is that day&apos;s close; compare the close 5, 15, 20 and 30 trading days later.</li>
+          <li>Entry is that day&apos;s close; measure how long the price takes to reach +2%, +3%, +4% and +5% above it.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm text-slate-400" htmlFor="flip-etf">ETF</label>
@@ -57,19 +55,18 @@ export default function FlipStrategy() {
       {run.state === 'done' && (
         <>
           <p className="text-xs text-slate-500">
-            {run.symbol} · data {run.from} → {run.to} · {run.out.signals.length} signals. Difference = close N trading days after the signal − signal-day close (₹ per unit, then %). “pending” means the data ends before that many trading days have passed; pending signals are left out of the stats.
-          </p>
+            {run.symbol} · data {run.from} → {run.to} · {run.out.signals.length} signals. “Days to +X%” counts trading days from the signal until a daily high first reaches X% above the signal-day close, searching to the end of the data (“not reached” = never, so far). Hit-rate and timing stats use all signals; the days shown are among those that reached the target.</p>
           {run.out.signals.length === 0 ? (
             <p className="text-sm text-slate-400">No signals in this ETF&apos;s history.</p>
           ) : (
             <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {run.out.summary.map((s) => (
-                  <div key={s.horizon} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-                    <div className="text-xs text-slate-500">After {s.horizon} trading days · {s.count} signals</div>
-                    <div className={`mt-1 text-lg font-semibold ${tone(s.avgPct)}`}>avg {pct(s.avgPct)}</div>
+                  <div key={s.target} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                    <div className="text-xs text-slate-500">+{s.target}% target</div>
+                    <div className="mt-1 text-lg font-semibold text-emerald-400">{s.hit}/{s.count} reached ({s.hitRate.toFixed(0)}%)</div>
                     <div className="mt-1 text-xs text-slate-400">
-                      Up {s.wins}/{s.count} ({s.winRate.toFixed(0)}%) · best {pct(s.best, 1)} · worst {pct(s.worst, 1)}
+                      {s.hit ? `avg ${s.avgDays.toFixed(1)}d · median ${s.medianDays}d · fastest ${s.fastest}d · slowest ${s.slowest}d` : 'never reached'}
                     </div>
                   </div>
                 ))}
@@ -85,8 +82,8 @@ export default function FlipStrategy() {
                       <th className="px-2 py-2 text-right sm:px-3">EMA 9</th>
                       <th className="px-2 py-2 text-right sm:px-3">EMA 26</th>
                       <th className="px-2 py-2 text-right sm:px-3">RSI</th>
-                      {HORIZONS.map((h) => (
-                        <th key={h} className="px-2 py-2 text-right sm:px-3">After {h} days</th>
+                      {TARGETS.map((t) => (
+                        <th key={t} className="px-2 py-2 text-right sm:px-3">Days to +{t}%</th>
                       ))}
                     </tr>
                   </thead>
@@ -98,8 +95,8 @@ export default function FlipStrategy() {
                         <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{inr(s.ema9)}</td>
                         <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{inr(s.ema26)}</td>
                         <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{s.rsi.toFixed(1)}</td>
-                        {HORIZONS.map((h) => (
-                          <td key={h} className="px-2 py-1.5 text-right sm:px-3">{cell(s.after[h])}</td>
+                        {TARGETS.map((t) => (
+                          <td key={t} className="px-2 py-1.5 text-right sm:px-3">{cell(s.reach[t])}</td>
                         ))}
                       </tr>
                     ))}
