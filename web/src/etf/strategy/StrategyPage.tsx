@@ -1,18 +1,19 @@
-import { useMemo, useState } from 'react';
-import { ETF_UNIVERSE } from '../universe';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
 import { runEtfMomentumStrategy, TARGETS, type StrategyOutcome } from './momentum';
 import { hitCell, navCell, tone } from './cells';
 import QuarterScan from './QuarterScan';
 import { useSectors } from './sector';
+import { useEtfList } from './etfList';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
 type SortBy = 'time' | 'pct';
 
-function SingleEtf() {
+function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbol: (s: string) => void; runRequest: number }) {
   const sectors = useSectors();
-  const [symbol, setSymbol] = useState('PSUBNKBEES');
+  const etfs = useEtfList();
+  const latest = useRef(0);
   const [run, setRun] = useState<Run>({ state: 'idle' });
   const info = sectors?.get(symbol);
   const [sortBy, setSortBy] = useState<SortBy>('time');
@@ -20,14 +21,21 @@ function SingleEtf() {
   const [desc, setDesc] = useState(true);
 
   const execute = async () => {
+    const id = ++latest.current;
     setRun({ state: 'running' });
     try {
       const rows = await loadHistory(symbol);
-      setRun({ state: 'done', symbol, from: rows[0].d, to: rows[rows.length - 1].d, out: runEtfMomentumStrategy(rows) });
+      if (id === latest.current) setRun({ state: 'done', symbol, from: rows[0].d, to: rows[rows.length - 1].d, out: runEtfMomentumStrategy(rows) });
     } catch (e) {
-      setRun({ state: 'error', message: e instanceof Error ? e.message : String(e) });
+      if (id === latest.current) setRun({ state: 'error', message: e instanceof Error ? e.message : String(e) });
     }
   };
+
+  // Another view (e.g. a click on an ETF in the all-ETFs table) asked for a run of the selected ETF.
+  useEffect(() => {
+    if (runRequest > 0) void execute();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runRequest]);
 
   const list = useMemo(() => {
     if (run.state !== 'done' || !run.out) return [];
@@ -59,7 +67,7 @@ function SingleEtf() {
               onChange={(e) => setSymbol(e.target.value)}
               className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 sm:px-3 text-sm text-slate-100 outline-none focus:border-emerald-500"
             >
-              {ETF_UNIVERSE.map((e) => (
+              {etfs.map((e) => (
                 <option key={e.symbol} value={e.symbol}>{e.symbol} · {e.name}</option>
               ))}
             </select>
@@ -175,6 +183,18 @@ type Tab = 'single' | 'scan';
 
 export default function StrategyPage() {
   const [tab, setTab] = useState<Tab>('single');
+  const [scanOpened, setScanOpened] = useState(false);
+  const [symbol, setSymbol] = useState('PSUBNKBEES');
+  const [runRequest, setRunRequest] = useState(0);
+  const openEtf = (s: string) => {
+    setSymbol(s);
+    setRunRequest((n) => n + 1);
+    setTab('single');
+  };
+  const show = (t: Tab) => {
+    if (t === 'scan') setScanOpened(true);
+    setTab(t);
+  };
   const chip = (active: boolean) =>
     `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${active ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`;
   return (
@@ -191,10 +211,18 @@ export default function StrategyPage() {
           </nav>
         </header>
         <div role="group" aria-label="View" className="inline-flex rounded-full border border-slate-700 p-0.5">
-          <button type="button" aria-pressed={tab === 'single'} onClick={() => setTab('single')} className={chip(tab === 'single')}>One ETF · all quarters</button>
-          <button type="button" aria-pressed={tab === 'scan'} onClick={() => setTab('scan')} className={chip(tab === 'scan')}>All ETFs · one quarter</button>
+          <button type="button" aria-pressed={tab === 'single'} onClick={() => show('single')} className={chip(tab === 'single')}>One ETF · all quarters</button>
+          <button type="button" aria-pressed={tab === 'scan'} onClick={() => show('scan')} className={chip(tab === 'scan')}>All ETFs · one quarter</button>
         </div>
-        {tab === 'single' ? <SingleEtf /> : <QuarterScan />}
+        {/* Both views stay mounted once opened, so switching back keeps the loaded data and selections. */}
+        <div hidden={tab !== 'single'}>
+          <SingleEtf symbol={symbol} setSymbol={setSymbol} runRequest={runRequest} />
+        </div>
+        {scanOpened && (
+          <div hidden={tab !== 'scan'}>
+            <QuarterScan onOpenEtf={openEtf} />
+          </div>
+        )}
       </div>
     </div>
   );

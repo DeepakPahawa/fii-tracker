@@ -15,7 +15,7 @@ type SortKey = 'ret' | 'sym' | 'sec';
 
 const CONCURRENCY = 8;
 
-export default function QuarterScan() {
+export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string) => void }) {
   const [state, setState] = useState<State>({ phase: 'loading', done: 0, total: 0 });
   const [quarter, setQuarter] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('ret');
@@ -107,7 +107,7 @@ export default function QuarterScan() {
     <div className="space-y-4">
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
         <h2 className="text-lg font-semibold text-slate-100">ETF Momentum Strategy · all ETFs</h2>
-        <p className="mt-1 text-sm text-slate-400">Pick a quarter (any 3 consecutive months) to see how every ETF did in it. The latest quarter is selected by default.</p>
+        <p className="mt-1 text-sm text-slate-400">Pick a quarter (any 3 consecutive months) to see how every ETF did in it. The latest quarter is selected by default. Click an ETF to see all its quarters.</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label htmlFor="quarter" className="text-sm text-slate-400">Quarter</label>
           <select
@@ -178,7 +178,7 @@ export default function QuarterScan() {
           <tbody>
             {rows.map(({ etf, q }) => (
               <tr key={etf.symbol} className="border-t border-slate-800/70 hover:bg-slate-900/50">
-                <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3" title={etf.name}>{etf.symbol}</td>
+                <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3" ><button type="button" onClick={() => onOpenEtf(etf.symbol)} title={`${etf.name}: open all quarters for ${etf.symbol}`} className="font-medium text-emerald-300 underline-offset-2 hover:underline">{etf.symbol}</button></td>
                 <td className="px-2 py-1.5 text-slate-300 sm:px-3" title={sectors?.get(etf.symbol)?.index}>{sectors?.get(etf.symbol)?.sector ?? '–'}</td>
                 <td className="px-2 py-1.5 text-slate-400 sm:px-3">{q.entryDate} · {inr(q.entry)}</td>
                 <td className="px-2 py-1.5 text-slate-400 sm:px-3">{q.exitDate} · {inr(q.exit)}</td>
