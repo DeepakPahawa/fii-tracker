@@ -2,6 +2,16 @@
 // A quarter is ANY three consecutive calendar months (Sep-Oct-Nov, Aug-Sep-Oct, ...), so there are 12 per year.
 import type { HRow } from '../analysis/history';
 
+export const TARGETS = [10, 15, 20] as const;
+export type Target = (typeof TARGETS)[number];
+
+/** Time for a buy at the quarter's exit close to reach a target. */
+export interface Hit {
+  date: string;
+  tradingDays: number;
+  calendarDays: number;
+}
+
 export interface QuarterResult {
   label: string; // "Sep 2016 – Nov 2016"
   startMonth: string; // yyyy-mm
@@ -14,6 +24,8 @@ export interface QuarterResult {
   pct: number;
   /** The last month is still running, so the result is provisional. */
   inProgress: boolean;
+  /** Buying at this quarter's exit close: first day the daily high reached +10/15/20%, or null if not (yet) reached. */
+  hits: Record<Target, Hit | null>;
 }
 
 export interface StrategyOutcome {
@@ -40,7 +52,11 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
   if (rows.length < 2) return null;
   // Last close of every month, in order.
   const lastOfMonth = new Map<number, HRow>();
-  for (const r of rows) lastOfMonth.set(monthIndex(r.d), r);
+  const lastIdx = new Map<number, number>();
+  rows.forEach((r, i) => {
+    lastOfMonth.set(monthIndex(r.d), r);
+    lastIdx.set(monthIndex(r.d), i);
+  });
   const firstMonth = monthIndex(rows[0].d);
   const lastMonth = monthIndex(rows[rows.length - 1].d);
   // The final month is provisional unless the data reaches its last calendar days.
@@ -64,6 +80,7 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
       gain: exitRow.c - entryRow.c,
       pct: ((exitRow.c - entryRow.c) / entryRow.c) * 100,
       inProgress: s + 2 === lastMonth && !lastMonthComplete,
+      hits: timeToTargets(rows, lastIdx.get(s + 2)!),
     });
   }
   if (!quarters.length) return null;
@@ -84,4 +101,22 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
 function findBefore(rows: HRow[], m: number): HRow | undefined {
   for (let i = rows.length - 1; i >= 0; i--) if (monthIndex(rows[i].d) < m) return rows[i];
   return undefined;
+}
+
+/** Days to reach +10/15/20% from the close at rows[from], using each later day's high. */
+function timeToTargets(rows: HRow[], from: number): Record<Target, Hit | null> {
+  const base = rows[from];
+  const hits = {} as Record<Target, Hit | null>;
+  for (const t of TARGETS) {
+    const goal = base.c * (1 + t / 100);
+    let hit: Hit | null = null;
+    for (let i = from + 1; i < rows.length; i++) {
+      if (rows[i].h >= goal) {
+        hit = { date: rows[i].d, tradingDays: i - from, calendarDays: Math.round((rows[i].t - base.t) / 864e5) };
+        break;
+      }
+    }
+    hits[t] = hit;
+  }
+  return hits;
 }

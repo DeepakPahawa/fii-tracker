@@ -2,12 +2,21 @@ import { useMemo, useState } from 'react';
 import { ETF_UNIVERSE } from '../universe';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
-import { runEtfMomentumStrategy, type StrategyOutcome } from './momentum';
+import { runEtfMomentumStrategy, TARGETS, type Hit, type StrategyOutcome } from './momentum';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
 type SortBy = 'time' | 'pct';
 
 const tone = (n: number) => (n > 0 ? 'text-emerald-400' : n < 0 ? 'text-rose-400' : 'text-slate-400');
+
+const hitCell = (h: Hit | null) =>
+  h ? (
+    <span className="text-emerald-400">
+      {h.tradingDays} trading d <span className="text-slate-500">({h.calendarDays} cal)</span>
+    </span>
+  ) : (
+    <span className="text-slate-600">not reached</span>
+  );
 
 export default function StrategyPage() {
   const [symbol, setSymbol] = useState('PSUBNKBEES');
@@ -104,7 +113,7 @@ export default function StrategyPage() {
               ))}
             </div>
             <p className="text-xs text-slate-500">
-              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends.
+              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -133,6 +142,9 @@ export default function StrategyPage() {
                     <th className="px-3 py-2">Exit</th>
                     <th className="px-3 py-2 text-right">Gain / loss (₹)</th>
                     <th className="px-3 py-2 text-right">{sortBtn('pct', 'Return')}</th>
+                    {TARGETS.map((t) => (
+                      <th key={t} className="px-3 py-2 text-right">Days to +{t}%</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -143,6 +155,9 @@ export default function StrategyPage() {
                       <td className="px-3 py-1.5 text-slate-400">{q.exitDate} · {inr(q.exit)}</td>
                       <td className={`px-3 py-1.5 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
                       <td className={`px-3 py-1.5 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
+                      {TARGETS.map((t) => (
+                        <td key={t} className="whitespace-nowrap px-3 py-1.5 text-right">{hitCell(q.hits[t])}</td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>
