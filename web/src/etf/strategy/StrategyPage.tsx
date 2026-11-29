@@ -113,7 +113,7 @@ export default function StrategyPage() {
               ))}
             </div>
             <p className="text-xs text-slate-500">
-              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
+              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -142,6 +142,7 @@ export default function StrategyPage() {
                     <th className="px-2 py-2 sm:px-3">Exit</th>
                     <th className="px-2 py-2 sm:px-3 text-right">Gain / loss (₹)</th>
                     <th className="px-2 py-2 sm:px-3 text-right">{sortBtn('pct', 'Return')}</th>
+                    <th className="px-2 py-2 sm:px-3">Supertrend (Daily)</th>
                     {TARGETS.map((t) => (
                       <th key={t} className="px-2 py-2 sm:px-3 text-right">Days to +{t}%</th>
                     ))}
@@ -155,6 +156,15 @@ export default function StrategyPage() {
                       <td className="px-2 py-1.5 sm:px-3 text-slate-400">{q.exitDate} · {inr(q.exit)}</td>
                       <td className={`px-2 py-1.5 sm:px-3 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
                       <td className={`px-2 py-1.5 sm:px-3 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
+                      <td className="px-2 py-1.5 sm:px-3">
+                        {q.trend ? (
+                          <span className={`rounded px-1.5 py-0.5 font-medium ${q.trend.bull ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>
+                            {q.trend.bull ? 'Bullish' : 'Bearish'} <span className="font-normal opacity-70">· ST {inr(q.trend.value)}</span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-600">–</span>
+                        )}
+                      </td>
                       {TARGETS.map((t) => (
                         <td key={t} className="whitespace-nowrap px-2 py-1.5 sm:px-3 text-right">{hitCell(q.hits[t])}</td>
                       ))}

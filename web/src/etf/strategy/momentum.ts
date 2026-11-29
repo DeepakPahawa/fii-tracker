@@ -12,6 +12,16 @@ export interface Hit {
   calendarDays: number;
 }
 
+export const ST_PERIOD = 10;
+export const ST_MULT = 3;
+
+export interface SupertrendPoint {
+  /** Supertrend line value. */
+  value: number;
+  /** true = price above the line (bullish), false = below (bearish). */
+  bull: boolean;
+}
+
 export interface QuarterResult {
   label: string; // "Sep 2016 – Nov 2016"
   startMonth: string; // yyyy-mm
@@ -24,6 +34,8 @@ export interface QuarterResult {
   pct: number;
   /** The last month is still running, so the result is provisional. */
   inProgress: boolean;
+  /** Daily Supertrend on the exit date (the quarter's last trading day); null during the indicator warm-up. */
+  trend: SupertrendPoint | null;
   /** Buying at this quarter's exit close: first day the daily high reached +10/15/20%, or null if not (yet) reached. */
   hits: Record<Target, Hit | null>;
 }
@@ -64,6 +76,7 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
   const endOfLast = new Date(Date.UTC(lastDate.getUTCFullYear(), lastDate.getUTCMonth() + 1, 0)).getUTCDate();
   const lastMonthComplete = lastDate.getUTCDate() >= endOfLast - 3;
 
+  const st = supertrend(rows);
   const quarters: QuarterResult[] = [];
   for (let s = firstMonth + 1; s + 2 <= lastMonth; s++) {
     const entryRow = lastOfMonth.get(s - 1) ?? findBefore(rows, s);
@@ -80,6 +93,7 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
       gain: exitRow.c - entryRow.c,
       pct: ((exitRow.c - entryRow.c) / entryRow.c) * 100,
       inProgress: s + 2 === lastMonth && !lastMonthComplete,
+      trend: st[lastIdx.get(s + 2)!],
       hits: timeToTargets(rows, lastIdx.get(s + 2)!),
     });
   }
@@ -119,4 +133,44 @@ function timeToTargets(rows: HRow[], from: number): Record<Target, Hit | null> {
     hits[t] = hit;
   }
   return hits;
+}
+
+/**
+ * Supertrend on daily candles (TradingView defaults: ATR period 10, multiplier 3, Wilder's ATR).
+ * Bullish when the close is above the line, bearish when below. Entries are null until the ATR has warmed up.
+ */
+export function supertrend(rows: HRow[], period = ST_PERIOD, mult = ST_MULT): (SupertrendPoint | null)[] {
+  const out: (SupertrendPoint | null)[] = new Array(rows.length).fill(null);
+  let atr = 0;
+  let fu = 0;
+  let fl = 0;
+  let bull = true;
+  let prevSt = 0;
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const pc = rows[i - 1].c;
+    const tr = Math.max(r.h - r.l, Math.abs(r.h - pc), Math.abs(r.l - pc));
+    if (i < period) {
+      atr += tr; // accumulate for the seed average
+      continue;
+    }
+    atr = i === period ? (atr + tr) / period : (atr * (period - 1) + tr) / period;
+    const hl2 = (r.h + r.l) / 2;
+    const up = hl2 + mult * atr;
+    const lo = hl2 - mult * atr;
+    if (i === period) {
+      fu = up;
+      fl = lo;
+      bull = r.c > hl2;
+    } else {
+      const nfu = up < fu || pc > fu ? up : fu;
+      const nfl = lo > fl || pc < fl ? lo : fl;
+      bull = prevSt === fu ? r.c > nfu : r.c >= nfl;
+      fu = nfu;
+      fl = nfl;
+    }
+    prevSt = bull ? fl : fu;
+    out[i] = { value: prevSt, bull };
+  }
+  return out;
 }
