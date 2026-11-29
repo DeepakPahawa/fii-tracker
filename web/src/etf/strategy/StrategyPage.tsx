@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ETF_UNIVERSE } from '../universe';
 import { loadHistory } from '../analysis/history';
 import { inr, pct, signed } from '../format';
-import { runEtfMomentumStrategy, TARGETS, type Hit, type StrategyOutcome } from './momentum';
+import { runEtfMomentumStrategy, TARGETS, type Hit, type NavPoint, type StrategyOutcome } from './momentum';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
 type SortBy = 'time' | 'pct';
@@ -16,6 +16,15 @@ const hitCell = (h: Hit | null) =>
     </span>
   ) : (
     <span className="text-slate-600">not reached</span>
+  );
+
+const navCell = (n: NavPoint | null) =>
+  n ? (
+    <span className="text-slate-300">
+      {inr(n.nav)} <span className={n.premiumPct >= 0 ? 'text-amber-300/80' : 'text-sky-300/80'}>({signed(n.premiumPct)}%)</span>
+    </span>
+  ) : (
+    <span className="text-slate-600">–</span>
   );
 
 export default function StrategyPage() {
@@ -113,7 +122,7 @@ export default function StrategyPage() {
               ))}
             </div>
             <p className="text-xs text-slate-500">
-              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
+              {run.symbol} · data {run.from} → {run.to}. Gain is per unit in ₹, entry/exit are closing prices; the latest quarter is provisional until its last month ends. NAV is the end-of-day NAV on the entry / exit date, with the close’s premium (+) or discount (−) to it in brackets. Supertrend is the daily indicator (ATR 10, multiplier 3) on the quarter’s exit date: Bullish = close above the line, Bearish = below. “Days to +X%” assumes a buy at that quarter’s exit close (its last trading day) and counts days until a daily high first reaches +X%, searching to the end of the data.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -140,6 +149,8 @@ export default function StrategyPage() {
                     <th className="px-2 py-2 sm:px-3">{sortBtn('time', 'Quarter')}</th>
                     <th className="px-2 py-2 sm:px-3">Entry</th>
                     <th className="px-2 py-2 sm:px-3">Exit</th>
+                    <th className="px-2 py-2 sm:px-3">NAV @ entry (prem/disc)</th>
+                    <th className="px-2 py-2 sm:px-3">NAV @ exit (prem/disc)</th>
                     <th className="px-2 py-2 sm:px-3 text-right">Gain / loss (₹)</th>
                     <th className="px-2 py-2 sm:px-3 text-right">{sortBtn('pct', 'Return')}</th>
                     <th className="px-2 py-2 sm:px-3">Supertrend (Daily)</th>
@@ -154,6 +165,8 @@ export default function StrategyPage() {
                       <td className="sticky left-0 bg-slate-950 px-2 py-1.5 text-slate-100 sm:px-3">{q.label}{q.inProgress && <span className="ml-2 rounded bg-amber-500/15 px-1.5 text-xs text-amber-300">in progress</span>}</td>
                       <td className="px-2 py-1.5 sm:px-3 text-slate-400">{q.entryDate} · {inr(q.entry)}</td>
                       <td className="px-2 py-1.5 sm:px-3 text-slate-400">{q.exitDate} · {inr(q.exit)}</td>
+                      <td className="px-2 py-1.5 sm:px-3">{navCell(q.entryNav)}</td>
+                      <td className="px-2 py-1.5 sm:px-3">{navCell(q.exitNav)}</td>
                       <td className={`px-2 py-1.5 sm:px-3 text-right ${tone(q.gain)}`}>{signed(q.gain)}</td>
                       <td className={`px-2 py-1.5 sm:px-3 text-right font-medium ${tone(q.pct)}`}>{pct(q.pct)}</td>
                       <td className="px-2 py-1.5 sm:px-3">

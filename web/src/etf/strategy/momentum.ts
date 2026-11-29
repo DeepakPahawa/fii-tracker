@@ -22,6 +22,12 @@ export interface SupertrendPoint {
   bull: boolean;
 }
 
+/** End-of-day NAV on a date and how far the close sat from it (premium + / discount −). */
+export interface NavPoint {
+  nav: number;
+  premiumPct: number;
+}
+
 export interface QuarterResult {
   label: string; // "Sep 2016 – Nov 2016"
   startMonth: string; // yyyy-mm
@@ -34,6 +40,8 @@ export interface QuarterResult {
   pct: number;
   /** The last month is still running, so the result is provisional. */
   inProgress: boolean;
+  entryNav: NavPoint | null;
+  exitNav: NavPoint | null;
   /** Daily Supertrend on the exit date (the quarter's last trading day); null during the indicator warm-up. */
   trend: SupertrendPoint | null;
   /** Buying at this quarter's exit close: first day the daily high reached +10/15/20%, or null if not (yet) reached. */
@@ -93,6 +101,8 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
       gain: exitRow.c - entryRow.c,
       pct: ((exitRow.c - entryRow.c) / entryRow.c) * 100,
       inProgress: s + 2 === lastMonth && !lastMonthComplete,
+      entryNav: navOf(entryRow),
+      exitNav: navOf(exitRow),
       trend: st[lastIdx.get(s + 2)!],
       hits: timeToTargets(rows, lastIdx.get(s + 2)!),
     });
@@ -173,4 +183,8 @@ export function supertrend(rows: HRow[], period = ST_PERIOD, mult = ST_MULT): (S
     out[i] = { value: prevSt, bull };
   }
   return out;
+}
+
+function navOf(r: HRow): NavPoint | null {
+  return Number.isFinite(r.nav) && r.nav > 0 ? { nav: r.nav, premiumPct: Number.isFinite(r.p) ? r.p : ((r.c - r.nav) / r.nav) * 100 } : null;
 }
