@@ -1,4 +1,4 @@
-// Supertrend flip strategy: daily Supertrend turns Bearish -> Bullish while daily RSI is above 50.
+// Supertrend flip strategy: daily Supertrend turns Bearish -> Bullish while daily RSI is above 70.
 // Then compare the close 5 / 10 / 20 trading days later with the close on the signal day.
 import type { HRow } from '../analysis/history';
 import { rsiSeries, supertrend } from './momentum';
@@ -37,7 +37,7 @@ export interface FlipOutcome {
   summary: FlipSummary[];
 }
 
-export const RSI_MIN = 50;
+export const RSI_MIN = 70;
 
 export function runStRsiFlip(rows: HRow[]): FlipOutcome {
   const st = supertrend(rows);
