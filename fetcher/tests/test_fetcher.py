@@ -7,6 +7,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
+from fii_fetcher import deals as deals_mod  # noqa: E402
 from fii_fetcher.deals import classify, merge_deals, parse_bhavcopy, parse_deals_csv, parse_sast  # noqa: E402
 from fii_fetcher.flows import derive_fno, import_nsdl_csv, parse_fii_dii, parse_participant_oi  # noqa: E402
 from fii_fetcher.nse import normalise_filings  # noqa: E402
@@ -318,6 +319,28 @@ class StockFeedTests(unittest.TestCase):
         self.assertEqual([(x["t"], x["filed"]) for x in out], [("promoter", "2026-11-18"), ("DII", "2026-11-17")])
         self.assertEqual(out[0]["afterPct"], 38.91)
 
+
+
+class EtfVolumeTests(unittest.TestCase):
+    BHAV = (
+        "SYMBOL, SERIES, DATE1, PREV_CLOSE, OPEN_PRICE, HIGH_PRICE, LOW_PRICE, LAST_PRICE, CLOSE_PRICE, AVG_PRICE, "
+        "TTL_TRD_QNTY, TURNOVER_LACS, NO_OF_TRADES, DELIV_QTY, DELIV_PER\n"
+        "GOLDBEES, EQ, 27-Nov-2026, 100, 101, 104, 100, 103, 103.7, 102, 6007000, 61900.5, 90000, 1, 1\n"
+        "RELIANCE, EQ, 27-Nov-2026, 1, 1, 1, 1, 1, 1, 1, 10, 1, 1, 1, 1\n"
+    )
+
+    def test_bhavcopy_keeps_only_etfs(self):
+        out = deals_mod.parse_etf_bhavcopy(self.BHAV, {"GOLDBEES"})
+        self.assertEqual(out, {"date": "2026-11-27", "rows": {"GOLDBEES": [6007000, 61900.5, 103.7, 90000]}})
+
+    def test_snapshot_value_in_crore(self):
+        rows = deals_mod.parse_etf_snapshot({"data": [{"symbol": "X", "qty": "600", "trdVal": "50000000", "ltP": "1"}]})
+        self.assertEqual(rows[0]["value_cr"], 5.0)
+
+    def test_yahoo_rows_are_flagged_estimates(self):
+        doc = {"chart": {"result": [{"timestamp": [1795900000], "indicators": {"quote": [{"close": [100.0], "volume": [1000]}]}}]}}
+        (row,) = deals_mod.parse_yahoo_volume(doc, "X").values()
+        self.assertEqual(row, [1000, 1.0, 100.0, None, 1])
 
 if __name__ == "__main__":
     unittest.main()

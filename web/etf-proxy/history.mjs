@@ -26,6 +26,82 @@ export const SCHEME_CODES = {
   MID150BEES: 146271,
   ICICIB22: 141957,
   MON100: 114984,
+  // Your reference list (matched by ISIN). Old names: SETFGOLD is now SBIGOLD, AXISBNKETF is now BNKETFAXIS.
+  SENSEXIETF: 101705,
+  MOLOWVOL: 149921,
+  NIFTYQLITY: 150497,
+  CONSUMBEES: 128331,
+  MONIFTY500: 152106,
+  HEALTHY: 149262,
+  DIVOPPBEES: 128639,
+  INFRABEES: 140102,
+  NV20BEES: 134782,
+  HDFCBSE500: 151376,
+  QUAL30IETF: 151907,
+  ALPHAETF: 152134,
+  COMMOIETF: 151207,
+  MOMOMENTUM: 149801,
+  BNKETFAXIS: 148559,
+  // Matched by ISIN (NSE bhavcopy ISIN = AMFI NAVAll ISIN), not by name. Liquid ETFs as of 2026-11-27.
+  LIQUIDCASE: 152327, // Zerodha CASE Nifty 1D Rate Liquid ETF
+  LIQUIDBEES: 140086, // Nippon India ETF Nifty 1D Rate Liquid BeES
+  TATSILV: 152285, // Tata Silver Exchange Traded Fund
+  TATAGOLD: 152284, // Tata Gold Exchange Traded Fund
+  HDFCSILVER: 150556, // HDFC Silver ETF
+  LIQUID1: 151358, // Kotak Nifty 1D Rate Liquid ETF
+  LIQUIDADD: 152555, // DSP BSE Liquid Rate ETF
+  HDFCGOLD: 113049, // HDFC Gold ETF
+  LIQUIDIETF: 144947, // ICICI Prudential BSE Liquid Rate ETF - IDCW
+  GOLDETF: 151416, // Mirae Asset Gold ETF
+  SBIGOLD: 111954, // SBI Gold ETF
+  MODEFENCE: 152846, // Motilal Oswal Nifty India Defence ETF
+  SBISILVER: 152725, // SBI Silver ETF
+  MOREALTY: 152541, // Motilal Oswal Nifty Realty ETF
+  SILVER: 149779, // Aditya Birla Sun Life Silver ETF
+  GOLD1: 106193, // KOTAK GOLD ETF
+  GOLDAXIS: 113434, // Axis Gold ETF
+  GOLDCASE: 152476, // Zerodha CASE Gold ETF
+  SILVERCASE: 153413, // Zerodha CASE Silver ETF
+  MAFANG: 148927, // Mirae Asset NYSE FANG+ ETF
+  SILVER1: 150948, // Kotak Silver ETF
+  HDFCSML250: 151375, // HDFC NIFTY Smallcap 250 ETF
+  SILVERAXIS: 150610, // Axis Silver ETF
+  MAKEINDIA: 149786, // Mirae Asset Nifty India Manufacturing ETF
+  GROWWLIQID: 152891, // Groww Nifty 1D Rate Liquid ETF
+  SILVERADD: 150523, // DSP Silver ETF
+  BANKIETF: 147483, // ICICI Prudential Nifty Bank ETF
+  SILVERBETA: 151730, // UTI Silver Exchange Traded Fund
+  MOCAPITAL: 153406, // Motilal Oswal Nifty Capital Market ETF
+  SILVERAG: 151779, // Mirae Asset Silver ETF
+  METALIETF: 152769, // ICICI Prudential Nifty Metal ETF
+  MIDCAPETF: 149918, // Mirae Asset Nifty Midcap 150 ETF
+  GOLDBETA: 105463, // UTI - Gold Exchange Traded Fund
+  EGOLD: 152193, // Edelweiss Gold ETF
+  GROWWSLVR: 153524, // Groww Silver ETF
+  NEXT50IETF: 144587, // ICICI Prudential Nifty Next 50 ETF
+  GOLDADD: 151737, // DSP Gold ETF
+  SMALLCAP: 152455, // Mirae Asset Nifty Smallcap 250 Momentum Quality 100 ETF
+  GROWWGOLD: 152957, // Groww Gold ETF
+  MOMENTUM50: 152874, // Motilal Oswal Nifty 500 Momentum 50 ETF
+  LOWVOLIETF: 141596, // ICICI Prudential Nifty 100 Low Volatility 30 ETF
+  GROWWRAIL: 153229, // Groww Nifty India Railways PSU ETF
+  GROWWDEFNC: 152845, // Groww Nifty India Defence ETF
+  LARGEMID50: 154626, // Mirae Asset BSE LargeMid (60:40) Stable Dividend 50 ETF
+  ELMDIV: 154535, // Edelweiss BSE LargeMid (60:40) Stable dividend 50 ETF
+  PSUBANKADD: 151888, // DSP Nifty PSU Bank ETF
+  ALPHA: 149397, // Kotak Nifty Alpha 50 ETF
+  BSE500IETF: 143247, // ICICI Prudential BSE 500 ETF
+  ALPL30IETF: 148456, // ICICI Prudential Nifty Alpha Low- Volatility 30 ETF
+  MOMENTUM30: 153904, // Kotak Nifty 200 Momentum 30 ETF
+  MAHKTECH: 149379, // Mirae Asset Hang Seng TECH ETF
+  SILVER001: 154625, // quant Silver ETF
+  MIDCAPIETF: 147921, // ICICI Prudential Nifty Midcap 150 ETF
+  METAL: 152924, // Mirae Asset Nifty Metal ETF
+  ITETF: 152155, // Mirae Asset Nifty IT ETF
+  MOM30IETF: 150455, // ICICI Prudential Nifty 200 Momentum 30 ETF
+  LOWVOL1: 150000, // Kotak Nifty 100 Low Volatility 30 ETF
+  HDFCLOWVOL: 150658, // HDFC NIFTY100 Low Volatility 30 ETF
+  ITIETF: 148466, // ICICI Prudential Nifty IT ETF
 };
 
 const CACHE_MS = 60 * 60 * 1000;

@@ -73,6 +73,8 @@ the Stock tab shows them under "Recent activity":
 |---|---|---|
 | `deals` | NSE bulk and block deal CSVs | Client name, buy/sell, quantity, price. Only the latest session is published in full (NSE's history API silently caps at 70 rows), so a missed day cannot be recovered. |
 | `delivery [--days N]` | NSE daily bhavcopy | Traded vs delivered quantity and delivery % for the stocks in `universe.json`. Backfills. |
+| `etf-universe` | NSE `/api/etf` snapshot | All listed ETFs plus a `liquid` flag (at least 5 lakh shares and above ₹2 Cr traded that day) -> `etf-universe.json`. Re-run to refresh the flag. |
+| `etfvol [--days N]` | NSE daily bhavcopy | Per ETF per day: `[volume, traded value in ₹ lakh, close, trades]` -> `etf-volume/YYYY-MM.json`. Backfills. If NSE blocks the run it falls back to Yahoo for the liquid ETFs; those rows carry a fifth element `1` (value is close x volume, an estimate) and are replaced by NSE rows on the next good run. |
 | `sast [--days N]` | NSE Reg 29 filings | Holders crossing 5% or moving 2%. Backfills. |
 
 FII / DII / Promoter tags come from keywords in the name (`classify` in `deals.py`). It is a guess, so

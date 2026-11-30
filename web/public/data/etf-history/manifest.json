@@ -1,14 +1,14 @@
 {
-  "fetchedAt": "2026-11-26T05:35:13.377Z",
+  "fetchedAt": "2026-11-29T10:43:11.123Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
       "scheme": "Nippon India ETF Nifty 50 BeES - Direct Plan",
       "schemeCode": 140084,
-      "dailyRows": 2472,
+      "dailyRows": 2475,
       "weeklyRows": 525,
       "from": "2016-11-07",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [
           {
@@ -27,16 +27,16 @@
           }
         ]
       },
-      "yahooDays": 4410,
-      "navDays": 2481
+      "yahooDays": 4412,
+      "navDays": 2483
     },
     "BANKBEES": {
       "scheme": "Nippon India ETF Nifty Bank BeES - Direct Plan",
       "schemeCode": 140087,
-      "dailyRows": 2472,
+      "dailyRows": 2475,
       "weeklyRows": 525,
       "from": "2016-11-07",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [
           {
@@ -55,30 +55,30 @@
           }
         ]
       },
-      "yahooDays": 4410,
-      "navDays": 2481
+      "yahooDays": 4412,
+      "navDays": 2483
     },
     "ITBEES": {
       "scheme": "Nippon India ETF Nifty IT - Direct Plan",
       "schemeCode": 148408,
-      "dailyRows": 1578,
+      "dailyRows": 1581,
       "weeklyRows": 335,
       "from": "2020-06-30",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 1586,
-      "navDays": 1585
+      "yahooDays": 1588,
+      "navDays": 1587
     },
     "PSUBNKBEES": {
       "scheme": "Nippon India ETF Nifty PSU Bank BeES - Direct Plan",
       "schemeCode": 140089,
-      "dailyRows": 2472,
+      "dailyRows": 2475,
       "weeklyRows": 525,
       "from": "2016-11-07",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [
           {
@@ -97,30 +97,30 @@
           }
         ]
       },
-      "yahooDays": 4410,
-      "navDays": 2481
+      "yahooDays": 4412,
+      "navDays": 2483
     },
     "SILVERBEES": {
       "scheme": "Nippon India Silver ETF - Direct Plan",
       "schemeCode": 149758,
-      "dailyRows": 1179,
+      "dailyRows": 1182,
       "weeklyRows": 252,
       "from": "2022-02-04",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 1185,
-      "navDays": 1186
+      "yahooDays": 1187,
+      "navDays": 1188
     },
     "GOLDBEES": {
       "scheme": "Nippon India ETF Gold BeES - Direct Plan",
       "schemeCode": 140088,
-      "dailyRows": 2472,
+      "dailyRows": 2475,
       "weeklyRows": 525,
       "from": "2016-11-07",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [
           {
@@ -139,72 +139,72 @@
           }
         ]
       },
-      "yahooDays": 4409,
-      "navDays": 2481
+      "yahooDays": 4411,
+      "navDays": 2483
     },
     "JUNIORBEES": {
       "scheme": "Nippon India ETF Nifty Next 50 Junior BeES - Direct Plan",
       "schemeCode": 140085,
-      "dailyRows": 2472,
+      "dailyRows": 2475,
       "weeklyRows": 525,
       "from": "2016-11-07",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 4410,
-      "navDays": 2481
+      "yahooDays": 4412,
+      "navDays": 2483
     },
     "CPSEETF": {
       "scheme": "CPSE ETF - Direct Plan",
       "schemeCode": 140107,
-      "dailyRows": 2472,
+      "dailyRows": 2475,
       "weeklyRows": 525,
       "from": "2016-11-07",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 3116,
-      "navDays": 2481
+      "yahooDays": 3118,
+      "navDays": 2483
     },
     "SBINIFTY50": {
       "scheme": "SBI Nifty 50 ETF - Regular Plan - IDCW",
       "schemeCode": 135106,
-      "dailyRows": 11,
-      "weeklyRows": 3,
-      "from": "2026-10-21",
-      "to": "2026-11-04",
+      "dailyRows": 17,
+      "weeklyRows": 5,
+      "from": "2026-10-30",
+      "to": "2026-11-25",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 12,
-      "navDays": 2806
+      "yahooDays": 17,
+      "navDays": 2808
     },
     "NIFTYIETF": {
       "scheme": "ICICI Prudential Nifty 50 ETF",
       "schemeCode": 121366,
-      "dailyRows": 15,
+      "dailyRows": 18,
       "weeklyRows": 4,
       "from": "2026-11-02",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 16,
-      "navDays": 2071
+      "yahooDays": 18,
+      "navDays": 2073
     },
     "BANKNIFTY1": {
       "scheme": "Kotak Nifty Bank ETF",
       "schemeCode": 133122,
-      "dailyRows": 2940,
+      "dailyRows": 2943,
       "weeklyRows": 625,
       "from": "2014-12-10",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [
           {
@@ -219,72 +219,72 @@
           }
         ]
       },
-      "yahooDays": 2952,
-      "navDays": 2949
+      "yahooDays": 2954,
+      "navDays": 2951
     },
     "GOLDIETF": {
       "scheme": "ICICI Prudential Gold ETF",
       "schemeCode": 113076,
-      "dailyRows": 710,
+      "dailyRows": 712,
       "weeklyRows": 155,
       "from": "2023-12-12",
-      "to": "2026-11-25",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 725,
-      "navDays": 2042
+      "yahooDays": 726,
+      "navDays": 2044
     },
     "SILVERIETF": {
       "scheme": "ICICI PRUDENTIAL SILVER ETF",
       "schemeCode": 149464,
-      "dailyRows": 435,
+      "dailyRows": 438,
       "weeklyRows": 95,
       "from": "2025-02-03",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 444,
-      "navDays": 1175
+      "yahooDays": 446,
+      "navDays": 1177
     },
     "PHARMABEES": {
       "scheme": "Nippon India Nifty Pharma ETF - Direct Plan",
       "schemeCode": 149008,
-      "dailyRows": 1306,
+      "dailyRows": 1308,
       "weeklyRows": 282,
       "from": "2021-07-07",
-      "to": "2026-11-25",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 1312,
-      "navDays": 1331
+      "yahooDays": 1313,
+      "navDays": 1333
     },
     "AUTOBEES": {
       "scheme": "Nippon India Nifty Auto ETF - Direct Plan",
       "schemeCode": 149465,
-      "dailyRows": 1187,
+      "dailyRows": 1190,
       "weeklyRows": 253,
       "from": "2022-01-24",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 1191,
-      "navDays": 1194
+      "yahooDays": 1193,
+      "navDays": 1196
     },
     "FMCGIETF": {
       "scheme": "ICICI Prudential Nifty FMCG ETF",
       "schemeCode": 149072,
-      "dailyRows": 1299,
+      "dailyRows": 1301,
       "weeklyRows": 277,
       "from": "2021-08-10",
-      "to": "2026-11-25",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -294,16 +294,16 @@
           }
         ]
       },
-      "yahooDays": 1305,
-      "navDays": 1309
+      "yahooDays": 1306,
+      "navDays": 1311
     },
     "PVTBANIETF": {
       "scheme": "ICICI Prudential Nifty Private Bank ETF",
       "schemeCode": 147530,
-      "dailyRows": 1789,
+      "dailyRows": 1791,
       "weeklyRows": 381,
       "from": "2019-08-14",
-      "to": "2026-11-25",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -313,44 +313,44 @@
           }
         ]
       },
-      "yahooDays": 1797,
-      "navDays": 1798
+      "yahooDays": 1798,
+      "navDays": 1800
     },
     "MID150BEES": {
       "scheme": "Nippon India ETF Nifty Midcap 150 - Direct Plan",
       "schemeCode": 146271,
-      "dailyRows": 15,
+      "dailyRows": 18,
       "weeklyRows": 4,
       "from": "2026-11-02",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 16,
-      "navDays": 1927
+      "yahooDays": 18,
+      "navDays": 1929
     },
     "ICICIB22": {
       "scheme": "BHARAT 22 ETF - Regular Plan",
       "schemeCode": 141957,
-      "dailyRows": 1708,
+      "dailyRows": 1711,
       "weeklyRows": 363,
       "from": "2019-12-16",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 1716,
-      "navDays": 2070
+      "yahooDays": 1718,
+      "navDays": 2072
     },
     "MON100": {
       "scheme": "Motilal Oswal Nasdaq 100 ETF",
       "schemeCode": 114984,
-      "dailyRows": 3846,
+      "dailyRows": 3849,
       "weeklyRows": 818,
       "from": "2011-03-30",
-      "to": "2026-11-23",
+      "to": "2026-11-27",
       "splitAdjustments": {
         "price": [
           {
@@ -369,8 +369,2104 @@
           }
         ]
       },
-      "yahooDays": 3859,
-      "navDays": 3854
+      "yahooDays": 3861,
+      "navDays": 3856
+    },
+    "LIQUIDCASE": {
+      "scheme": "Zerodha CASE Nifty 1D Rate Liquid ETF - Direct Plan - Growth Option",
+      "schemeCode": 152327,
+      "dailyRows": 697,
+      "weeklyRows": 149,
+      "from": "2024-01-23",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 705,
+      "navDays": 868
+    },
+    "LIQUIDBEES": {
+      "scheme": "Nippon India ETF Nifty 1D Rate Liquid BeES - Direct Plan",
+      "schemeCode": 140086,
+      "dailyRows": 2464,
+      "weeklyRows": 525,
+      "from": "2016-11-07",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 4412,
+      "navDays": 3065
+    },
+    "TATSILV": {
+      "scheme": "Tata Silver Exchange Traded Fund",
+      "schemeCode": 152285,
+      "dailyRows": 701,
+      "weeklyRows": 150,
+      "from": "2024-01-17",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 708,
+      "navDays": 705
+    },
+    "TATAGOLD": {
+      "scheme": "Tata Gold Exchange Traded Fund",
+      "schemeCode": 152284,
+      "dailyRows": 701,
+      "weeklyRows": 150,
+      "from": "2024-01-17",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 708,
+      "navDays": 705
+    },
+    "HDFCSILVER": {
+      "scheme": "HDFC Silver ETF - Growth Option",
+      "schemeCode": 150556,
+      "dailyRows": 424,
+      "weeklyRows": 91,
+      "from": "2025-03-03",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 427,
+      "navDays": 1045
+    },
+    "LIQUID1": {
+      "scheme": "Kotak Nifty 1D Rate Liquid ETF",
+      "schemeCode": 151358,
+      "dailyRows": 223,
+      "weeklyRows": 48,
+      "from": "2026-01-01",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 223,
+      "navDays": 1196
+    },
+    "LIQUIDADD": {
+      "scheme": "DSP BSE Liquid Rate ETF",
+      "schemeCode": 152555,
+      "dailyRows": 507,
+      "weeklyRows": 108,
+      "from": "2024-11-04",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 510,
+      "navDays": 818
+    },
+    "HDFCGOLD": {
+      "scheme": "HDFC Gold ETF - Growth Option",
+      "schemeCode": 113049,
+      "dailyRows": 836,
+      "weeklyRows": 182,
+      "from": "2023-06-08",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 839,
+      "navDays": 4013
+    },
+    "LIQUIDIETF": {
+      "scheme": "ICICI Prudential BSE Liquid Rate ETF - IDCW - Regular Plan - IDCW",
+      "schemeCode": 144947,
+      "dailyRows": 722,
+      "weeklyRows": 155,
+      "from": "2023-12-12",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 726,
+      "navDays": 2486
+    },
+    "GOLDETF": {
+      "scheme": "Mirae Asset Gold ETF",
+      "schemeCode": 151416,
+      "dailyRows": 791,
+      "weeklyRows": 170,
+      "from": "2023-09-01",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 795,
+      "navDays": 928
+    },
+    "SBIGOLD": {
+      "scheme": "SBI Gold ETF - Regular Plan - Growth",
+      "schemeCode": 111954,
+      "dailyRows": 19,
+      "weeklyRows": 5,
+      "from": "2026-10-30",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 19,
+      "navDays": 4283
+    },
+    "MODEFENCE": {
+      "scheme": "Motilal Oswal Nifty India Defence ETF",
+      "schemeCode": 152846,
+      "dailyRows": 554,
+      "weeklyRows": 118,
+      "from": "2024-08-27",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 559,
+      "navDays": 558
+    },
+    "SBISILVER": {
+      "scheme": "SBI Silver ETF - Regular Plan - Growth",
+      "schemeCode": 152725,
+      "dailyRows": 582,
+      "weeklyRows": 125,
+      "from": "2024-07-08",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 589,
+      "navDays": 594
+    },
+    "MOREALTY": {
+      "scheme": "Motilal Oswal Nifty Realty ETF",
+      "schemeCode": 152541,
+      "dailyRows": 658,
+      "weeklyRows": 141,
+      "from": "2024-03-21",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 665,
+      "navDays": 663
+    },
+    "SILVER": {
+      "scheme": "Aditya Birla Sun Life Silver ETF",
+      "schemeCode": 149779,
+      "dailyRows": 1183,
+      "weeklyRows": 252,
+      "from": "2022-02-03",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1189,
+      "navDays": 1188
+    },
+    "GOLD1": {
+      "scheme": "KOTAK GOLD ETF",
+      "schemeCode": 106193,
+      "dailyRows": 4465,
+      "weeklyRows": 972,
+      "from": "2008-04-17",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2015-04-15",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2021-07-23",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 4554,
+      "navDays": 4677
+    },
+    "GOLDAXIS": {
+      "scheme": "Axis Gold ETF",
+      "schemeCode": 113434,
+      "dailyRows": 3940,
+      "weeklyRows": 837,
+      "from": "2010-11-16",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2010-11-30",
+            "factor": "98:1 split"
+          },
+          {
+            "date": "2010-12-23",
+            "factor": "1:99 consolidation"
+          },
+          {
+            "date": "2011-11-04",
+            "factor": "100:1 split"
+          },
+          {
+            "date": "2012-02-14",
+            "factor": "1:100 consolidation"
+          },
+          {
+            "date": "2013-06-24",
+            "factor": "102:1 split"
+          },
+          {
+            "date": "2014-12-04",
+            "factor": "1:102 consolidation"
+          },
+          {
+            "date": "2014-12-05",
+            "factor": "102:1 split"
+          },
+          {
+            "date": "2020-07-23",
+            "factor": "83:1 split"
+          },
+          {
+            "date": "2020-07-27",
+            "factor": "1:89 consolidation"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2020-07-27",
+            "factor": "97:1 split"
+          }
+        ]
+      },
+      "yahooDays": 3952,
+      "navDays": 3955
+    },
+    "GOLDCASE": {
+      "scheme": "Zerodha CASE Gold ETF - Direct Plan",
+      "schemeCode": 152476,
+      "dailyRows": 659,
+      "weeklyRows": 141,
+      "from": "2024-03-18",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 664,
+      "navDays": 676
+    },
+    "SILVERCASE": {
+      "scheme": "Zerodha CASE Silver ETF - Direct Plan",
+      "schemeCode": 153413,
+      "dailyRows": 407,
+      "weeklyRows": 88,
+      "from": "2025-03-26",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 412,
+      "navDays": 412
+    },
+    "MAFANG": {
+      "scheme": "Mirae Asset NYSE FANG+ ETF",
+      "schemeCode": 148927,
+      "dailyRows": 1313,
+      "weeklyRows": 290,
+      "from": "2021-05-14",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1368,
+      "navDays": 1324
+    },
+    "SILVER1": {
+      "scheme": "Kotak Silver ETF",
+      "schemeCode": 150948,
+      "dailyRows": 964,
+      "weeklyRows": 207,
+      "from": "2022-12-13",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2026-02-27",
+            "factor": "10:1 split"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2026-02-27",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 976,
+      "navDays": 969
+    },
+    "HDFCSML250": {
+      "scheme": "HDFC NIFTY Smallcap 250 ETF - Growth Option",
+      "schemeCode": 151375,
+      "dailyRows": 921,
+      "weeklyRows": 197,
+      "from": "2023-02-21",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 925,
+      "navDays": 933
+    },
+    "SILVERAXIS": {
+      "scheme": "Axis Silver ETF",
+      "schemeCode": 150610,
+      "dailyRows": 1022,
+      "weeklyRows": 218,
+      "from": "2022-09-27",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1032,
+      "navDays": 1034
+    },
+    "MAKEINDIA": {
+      "scheme": "Mirae Asset Nifty India Manufacturing ETF",
+      "schemeCode": 149786,
+      "dailyRows": 793,
+      "weeklyRows": 170,
+      "from": "2023-08-29",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 796,
+      "navDays": 1193
+    },
+    "GROWWLIQID": {
+      "scheme": "Groww Nifty 1D Rate Liquid ETF",
+      "schemeCode": 152891,
+      "dailyRows": 533,
+      "weeklyRows": 114,
+      "from": "2024-09-25",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 537,
+      "navDays": 669
+    },
+    "SILVERADD": {
+      "scheme": "DSP Silver ETF",
+      "schemeCode": 150523,
+      "dailyRows": 1044,
+      "weeklyRows": 223,
+      "from": "2022-08-25",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2026-08-28",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 1049,
+      "navDays": 1057
+    },
+    "BANKIETF": {
+      "scheme": "ICICI Prudential Nifty Bank ETF",
+      "schemeCode": 147483,
+      "dailyRows": 775,
+      "weeklyRows": 167,
+      "from": "2019-07-15",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2023-06-28",
+            "factor": "7:1 split"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2023-06-28",
+            "factor": "8:1 split"
+          }
+        ]
+      },
+      "yahooDays": 779,
+      "navDays": 1822
+    },
+    "SILVERBETA": {
+      "scheme": "UTI Silver Exchange Traded Fund - Direct Plan - Growth",
+      "schemeCode": 151730,
+      "dailyRows": 867,
+      "weeklyRows": 189,
+      "from": "2023-04-20",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 871,
+      "navDays": 892
+    },
+    "MOCAPITAL": {
+      "scheme": "Motilal Oswal Nifty Capital Market ETF",
+      "schemeCode": 153406,
+      "dailyRows": 128,
+      "weeklyRows": 27,
+      "from": "2026-05-25",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 128,
+      "navDays": 421
+    },
+    "SILVERAG": {
+      "scheme": "Mirae Asset Silver ETF",
+      "schemeCode": 151779,
+      "dailyRows": 831,
+      "weeklyRows": 181,
+      "from": "2023-06-15",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 834,
+      "navDays": 855
+    },
+    "METALIETF": {
+      "scheme": "ICICI Prudential Nifty Metal ETF",
+      "schemeCode": 152769,
+      "dailyRows": 560,
+      "weeklyRows": 119,
+      "from": "2024-08-19",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 564,
+      "navDays": 565
+    },
+    "MIDCAPETF": {
+      "scheme": "Mirae Asset Nifty Midcap 150 ETF",
+      "schemeCode": 149918,
+      "dailyRows": 599,
+      "weeklyRows": 128,
+      "from": "2024-06-19",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 602,
+      "navDays": 1165
+    },
+    "GOLDBETA": {
+      "scheme": "UTI - Gold Exchange Traded Fund - Direct Plan - Growth",
+      "schemeCode": 105463,
+      "dailyRows": 2078,
+      "weeklyRows": 447,
+      "from": "2018-05-08",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2021-03-30",
+            "factor": "101:1 split"
+          }
+        ]
+      },
+      "yahooDays": 2087,
+      "navDays": 4829
+    },
+    "EGOLD": {
+      "scheme": "Edelweiss Gold ETF",
+      "schemeCode": 152193,
+      "dailyRows": 748,
+      "weeklyRows": 160,
+      "from": "2023-11-08",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 753,
+      "navDays": 754
+    },
+    "GROWWSLVR": {
+      "scheme": "Groww Silver ETF",
+      "schemeCode": 153524,
+      "dailyRows": 373,
+      "weeklyRows": 80,
+      "from": "2025-05-22",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2026-02-02",
+            "factor": "14:1 split"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2026-02-06",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 375,
+      "navDays": 376
+    },
+    "NEXT50IETF": {
+      "scheme": "ICICI Prudential Nifty Next 50 ETF",
+      "schemeCode": 144587,
+      "dailyRows": 723,
+      "weeklyRows": 155,
+      "from": "2023-12-12",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 726,
+      "navDays": 2036
+    },
+    "GOLDADD": {
+      "scheme": "DSP Gold ETF",
+      "schemeCode": 151737,
+      "dailyRows": 877,
+      "weeklyRows": 187,
+      "from": "2023-05-05",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2026-08-28",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 880,
+      "navDays": 889
+    },
+    "SMALLCAP": {
+      "scheme": "Mirae Asset Nifty Smallcap 250 Momentum Quality 100 ETF",
+      "schemeCode": 152455,
+      "dailyRows": 659,
+      "weeklyRows": 141,
+      "from": "2024-03-18",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 663,
+      "navDays": 680
+    },
+    "GROWWGOLD": {
+      "scheme": "Groww Gold ETF",
+      "schemeCode": 152957,
+      "dailyRows": 514,
+      "weeklyRows": 110,
+      "from": "2024-10-23",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2026-02-02",
+            "factor": "11:1 split"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2026-02-06",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 518,
+      "navDays": 518
+    },
+    "MOMENTUM50": {
+      "scheme": "Motilal Oswal Nifty 500 Momentum 50 ETF",
+      "schemeCode": 152874,
+      "dailyRows": 530,
+      "weeklyRows": 113,
+      "from": "2024-09-30",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 533,
+      "navDays": 534
+    },
+    "LOWVOLIETF": {
+      "scheme": "ICICI Prudential Nifty 100 Low Volatility 30 ETF",
+      "schemeCode": 141596,
+      "dailyRows": 1921,
+      "weeklyRows": 432,
+      "from": "2018-07-06",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2024-03-04",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 1940,
+      "navDays": 2072
+    },
+    "GROWWRAIL": {
+      "scheme": "Groww Nifty India Railways PSU ETF",
+      "schemeCode": 153229,
+      "dailyRows": 439,
+      "weeklyRows": 94,
+      "from": "2025-02-10",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 442,
+      "navDays": 444
+    },
+    "GROWWDEFNC": {
+      "scheme": "Groww Nifty India Defence ETF",
+      "schemeCode": 152845,
+      "dailyRows": 523,
+      "weeklyRows": 112,
+      "from": "2024-10-10",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 527,
+      "navDays": 527
+    },
+    "LARGEMID50": {
+      "scheme": "Mirae Asset BSE LargeMid (60:40) Stable Dividend 50 ETF",
+      "schemeCode": 154626,
+      "dailyRows": 70,
+      "weeklyRows": 15,
+      "from": "2026-08-17",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 70,
+      "navDays": 70
+    },
+    "ELMDIV": {
+      "scheme": "Edelweiss BSE LargeMid (60:40) Stable dividend 50 ETF",
+      "schemeCode": 154535,
+      "dailyRows": 80,
+      "weeklyRows": 17,
+      "from": "2026-08-03",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 80,
+      "navDays": 80
+    },
+    "PSUBANKADD": {
+      "scheme": "DSP Nifty PSU Bank ETF",
+      "schemeCode": 151888,
+      "dailyRows": 809,
+      "weeklyRows": 174,
+      "from": "2023-08-04",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 812,
+      "navDays": 827
+    },
+    "ALPHA": {
+      "scheme": "Kotak Nifty Alpha 50 ETF",
+      "schemeCode": 149397,
+      "dailyRows": 1208,
+      "weeklyRows": 257,
+      "from": "2021-12-29",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1214,
+      "navDays": 1214
+    },
+    "BSE500IETF": {
+      "scheme": "ICICI Prudential BSE 500 ETF",
+      "schemeCode": 143247,
+      "dailyRows": 723,
+      "weeklyRows": 155,
+      "from": "2023-12-12",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 726,
+      "navDays": 2072
+    },
+    "ALPL30IETF": {
+      "scheme": "ICICI Prudential Nifty Alpha Low- Volatility 30 ETF",
+      "schemeCode": 148456,
+      "dailyRows": 1544,
+      "weeklyRows": 328,
+      "from": "2020-08-18",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2024-05-13",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 1550,
+      "navDays": 1555
+    },
+    "MOMENTUM30": {
+      "scheme": "Kotak Nifty 200 Momentum 30 ETF",
+      "schemeCode": 153904,
+      "dailyRows": 82,
+      "weeklyRows": 18,
+      "from": "2026-07-30",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 82,
+      "navDays": 275
+    },
+    "MAHKTECH": {
+      "scheme": "Mirae Asset Hang Seng TECH ETF",
+      "schemeCode": 149379,
+      "dailyRows": 1161,
+      "weeklyRows": 260,
+      "from": "2021-12-10",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1224,
+      "navDays": 1170
+    },
+    "SILVER001": {
+      "scheme": "quant Silver ETF - Direct Plan",
+      "schemeCode": 154625,
+      "dailyRows": 64,
+      "weeklyRows": 14,
+      "from": "2026-08-25",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 65,
+      "navDays": 64
+    },
+    "MIDCAPIETF": {
+      "scheme": "ICICI Prudential Nifty Midcap 150 ETF",
+      "schemeCode": 147921,
+      "dailyRows": 1681,
+      "weeklyRows": 357,
+      "from": "2020-01-28",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2024-05-13",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 1687,
+      "navDays": 1690
+    },
+    "METAL": {
+      "scheme": "Mirae Asset Nifty Metal ETF",
+      "schemeCode": 152924,
+      "dailyRows": 526,
+      "weeklyRows": 112,
+      "from": "2024-10-07",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 529,
+      "navDays": 531
+    },
+    "ITETF": {
+      "scheme": "Mirae Asset Nifty IT ETF",
+      "schemeCode": 152155,
+      "dailyRows": 423,
+      "weeklyRows": 91,
+      "from": "2025-03-03",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 426,
+      "navDays": 765
+    },
+    "MOM30IETF": {
+      "scheme": "ICICI Prudential Nifty 200 Momentum 30 ETF",
+      "schemeCode": 150455,
+      "dailyRows": 596,
+      "weeklyRows": 127,
+      "from": "2024-06-24",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 599,
+      "navDays": 1062
+    },
+    "LOWVOL1": {
+      "scheme": "Kotak Nifty 100 Low Volatility 30 ETF",
+      "schemeCode": 150000,
+      "dailyRows": 1147,
+      "weeklyRows": 244,
+      "from": "2022-03-29",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1154,
+      "navDays": 1153
+    },
+    "HDFCLOWVOL": {
+      "scheme": "HDFC NIFTY100 Low Volatility 30 ETF - Growth Option",
+      "schemeCode": 150658,
+      "dailyRows": 760,
+      "weeklyRows": 163,
+      "from": "2023-10-18",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2023-10-20",
+            "factor": "10:1 split"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2023-10-23",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 764,
+      "navDays": 1020
+    },
+    "ITIETF": {
+      "scheme": "ICICI Prudential Nifty IT ETF",
+      "schemeCode": 148466,
+      "dailyRows": 723,
+      "weeklyRows": 155,
+      "from": "2023-12-12",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 726,
+      "navDays": 1552
+    },
+    "SENSEXIETF": {
+      "scheme": "ICICI Prudential BSE Sensex ETF",
+      "schemeCode": 101705,
+      "dailyRows": 723,
+      "weeklyRows": 155,
+      "from": "2023-12-12",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 726,
+      "navDays": 4968
+    },
+    "MOLOWVOL": {
+      "scheme": "Motilal Oswal BSE Low Volatility ETF",
+      "schemeCode": 149921,
+      "dailyRows": 1144,
+      "weeklyRows": 244,
+      "from": "2022-03-30",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2022-08-11",
+            "factor": "5:1 split"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2022-08-16",
+            "factor": "5:1 split"
+          }
+        ]
+      },
+      "yahooDays": 1149,
+      "navDays": 1152
+    },
+    "NIFTYQLITY": {
+      "scheme": "Aditya Birla Sun Life Nifty 200 Quality 30 ETF",
+      "schemeCode": 150497,
+      "dailyRows": 1046,
+      "weeklyRows": 224,
+      "from": "2022-08-19",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1051,
+      "navDays": 1054
+    },
+    "CONSUMBEES": {
+      "scheme": "Nippon India ETF Nifty India Consumption - Direct Plan",
+      "schemeCode": 128331,
+      "dailyRows": 2947,
+      "weeklyRows": 657,
+      "from": "2014-04-22",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 2956,
+      "navDays": 3110
+    },
+    "MONIFTY500": {
+      "scheme": "Motilal Oswal Nifty 500 ETF",
+      "schemeCode": 152106,
+      "dailyRows": 770,
+      "weeklyRows": 165,
+      "from": "2023-10-06",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 778,
+      "navDays": 776
+    },
+    "HEALTHY": {
+      "scheme": "Aditya Birla Sun Life Nifty Healthcare ETF",
+      "schemeCode": 149262,
+      "dailyRows": 1251,
+      "weeklyRows": 266,
+      "from": "2021-10-26",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1258,
+      "navDays": 1256
+    },
+    "DIVOPPBEES": {
+      "scheme": "Nippon India ETF Nifty Dividend Opportunities 50 - Direct Plan",
+      "schemeCode": 128639,
+      "dailyRows": 1843,
+      "weeklyRows": 423,
+      "from": "2018-05-11",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1850,
+      "navDays": 3105
+    },
+    "INFRABEES": {
+      "scheme": "Nippon India ETF Nifty Infrastructure BeES - Direct Plan",
+      "schemeCode": 140102,
+      "dailyRows": 2475,
+      "weeklyRows": 525,
+      "from": "2016-11-07",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 3982,
+      "navDays": 2483
+    },
+    "NV20BEES": {
+      "scheme": "Nippon India ETF Nifty 50 Value 20 - Direct Plan",
+      "schemeCode": 134782,
+      "dailyRows": 2814,
+      "weeklyRows": 598,
+      "from": "2015-06-19",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [
+          {
+            "date": "2015-06-24",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-07-07",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-10",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-07-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-15",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-07-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-21",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-07-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-07-28",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-08-03",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-08-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-08-05",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-08-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-08-07",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-08-13",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-08-14",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2015-09-08",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2015-09-11",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-09-14",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-09-18",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-09-23",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-09-28",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2015-09-29",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2015-10-01",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-10-07",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-10-08",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-10-09",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-10-12",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2015-10-13",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-10-16",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-10-21",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-10-26",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-10-27",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-10-30",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-11-05",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2015-11-09",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-11-10",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-11-13",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-11-20",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2015-11-26",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2015-12-03",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-12-08",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-12-09",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-12-11",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-12-16",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2015-12-18",
+            "factor": "9:1 split"
+          },
+          {
+            "date": "2015-12-22",
+            "factor": "1:9 consolidation"
+          },
+          {
+            "date": "2015-12-28",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2015-12-30",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2016-01-01",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2016-01-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-01-08",
+            "factor": "8:1 split"
+          },
+          {
+            "date": "2016-01-11",
+            "factor": "1:8 consolidation"
+          },
+          {
+            "date": "2016-01-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-02-11",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-02-12",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-02-15",
+            "factor": "1:11 consolidation"
+          },
+          {
+            "date": "2016-02-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-02-24",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-02-25",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-02-29",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-08",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-10",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-14",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-15",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-16",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-17",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-03-29",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-03-30",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-04-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-04-08",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-04-12",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-04-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-04-25",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-04-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-04-28",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-02",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-05",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-06",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-11",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-16",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-20",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-05-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-05-30",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-03",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-06",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-08",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-13",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-20",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-23",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-06-24",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-06-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-05",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-07",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-14",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-21",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-22",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-07-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-07-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-08-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-08-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-08-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-08-12",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-08-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-08-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-08-29",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-08-30",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-09-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-09-07",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-09-16",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-09-20",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-09-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-09-26",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-09-28",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-13",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-14",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-20",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-21",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-24",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-10-25",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-10-27",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-09",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-10",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-11",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-15",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-22",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-25",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-28",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-11-29",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-11-30",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-06",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-07",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-09",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-12",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-15",
+            "factor": "1:12 consolidation"
+          },
+          {
+            "date": "2016-12-19",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-20",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-26",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2016-12-27",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2016-12-29",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-02",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-06",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-09",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-16",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-18",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-20",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-23",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-25",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-01-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-01-30",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-03",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-13",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-14",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-21",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-22",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-02-23",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-02-27",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-02",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-03",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-07",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-09",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-14",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-21",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-03-24",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-03-31",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-04-05",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-04-10",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-04-11",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-04-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-04-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-04-28",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-05-03",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-05-12",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-05-15",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-05-17",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-05-19",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-05-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-05-29",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-05-31",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-06-06",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-06-09",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-06-12",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-06-16",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-06-20",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-06-23",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-06-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-07-03",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-07-04",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-07-14",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-07-17",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-07-21",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-07-24",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-07-26",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2017-07-27",
+            "factor": "1:10 consolidation"
+          },
+          {
+            "date": "2017-08-01",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2019-12-19",
+            "factor": "10:1 split"
+          },
+          {
+            "date": "2019-12-20",
+            "factor": "1:10 consolidation"
+          }
+        ],
+        "nav": [
+          {
+            "date": "2019-12-23",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 2824,
+      "navDays": 2822
+    },
+    "HDFCBSE500": {
+      "scheme": "HDFC BSE 500 ETF - Growth Option",
+      "schemeCode": 151376,
+      "dailyRows": 921,
+      "weeklyRows": 197,
+      "from": "2023-02-21",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 925,
+      "navDays": 933
+    },
+    "QUAL30IETF": {
+      "scheme": "ICICI Prudential Nifty 200 Quality 30 ETF",
+      "schemeCode": 151907,
+      "dailyRows": 805,
+      "weeklyRows": 173,
+      "from": "2023-08-10",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": [
+          {
+            "date": "2024-05-13",
+            "factor": "10:1 split"
+          }
+        ]
+      },
+      "yahooDays": 808,
+      "navDays": 816
+    },
+    "ALPHAETF": {
+      "scheme": "Mirae Asset Nifty 200 Alpha 30 ETF",
+      "schemeCode": 152134,
+      "dailyRows": 423,
+      "weeklyRows": 91,
+      "from": "2025-03-03",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 426,
+      "navDays": 765
+    },
+    "COMMOIETF": {
+      "scheme": "ICICI Prudential Nifty Commodities ETF",
+      "schemeCode": 151207,
+      "dailyRows": 723,
+      "weeklyRows": 155,
+      "from": "2023-12-12",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 726,
+      "navDays": 975
+    },
+    "MOMOMENTUM": {
+      "scheme": "Motilal Oswal Nifty 200 Momentum 30 ETF",
+      "schemeCode": 149801,
+      "dailyRows": 423,
+      "weeklyRows": 91,
+      "from": "2025-03-03",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 426,
+      "navDays": 1180
+    },
+    "BNKETFAXIS": {
+      "scheme": "Axis NIFTY Bank ETF",
+      "schemeCode": 148559,
+      "dailyRows": 1488,
+      "weeklyRows": 316,
+      "from": "2020-11-09",
+      "to": "2026-11-27",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1495,
+      "navDays": 1501
     }
   },
   "failed": {}

@@ -83,11 +83,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1606771_21012026012106_WEB.xml"
   },
   "2026-03-31": {
+   "diiPct": 12.61,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 16.37,
    "fpiCat2Pct": 1.43,
    "fpiPct": 17.8,
    "fpiShares": null,
+   "mfPct": 1.03,
    "promoterPct": 0.0,
    "publicPct": 98.63,
    "recordId": "209702",
@@ -96,11 +99,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1655236_20042026053729_WEB.xml"
   },
   "2026-06-30": {
+   "diiPct": 7.99,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 18.63,
    "fpiCat2Pct": 0.97,
    "fpiPct": 19.6,
    "fpiShares": null,
+   "mfPct": 3.95,
    "promoterPct": 28.34,
    "publicPct": 70.3,
    "recordId": "212420",
@@ -109,11 +115,14 @@
    "xbrlUrl": "https://nsearchives.nseindia.in/corporate/xbrl/SHP_1697387_20072026065045_WEB.xml"
   },
   "2026-09-30": {
+   "diiPct": 4.17,
+   "diiShares": null,
    "fiiPct": null,
    "fpiCat1Pct": 20.92,
    "fpiCat2Pct": 0.42,
    "fpiPct": 21.34,
    "fpiShares": null,
+   "mfPct": 0.4,
    "promoterPct": 28.34,
    "publicPct": 70.3,
    "recordId": "214632",

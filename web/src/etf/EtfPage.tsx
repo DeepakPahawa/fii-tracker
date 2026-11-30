@@ -118,6 +118,7 @@ export default function EtfPage() {
                   : 'No data'}
             </span>
             <button type="button" onClick={refresh} disabled={loading} className="rounded-md disabled:cursor-not-allowed disabled:opacity-40 border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800">Refresh now</button>
+            <a href="#/strategy" className="text-emerald-400 underline-offset-2 hover:underline">Strategy tester</a>
             <a href="#/" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← FII Tracker</a>
           </div>
         </header>

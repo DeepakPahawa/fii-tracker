@@ -2,7 +2,7 @@
 // Download the full daily history of every tracked ETF — exchange price (Yahoo Finance) joined
 // with the official end-of-day NAV (AMFI via mfapi.in) — and write analysis-ready CSVs.
 //
-//   node web/etf-proxy/fetch-history.mjs                 # all 20 ETFs, whole history
+//   node web/etf-proxy/fetch-history.mjs                 # every ETF in SCHEME_CODES, whole history
 //   node web/etf-proxy/fetch-history.mjs NIFTYBEES GOLDBEES
 //   node web/etf-proxy/fetch-history.mjs --out ./somewhere
 //
@@ -17,7 +17,7 @@
 // nav_raw is the NAV exactly as AMFI published it.
 // premium_pct = (close - nav) / nav * 100, so positive = premium, negative = discount.
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCHEME_CODES } from './history.mjs';
@@ -172,7 +172,10 @@ await mkdir(path.join(outDir, 'weekly'), { recursive: true });
 
 const allDaily = [];
 const allWeekly = [];
-const manifest = { fetchedAt: new Date().toISOString(), source: 'Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)', etfs: {}, failed: {} };
+// A partial run (named symbols) must not drop the other ETFs, so start from the existing manifest.
+let previous = { etfs: {} };
+try { previous = JSON.parse(await readFile(path.join(outDir, 'manifest.json'), 'utf8')); } catch { /* first run */ }
+const manifest = { fetchedAt: new Date().toISOString(), source: 'Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)', etfs: { ...previous.etfs }, failed: {} };
 
 for (const symbol of symbols) {
   try {
@@ -207,5 +210,5 @@ if (allDaily.length && args.includes('--combined')) {
   await writeFile(path.join(outDir, 'all-weekly.csv'), csv(WEEKLY_COLS, allWeekly));
 }
 await writeFile(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-console.log(`\nWrote ${Object.keys(manifest.etfs).length}/${symbols.length} ETFs to ${outDir}`);
+console.log(`\nWrote ${symbols.length - Object.keys(manifest.failed).length}/${symbols.length} ETFs to ${outDir}`);
 if (Object.keys(manifest.failed).length) process.exitCode = 1;
