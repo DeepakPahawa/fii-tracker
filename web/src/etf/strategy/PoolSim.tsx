@@ -1,0 +1,257 @@
+import { useEffect, useMemo, useState } from 'react';
+import { loadHistory } from '../analysis/history';
+import { inr, pct } from '../format';
+import { STARRED, useEtfList } from './etfList';
+import { collectSignals, RULES, simulate, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { tone } from './cells';
+
+type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
+
+const OUTCOME: Record<Outcome, { label: string; cls: string }> = {
+  target: { label: 'Target +2%', cls: 'text-emerald-400' },
+  stop: { label: 'Stop −2%', cls: 'text-rose-400' },
+  time: { label: 'Day-15 exit', cls: 'text-amber-300' },
+  ema: { label: 'EMA 9<26 exit', cls: 'text-amber-300' },
+  open: { label: 'Open', cls: 'text-slate-400' },
+  skipped: { label: 'Skipped (no free cash)', cls: 'text-slate-600' },
+};
+
+const rupee = (n: number) => `₹${inr(n, 0)}`;
+const delta = (n: number) => `${n < 0 ? '−' : '+'}${inr(Math.abs(n), 0)}`;
+
+/** ₹10 lakh pool simulation over every ★ ETF signal, for each exit rule: comparison, year-by-year growth and the full trade ledger. */
+export default function PoolSim() {
+  const etfs = useEtfList();
+  const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
+  const [rule, setRule] = useState<RuleId>('hold');
+  const [capital, setCapital] = useState(1_000_000);
+  const [slicePct, setSlicePct] = useState(5);
+  const [year, setYear] = useState('');
+  const [newestFirst, setNewestFirst] = useState(false);
+
+  const starred = useMemo(() => etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs]);
+  const key = starred.join(',');
+
+  useEffect(() => {
+    if (!starred.length) return;
+    let live = true;
+    setState({ s: 'loading', done: 0, total: starred.length });
+    (async () => {
+      const data: SymbolData[] = [];
+      const failed: string[] = [];
+      let done = 0;
+      await Promise.all(
+        starred.map(async (symbol) => {
+          try {
+            data.push({ symbol, rows: await loadHistory(symbol) });
+          } catch {
+            failed.push(symbol);
+          }
+          if (live) setState({ s: 'loading', done: ++done, total: starred.length });
+        }),
+      );
+      if (live) setState({ s: 'done', data, failed });
+    })().catch((e) => live && setState({ s: 'error', message: e instanceof Error ? e.message : String(e) }));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  const sigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data) : []), [state]);
+  const slice = Math.min(100, Math.max(0.1, slicePct)) / 100;
+  const cap = capital > 0 ? capital : 1_000_000;
+  const results = useMemo(() => RULES.map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, slice) })), [sigs, cap, slice]);
+  const cur = results.find((r) => r.rule.id === rule)!;
+  const res = cur.res;
+
+  const ledger = useMemo(() => {
+    const l = res.trades.filter((t) => !year || t.date.startsWith(year));
+    return newestFirst ? [...l].reverse() : l;
+  }, [res, year, newestFirst]);
+
+  const numInput = 'w-28 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500';
+  const th = 'px-2 py-2 sm:px-3';
+  const td = 'px-2 py-1.5 sm:px-3';
+
+  return (
+    <div className="space-y-4">
+      <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+        <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · pool simulation</h2>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
+          <li>Every EMA 9/26 + RSI signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
+          <li>Each buy uses a fixed slice of the current pool (cash plus open trades at cost). Signals with no free cash are skipped.</li>
+          <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
+          <li>No brokerage, tax or slippage. “Target” is the daily high reaching +2%; stops and prices are assumed to fill exactly.</li>
+        </ol>
+        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+          <label htmlFor="cap" className="text-slate-400">Starting pool ₹</label>
+          <input id="cap" type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={numInput} />
+          <label htmlFor="slice" className="text-slate-400">Per trade %</label>
+          <input id="slice" type="number" min={0.1} max={100} step={0.5} value={slicePct} onChange={(e) => setSlicePct(Number(e.target.value))} className="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500" />
+        </div>
+      </section>
+
+      {state.s === 'loading' && <p className="text-sm text-slate-400">Loading… {state.done}/{state.total} ETFs</p>}
+      {state.s === 'error' && <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{state.message}</p>}
+
+      {state.s === 'done' && (
+        <>
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-100">Exit rules compared <span className="font-normal text-slate-500">· click a row to see its tables below</span></h3>
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className={th}>Exit rule</th>
+                    <th className={`${th} text-right`}>Final pool</th>
+                    <th className={`${th} text-right`}>Total gain</th>
+                    <th className={`${th} text-right`}>Worst drawdown</th>
+                    <th className={`${th} text-right`}>Trades</th>
+                    <th className={`${th} text-right`}>At target</th>
+                    <th className={`${th} text-right`}>Other exits</th>
+                    <th className={`${th} text-right`}>Still open</th>
+                    <th className={`${th} text-right`}>Skipped</th>
+                    <th className={`${th} text-right`}>Avg / max days held</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.map(({ rule: r, res: x }) => (
+                    <tr key={r.id} onClick={() => setRule(r.id)} className={`cursor-pointer border-t border-slate-800/70 hover:bg-slate-900/50 ${r.id === rule ? 'bg-emerald-500/10' : ''}`} title={r.desc}>
+                      <td className={`${td} text-slate-100`}>{r.id === rule ? '▶ ' : ''}{r.label}</td>
+                      <td className={`${td} text-right font-medium text-slate-100`}>{rupee(x.final)}</td>
+                      <td className={`${td} text-right ${tone(x.totalPct)}`}>{pct(x.totalPct, 1)}</td>
+                      <td className={`${td} text-right ${tone(x.maxDrawdown)}`}>{pct(x.maxDrawdown, 1)}</td>
+                      <td className={`${td} text-right text-slate-300`}>{x.taken}</td>
+                      <td className={`${td} text-right text-emerald-400`}>{x.targets}</td>
+                      <td className={`${td} text-right text-amber-300`}>{x.otherExits}</td>
+                      <td className={`${td} text-right text-slate-400`}>{x.open}</td>
+                      <td className={`${td} text-right text-slate-400`}>{x.skipped}</td>
+                      <td className={`${td} text-right text-slate-400`}>{x.avgDays.toFixed(1)} / {x.maxDays}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-slate-500">
+              Worst drawdown is the biggest fall of the pool from a peak, with open trades valued at each day&apos;s close. “Skip the never-hit trades” uses hindsight (it drops trades you could only identify afterwards), so it is a best case, not a rule you can follow.
+              {state.failed.length > 0 && ` No history for ${state.failed.join(', ')}.`}
+            </p>
+          </section>
+
+          <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}</h3>
+            <p className="mt-1 text-sm text-slate-400">{cur.rule.desc}</p>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {[
+                ['Starting pool', rupee(cap), 'text-slate-100'],
+                ['Final pool', rupee(res.final), 'text-slate-100'],
+                ['Total gain', pct(res.totalPct, 1), tone(res.totalPct)],
+                ['Worst drawdown', pct(res.maxDrawdown, 1), tone(res.maxDrawdown)],
+                ['Trades · skipped · open', `${res.taken} · ${res.skipped} · ${res.open}`, 'text-slate-100'],
+              ].map(([k, v, c]) => (
+                <div key={k} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                  <div className="text-xs text-slate-500">{k}</div>
+                  <div className={`mt-1 text-lg font-semibold ${c}`}>{v}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-100">Year-end pool and growth</h3>
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className={th}>Year</th>
+                    <th className={`${th} text-right`}>Signals</th>
+                    <th className={`${th} text-right`}>Trades taken</th>
+                    <th className={`${th} text-right`}>Skipped</th>
+                    <th className={`${th} text-right`}>Closed at target</th>
+                    <th className={`${th} text-right`}>Other exits</th>
+                    <th className={`${th} text-right`}>Start of year</th>
+                    <th className={`${th} text-right`}>End of year</th>
+                    <th className={`${th} text-right`}>Profit / loss</th>
+                    <th className={`${th} text-right`}>Growth</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {res.years.map((y) => (
+                    <tr key={y.year} className="border-t border-slate-800/70 hover:bg-slate-900/50">
+                      <td className={`${td} text-slate-100`}>{y.year}{y.year === new Date().getFullYear() ? ' (to date)' : ''}</td>
+                      <td className={`${td} text-right text-slate-300`}>{y.signals}</td>
+                      <td className={`${td} text-right text-slate-300`}>{y.taken}</td>
+                      <td className={`${td} text-right text-slate-400`}>{y.skipped}</td>
+                      <td className={`${td} text-right text-emerald-400`}>{y.targets}</td>
+                      <td className={`${td} text-right text-amber-300`}>{y.otherExits}</td>
+                      <td className={`${td} text-right text-slate-400`}>{rupee(y.start)}</td>
+                      <td className={`${td} text-right font-medium text-slate-100`}>{rupee(y.end)}</td>
+                      <td className={`${td} text-right ${tone(y.pnl)}`}>{delta(y.pnl)}</td>
+                      <td className={`${td} text-right font-medium ${tone(y.growth)}`}>{pct(y.growth, 1)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-slate-500">Profit is counted in the year a trade sells; trades still open count at cost. Closed-at-target plus other exits can differ slightly from trades taken because a trade can sell in a later year.</p>
+          </section>
+
+          <section className="space-y-2">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <h3 className="text-sm font-semibold text-slate-100">Trade ledger</h3>
+              <label htmlFor="ly" className="text-slate-400">Buy year</label>
+              <select id="ly" value={year} onChange={(e) => setYear(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500">
+                <option value="">All years</option>
+                {res.years.map((y) => (
+                  <option key={y.year} value={y.year}>{y.year}</option>
+                ))}
+              </select>
+              <span className="text-xs text-slate-500">{ledger.length} signals</span>
+            </div>
+            <div className="max-h-[70vh] overflow-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="sticky top-0 bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className={th}>#</th>
+                    <th className={th}>
+                      <button type="button" onClick={() => setNewestFirst(!newestFirst)} className="hover:text-slate-100">Buy date {newestFirst ? '↓' : '↑'}</button>
+                    </th>
+                    <th className={th}>ETF</th>
+                    <th className={`${th} text-right`}>Buy price</th>
+                    <th className={`${th} text-right`}>Pool before</th>
+                    <th className={`${th} text-right`}>Invested</th>
+                    <th className={th}>Outcome</th>
+                    <th className={th}>Sell date</th>
+                    <th className={`${th} text-right`}>Days held</th>
+                    <th className={`${th} text-right`}>Return</th>
+                    <th className={`${th} text-right`}>Sell value</th>
+                    <th className={`${th} text-right`}>Profit / loss</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ledger.map((t) => (
+                    <tr key={`${t.date}-${t.symbol}`} className="border-t border-slate-800/70 hover:bg-slate-900/50">
+                      <td className={`${td} text-slate-500`}>{t.n || '–'}</td>
+                      <td className={`${td} text-slate-100`}>{t.date}</td>
+                      <td className={`${td} font-medium text-emerald-300`}><span className="mr-1 text-amber-400">★</span>{t.symbol}</td>
+                      <td className={`${td} text-right text-slate-300`}>{inr(t.price)}</td>
+                      <td className={`${td} text-right text-slate-400`}>{inr(t.poolBefore, 0)}</td>
+                      <td className={`${td} text-right text-slate-300`}>{t.invested ? inr(t.invested, 0) : '–'}</td>
+                      <td className={`${td} ${OUTCOME[t.outcome].cls}`}>{OUTCOME[t.outcome].label}</td>
+                      <td className={`${td} text-slate-400`}>{t.exitDate ?? '–'}</td>
+                      <td className={`${td} text-right text-slate-400`}>{t.days ?? '–'}</td>
+                      <td className={`${td} text-right ${t.retPct == null ? 'text-slate-600' : tone(t.retPct)}`}>{t.retPct == null ? '–' : pct(t.retPct, 1)}</td>
+                      <td className={`${td} text-right text-slate-300`}>{t.sellValue == null ? '–' : inr(t.sellValue, 0)}</td>
+                      <td className={`${td} text-right ${t.pnl == null ? 'text-slate-600' : tone(t.pnl)}`}>{t.pnl == null ? '–' : delta(t.pnl)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

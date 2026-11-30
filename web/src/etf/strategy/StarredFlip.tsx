@@ -4,6 +4,7 @@ import { inr } from '../format';
 import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach } from './stRsiFlip';
 import { STARRED, useEtfList } from './etfList';
 import { useSectors } from './sector';
+import PoolSim from './PoolSim';
 
 interface Row extends FlipSignal {
   symbol: string;
@@ -26,6 +27,8 @@ export default function StarredFlip() {
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
   const [newestFirst, setNewestFirst] = useState(true);
   const [only, setOnly] = useState('');
+  const [view, setView] = useState<'signals' | 'results'>('signals');
+  const [resultsOpened, setResultsOpened] = useState(false);
 
   const starred = useMemo(() => etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs]);
   const key = starred.join(',');
@@ -83,6 +86,30 @@ export default function StarredFlip() {
         </p>
       </section>
 
+      <div role="group" aria-label="Starred ETFs view" className="inline-flex rounded-full border border-slate-700 p-0.5">
+        {([['signals', 'Signals'], ['results', 'Results']] as const).map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={view === v}
+            onClick={() => {
+              if (v === 'results') setResultsOpened(true);
+              setView(v);
+            }}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${view === v ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {resultsOpened && (
+        <div hidden={view !== 'results'}>
+          <PoolSim />
+        </div>
+      )}
+
+      <div hidden={view !== 'signals'} className="space-y-4">
       {state.s === 'loading' && <p className="text-sm text-slate-400">Running… {state.done}/{state.total} ETFs</p>}
       {state.s === 'error' && <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{state.message}</p>}
 
@@ -148,6 +175,7 @@ export default function StarredFlip() {
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }
