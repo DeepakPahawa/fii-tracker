@@ -7,7 +7,6 @@ import { multiSort, promote, type SortLevel } from './sortLevels';
 import QuarterScan from './QuarterScan';
 import FlipStrategy from './FlipStrategy';
 import StarredFlip from './StarredFlip';
-import PoolSim from './PoolSim';
 import { useSectors } from './sector';
 import EtfSelect from './EtfSelect';
 
@@ -169,14 +168,13 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   );
 }
 
-type Tab = 'single' | 'scan' | 'flip' | 'starred' | 'pool';
+type Tab = 'single' | 'scan' | 'flip' | 'starred';
 
 export default function StrategyPage() {
   const [tab, setTab] = useState<Tab>('single');
   const [scanOpened, setScanOpened] = useState(false);
   const [flipOpened, setFlipOpened] = useState(false);
   const [starredOpened, setStarredOpened] = useState(false);
-  const [poolOpened, setPoolOpened] = useState(false);
   const [symbol, setSymbol] = useState('PSUBNKBEES');
   const [runRequest, setRunRequest] = useState(0);
   const openEtf = (s: string) => {
@@ -188,7 +186,6 @@ export default function StrategyPage() {
     if (t === 'scan') setScanOpened(true);
     if (t === 'flip') setFlipOpened(true);
     if (t === 'starred') setStarredOpened(true);
-    if (t === 'pool') setPoolOpened(true);
     setTab(t);
   };
   const chip = (active: boolean) =>
@@ -211,7 +208,6 @@ export default function StrategyPage() {
           <button type="button" aria-pressed={tab === 'scan'} onClick={() => show('scan')} className={chip(tab === 'scan')}>All ETFs · one quarter</button>
           <button type="button" aria-pressed={tab === 'flip'} onClick={() => show('flip')} className={chip(tab === 'flip')}>EMA 9/26 cross + RSI</button>
           <button type="button" aria-pressed={tab === 'starred'} onClick={() => show('starred')} className={chip(tab === 'starred')}>★ Starred ETFs · EMA cross</button>
-          <button type="button" aria-pressed={tab === 'pool'} onClick={() => show('pool')} className={chip(tab === 'pool')}>★ ₹10L pool simulation</button>
         </div>
         {/* Both views stay mounted once opened, so switching back keeps the loaded data and selections. */}
         <div hidden={tab !== 'single'}>
@@ -230,11 +226,6 @@ export default function StrategyPage() {
         {starredOpened && (
           <div hidden={tab !== 'starred'}>
             <StarredFlip />
-          </div>
-        )}
-        {poolOpened && (
-          <div hidden={tab !== 'pool'}>
-            <PoolSim />
           </div>
         )}
       </div>
