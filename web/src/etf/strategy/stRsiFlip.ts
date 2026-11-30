@@ -44,7 +44,7 @@ export const EMA_FAST = 9;
 export const EMA_SLOW = 26;
 
 /** EMA seeded with the SMA of the first `period` closes (TradingView's ta.ema). Null before that. */
-function ema(rows: HRow[], period: number): (number | null)[] {
+export function ema(rows: HRow[], period: number): (number | null)[] {
   const out: (number | null)[] = new Array(rows.length).fill(null);
   if (rows.length < period) return out;
   const k = 2 / (period + 1);
