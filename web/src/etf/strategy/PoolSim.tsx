@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { collectSignals, RULES, simulate, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { collectSignals, rulesFor, simulate, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { tone } from './cells';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
 
 const OUTCOME: Record<Outcome, { label: string; cls: string }> = {
-  target: { label: 'Target +2%', cls: 'text-emerald-400' },
+  target: { label: 'Target hit', cls: 'text-emerald-400' },
   stop: { label: 'Stop −2%', cls: 'text-rose-400' },
   time: { label: 'Day-15 exit', cls: 'text-amber-300' },
   ema: { label: 'EMA 9<26 exit', cls: 'text-amber-300' },
@@ -25,6 +25,7 @@ export default function PoolSim() {
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
   const [rule, setRule] = useState<RuleId>('hold');
   const [capital, setCapital] = useState(1_000_000);
+  const [target, setTarget] = useState(2);
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
 
@@ -59,7 +60,7 @@ export default function PoolSim() {
 
   const sigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data) : []), [state]);
   const cap = capital > 0 ? capital : 1_000_000;
-  const results = useMemo(() => RULES.map((r) => ({ rule: r, res: simulate(sigs, r.id, cap) })), [sigs, cap]);
+  const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target) })), [sigs, cap, target]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const res = cur.res;
 
@@ -80,9 +81,15 @@ export default function PoolSim() {
           <li>Every EMA 9/26 + RSI signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
           <li>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</li>
           <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
-          <li>No brokerage, tax or slippage. “Target” is the daily high reaching +2%; stops and prices are assumed to fill exactly.</li>
+          <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-slate-400">Target</span>
+          <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
+            {[2, 3, 4, 5].map((t) => (
+              <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3 py-1 font-medium transition-colors ${target === t ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}>+{t}%</button>
+            ))}
+          </div>
           <label htmlFor="cap" className="text-slate-400">Starting pool ₹</label>
           <input id="cap" type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={numInput} />
         </div>
@@ -102,6 +109,7 @@ export default function PoolSim() {
                     <th className={th}>Exit rule</th>
                     <th className={`${th} text-right`}>Final pool</th>
                     <th className={`${th} text-right`}>Total gain</th>
+                    <th className={`${th} text-right`}>CAGR</th>
                     <th className={`${th} text-right`}>Worst drawdown</th>
                     <th className={`${th} text-right`}>Trades</th>
                     <th className={`${th} text-right`}>At target</th>
@@ -117,6 +125,7 @@ export default function PoolSim() {
                       <td className={`${td} text-slate-100`}>{r.id === rule ? '▶ ' : ''}{r.label}</td>
                       <td className={`${td} text-right font-medium text-slate-100`}>{rupee(x.final)}</td>
                       <td className={`${td} text-right ${tone(x.totalPct)}`}>{pct(x.totalPct, 1)}</td>
+                      <td className={`${td} text-right font-medium ${tone(x.cagr)}`}>{pct(x.cagr, 1)}</td>
                       <td className={`${td} text-right ${tone(x.maxDrawdown)}`}>{pct(x.maxDrawdown, 1)}</td>
                       <td className={`${td} text-right text-slate-300`}>{x.taken}</td>
                       <td className={`${td} text-right text-emerald-400`}>{x.targets}</td>
@@ -138,11 +147,12 @@ export default function PoolSim() {
           <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
             <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}</h3>
             <p className="mt-1 text-sm text-slate-400">{cur.rule.desc}</p>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {[
                 ['Starting pool', rupee(cap), 'text-slate-100'],
                 ['Final pool', rupee(res.final), 'text-slate-100'],
                 ['Total gain', pct(res.totalPct, 1), tone(res.totalPct)],
+                ['CAGR', pct(res.cagr, 1), tone(res.cagr)],
                 ['Worst drawdown', pct(res.maxDrawdown, 1), tone(res.maxDrawdown)],
                 ['Trades · skipped · open', `${res.taken} · ${res.skipped} · ${res.open}`, 'text-slate-100'],
               ].map(([k, v, c]) => (
@@ -170,6 +180,7 @@ export default function PoolSim() {
                     <th className={`${th} text-right`}>End of year</th>
                     <th className={`${th} text-right`}>Profit / loss</th>
                     <th className={`${th} text-right`}>Growth</th>
+                    <th className={`${th} text-right`}>CAGR so far</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -185,6 +196,7 @@ export default function PoolSim() {
                       <td className={`${td} text-right font-medium text-slate-100`}>{rupee(y.end)}</td>
                       <td className={`${td} text-right ${tone(y.pnl)}`}>{delta(y.pnl)}</td>
                       <td className={`${td} text-right font-medium ${tone(y.growth)}`}>{pct(y.growth, 1)}</td>
+                      <td className={`${td} text-right text-slate-300`}>{pct(y.cagr, 1)}</td>
                     </tr>
                   ))}
                 </tbody>
