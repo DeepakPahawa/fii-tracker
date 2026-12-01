@@ -30,6 +30,8 @@ export interface Trade {
   retPct?: number;
   sellValue?: number;
   pnl?: number;
+  /** Why the trade sold (or why it has not). */
+  condition?: string;
 }
 
 export interface YearRow {
@@ -121,6 +123,17 @@ export function collectSignals(data: SymbolData[]): Sig[] {
 /** Largest share of the free cash one signal may take when it is the only signal that day. */
 export const SOLO_MAX = 0.5;
 
+export function exitCondition(kind: Outcome, target: number, exitPrice?: number): string {
+  switch (kind) {
+    case 'target': return `Daily high reached +${target}% above the buy close ${exitPrice == null ? '' : ` (sell at ${exitPrice.toFixed(2)})`}`;
+    case 'stop': return `Daily low fell to −${STOP * 100}% below the buy close ${exitPrice == null ? '' : ` (stop at ${exitPrice.toFixed(2)})`}`;
+    case 'time': return `+${target}% not hit within ${TIME_DAYS} trading days — sold at day-${TIME_DAYS} close`;
+    case 'ema': return 'EMA 9 closed below EMA 26 — sold at that close';
+    case 'open': return `Still open: +${target}% not reached (no other exit rule applies)`;
+    default: return 'No free cash on the signal day';
+  }
+}
+
 export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: number): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s, target) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
@@ -146,7 +159,7 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
       const price = s.rows[s.i].c;
       const base = { date: s.date, symbol: s.symbol, price, poolBefore };
       if (!each) {
-        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped' });
+        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped', condition: exitCondition('skipped', target) });
         continue;
       }
       cash -= each;
@@ -155,10 +168,10 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
         const sell = (each * x.price) / price;
         const exitDate = s.rows[x.j].d;
         open.push({ exitDate, invested: each, sell });
-        trades.push({ ...base, n, invested: each, outcome: x.kind, exitDate, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue: sell, pnl: sell - each });
+        trades.push({ ...base, n, invested: each, outcome: x.kind, exitDate, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue: sell, pnl: sell - each, condition: exitCondition(x.kind, target, x.price) });
       } else {
         open.push({ exitDate: null, invested: each, sell: each });
-        trades.push({ ...base, n, invested: each, outcome: 'open' });
+        trades.push({ ...base, n, invested: each, outcome: 'open', condition: exitCondition('open', target) });
       }
     }
   }

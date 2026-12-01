@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { collectSignals, rulesFor, simulate, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { collectSignals, exitCondition, rulesFor, simulate, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { tone } from './cells';
+import { useSectors } from './sector';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
 
@@ -16,17 +17,21 @@ const OUTCOME: Record<Outcome, { label: string; cls: string }> = {
   skipped: { label: 'Skipped (no free cash)', cls: 'text-slate-600' },
 };
 
+/** The ETFs with the deepest drawdowns in the backtest; excluded by default (hindsight choice, can be switched back on). */
+const DEFAULT_EXCLUDED = ['GOLDBEES', 'SILVERBEES', 'NV20BEES'];
+
 const rupee = (n: number) => `₹${inr(n, 0)}`;
 const delta = (n: number) => `${n < 0 ? '−' : '+'}${inr(Math.abs(n), 0)}`;
 
 /** ₹10 lakh pool simulation over every ★ ETF signal, for each exit rule: comparison, year-by-year growth and the full trade ledger. */
 export default function PoolSim() {
   const etfs = useEtfList();
+  const sectors = useSectors();
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
   const [rule, setRule] = useState<RuleId>('hold');
   const [capital, setCapital] = useState(1_000_000);
   const [target, setTarget] = useState(2);
-  const [excluded, setExcluded] = useState<Set<string>>(new Set());
+  const [excluded, setExcluded] = useState<Set<string>>(new Set(DEFAULT_EXCLUDED));
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
 
@@ -66,6 +71,42 @@ export default function PoolSim() {
   const cur = results.find((r) => r.rule.id === rule)!;
   const res = cur.res;
 
+  const traded = useMemo(() => {
+    const m = new Map<string, { symbol: string; trades: number; targets: number; other: number; open: number; invested: number; pnl: number; days: number; closed: number; skipped: number }>();
+    for (const t of res.trades) {
+      const x = m.get(t.symbol) ?? { symbol: t.symbol, trades: 0, targets: 0, other: 0, open: 0, invested: 0, pnl: 0, days: 0, closed: 0, skipped: 0 };
+      if (t.outcome === 'skipped') x.skipped++;
+      else {
+        x.trades++;
+        x.invested += t.invested;
+        if (t.outcome === 'open') x.open++;
+        else {
+          x.closed++;
+          x.days += t.days ?? 0;
+          x.pnl += t.pnl ?? 0;
+          if (t.outcome === 'target') x.targets++;
+          else x.other++;
+        }
+      }
+      m.set(t.symbol, x);
+    }
+    return [...m.values()].sort((a, b) => b.pnl - a.pnl);
+  }, [res]);
+
+  const conditions = useMemo(() => {
+    const m = new Map<Outcome, { n: number; days: number; ret: number; pnl: number }>();
+    for (const t of res.trades) {
+      if (t.outcome === 'skipped') continue;
+      const x = m.get(t.outcome) ?? { n: 0, days: 0, ret: 0, pnl: 0 };
+      x.n++;
+      x.days += t.days ?? 0;
+      x.ret += t.retPct ?? 0;
+      x.pnl += t.pnl ?? 0;
+      m.set(t.outcome, x);
+    }
+    return [...m.entries()].map(([k, x]) => ({ kind: k, ...x }));
+  }, [res]);
+
   const ledger = useMemo(() => {
     const l = res.trades.filter((t) => !year || t.date.startsWith(year));
     return newestFirst ? [...l].reverse() : l;
@@ -86,23 +127,23 @@ export default function PoolSim() {
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-          <span className="text-slate-400">Target</span>
-          <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
-            {[2, 3, 4, 5].map((t) => (
-              <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3 py-1 font-medium transition-colors ${target === t ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}>+{t}%</button>
-            ))}
-          </div>
           <label htmlFor="cap" className="text-slate-400">Starting pool ₹</label>
           <input id="cap" type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={numInput} />
         </div>
       </section>
 
+      <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
+        {[2, 3].map((t) => (
+          <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${target === t ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}>+{t}% target</button>
+        ))}
+      </div>
+
       {state.s === 'done' && (
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-slate-400">Exclude ETFs from the simulation</span>
-            <button type="button" onClick={() => setExcluded(new Set(['GOLDBEES', 'SILVERBEES', 'NV20BEES']))} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Gold, Silver &amp; NV20BEES</button>
-            <button type="button" onClick={() => setExcluded(new Set())} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Clear</button>
+            <button type="button" onClick={() => setExcluded(new Set(DEFAULT_EXCLUDED))} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Reset: drop Gold, Silver &amp; NV20BEES</button>
+            <button type="button" onClick={() => setExcluded(new Set())} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Include all ETFs</button>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {state.data.map((d) => d.symbol).sort().map((s) => (
@@ -183,6 +224,75 @@ export default function PoolSim() {
           </section>
 
           <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-100">ETFs traded <span className="font-normal text-slate-500">· {traded.length} ETFs{excluded.size ? ` (excluded: ${[...excluded].sort().join(', ')})` : ''}</span></h3>
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className={th}>ETF</th>
+                    <th className={th}>Sector</th>
+                    <th className={`${th} text-right`}>Trades taken</th>
+                    <th className={`${th} text-right`}>Closed at target</th>
+                    <th className={`${th} text-right`}>Other exits</th>
+                    <th className={`${th} text-right`}>Still open</th>
+                    <th className={`${th} text-right`}>Signals skipped</th>
+                    <th className={`${th} text-right`}>Money invested (total)</th>
+                    <th className={`${th} text-right`}>Avg days held</th>
+                    <th className={`${th} text-right`}>Profit / loss</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {traded.map((x) => (
+                    <tr key={x.symbol} className="border-t border-slate-800/70 hover:bg-slate-900/50">
+                      <td className={`${td} font-medium text-emerald-300`}><span className="mr-1 text-amber-400">★</span>{x.symbol}</td>
+                      <td className={`${td} text-slate-400`}>{sectors?.get(x.symbol)?.sector ?? '–'}</td>
+                      <td className={`${td} text-right text-slate-300`}>{x.trades}</td>
+                      <td className={`${td} text-right text-emerald-400`}>{x.targets}</td>
+                      <td className={`${td} text-right text-amber-300`}>{x.other}</td>
+                      <td className={`${td} text-right text-slate-400`}>{x.open}</td>
+                      <td className={`${td} text-right text-slate-400`}>{x.skipped}</td>
+                      <td className={`${td} text-right text-slate-400`}>{rupee(x.invested)}</td>
+                      <td className={`${td} text-right text-slate-400`}>{x.closed ? (x.days / x.closed).toFixed(1) : '–'}</td>
+                      <td className={`${td} text-right font-medium ${tone(x.pnl)}`}>{delta(x.pnl)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-100">Exit conditions <span className="font-normal text-slate-500">· what made each trade sell under “{cur.rule.label}”</span></h3>
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className={th}>Exit</th>
+                    <th className={th}>Condition</th>
+                    <th className={`${th} text-right`}>Trades</th>
+                    <th className={`${th} text-right`}>Avg days held</th>
+                    <th className={`${th} text-right`}>Avg return</th>
+                    <th className={`${th} text-right`}>Profit / loss</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {conditions.map((c) => (
+                    <tr key={c.kind} className="border-t border-slate-800/70 hover:bg-slate-900/50">
+                      <td className={`${td} ${OUTCOME[c.kind].cls}`}>{OUTCOME[c.kind].label}</td>
+                      <td className={`${td} text-slate-300`}>{exitCondition(c.kind, target)}</td>
+                      <td className={`${td} text-right text-slate-300`}>{c.n}</td>
+                      <td className={`${td} text-right text-slate-400`}>{c.kind === 'open' ? '–' : (c.days / c.n).toFixed(1)}</td>
+                      <td className={`${td} text-right ${c.kind === 'open' ? 'text-slate-600' : tone(c.ret)}`}>{c.kind === 'open' ? '–' : pct(c.ret / c.n, 2)}</td>
+                      <td className={`${td} text-right ${c.kind === 'open' ? 'text-slate-600' : tone(c.pnl)}`}>{c.kind === 'open' ? '–' : delta(c.pnl)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-slate-500">The same condition is written against every trade in the ledger below (“Exit condition” column).</p>
+          </section>
+
+          <section className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-100">Year-end pool and growth</h3>
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">
@@ -249,6 +359,7 @@ export default function PoolSim() {
                     <th className={`${th} text-right`}>Invested</th>
                     <th className={th}>Outcome</th>
                     <th className={th}>Sell date</th>
+                    <th className={th}>Exit condition</th>
                     <th className={`${th} text-right`}>Days held</th>
                     <th className={`${th} text-right`}>Return</th>
                     <th className={`${th} text-right`}>Sell value</th>
@@ -266,6 +377,7 @@ export default function PoolSim() {
                       <td className={`${td} text-right text-slate-300`}>{t.invested ? inr(t.invested, 0) : '–'}</td>
                       <td className={`${td} ${OUTCOME[t.outcome].cls}`}>{OUTCOME[t.outcome].label}</td>
                       <td className={`${td} text-slate-400`}>{t.exitDate ?? '–'}</td>
+                      <td className={`${td} text-slate-400`}>{t.condition ?? '–'}</td>
                       <td className={`${td} text-right text-slate-400`}>{t.days ?? '–'}</td>
                       <td className={`${td} text-right ${t.retPct == null ? 'text-slate-600' : tone(t.retPct)}`}>{t.retPct == null ? '–' : pct(t.retPct, 1)}</td>
                       <td className={`${td} text-right text-slate-300`}>{t.sellValue == null ? '–' : inr(t.sellValue, 0)}</td>
