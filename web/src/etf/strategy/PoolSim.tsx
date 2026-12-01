@@ -26,6 +26,7 @@ export default function PoolSim() {
   const [rule, setRule] = useState<RuleId>('hold');
   const [capital, setCapital] = useState(1_000_000);
   const [target, setTarget] = useState(2);
+  const [excluded, setExcluded] = useState<Set<string>>(new Set());
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
 
@@ -58,7 +59,8 @@ export default function PoolSim() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const sigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data) : []), [state]);
+  const sigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol))) : []), [state, excluded]);
+  const toggle = (s: string) => setExcluded((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n; });
   const cap = capital > 0 ? capital : 1_000_000;
   const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target) })), [sigs, cap, target]);
   const cur = results.find((r) => r.rule.id === rule)!;
@@ -94,6 +96,22 @@ export default function PoolSim() {
           <input id="cap" type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={numInput} />
         </div>
       </section>
+
+      {state.s === 'done' && (
+        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-slate-400">Exclude ETFs from the simulation</span>
+            <button type="button" onClick={() => setExcluded(new Set(['GOLDBEES', 'SILVERBEES', 'NV20BEES']))} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Gold, Silver &amp; NV20BEES</button>
+            <button type="button" onClick={() => setExcluded(new Set())} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Clear</button>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {state.data.map((d) => d.symbol).sort().map((s) => (
+              <button key={s} type="button" aria-pressed={excluded.has(s)} onClick={() => toggle(s)} className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${excluded.has(s) ? 'border-rose-500/50 bg-rose-500/15 text-rose-300 line-through' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>{s}</button>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-slate-500">{excluded.size ? `Excluded: ${[...excluded].sort().join(', ')} · ${sigs.length} signals left.` : `All ${sigs.length} signals included.`} The Signals sub-tab is not affected.</p>
+        </section>
+      )}
 
       {state.s === 'loading' && <p className="text-sm text-slate-400">Loading… {state.done}/{state.total} ETFs</p>}
       {state.s === 'error' && <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{state.message}</p>}
