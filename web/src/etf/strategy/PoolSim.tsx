@@ -25,7 +25,6 @@ export default function PoolSim() {
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
   const [rule, setRule] = useState<RuleId>('hold');
   const [capital, setCapital] = useState(1_000_000);
-  const [slicePct, setSlicePct] = useState(5);
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
 
@@ -59,9 +58,8 @@ export default function PoolSim() {
   }, [key]);
 
   const sigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data) : []), [state]);
-  const slice = Math.min(100, Math.max(0.1, slicePct)) / 100;
   const cap = capital > 0 ? capital : 1_000_000;
-  const results = useMemo(() => RULES.map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, slice) })), [sigs, cap, slice]);
+  const results = useMemo(() => RULES.map((r) => ({ rule: r, res: simulate(sigs, r.id, cap) })), [sigs, cap]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const res = cur.res;
 
@@ -80,15 +78,13 @@ export default function PoolSim() {
         <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · pool simulation</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Every EMA 9/26 + RSI signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
-          <li>Each buy uses a fixed slice of the current pool (cash plus open trades at cost). Signals with no free cash are skipped.</li>
+          <li>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</li>
           <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching +2%; stops and prices are assumed to fill exactly.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
           <label htmlFor="cap" className="text-slate-400">Starting pool ₹</label>
           <input id="cap" type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={numInput} />
-          <label htmlFor="slice" className="text-slate-400">Per trade %</label>
-          <input id="slice" type="number" min={0.1} max={100} step={0.5} value={slicePct} onChange={(e) => setSlicePct(Number(e.target.value))} className="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500" />
         </div>
       </section>
 

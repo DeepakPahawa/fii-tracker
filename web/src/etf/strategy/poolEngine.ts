@@ -115,7 +115,10 @@ export function collectSignals(data: SymbolData[]): Sig[] {
   return out.sort((a, b) => (a.date === b.date ? a.symbol.localeCompare(b.symbol) : a.date.localeCompare(b.date)));
 }
 
-export function simulate(sigs: Sig[], rule: RuleId, capital: number, slice: number): SimResult {
+/** Largest share of the free cash one signal may take when it is the only signal that day. */
+export const SOLO_MAX = 0.5;
+
+export function simulate(sigs: Sig[], rule: RuleId, capital: number): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
   const open: { exitDate: string | null; invested: number; sell: number }[] = [];
@@ -127,26 +130,33 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, slice: numb
       open.splice(open.indexOf(o), 1);
     }
   };
-  for (const { s, x } of planned) {
-    settle(s.date);
-    const price = s.rows[s.i].c;
+  // All free cash goes into the day's signals, split equally; a lone signal takes at most half of it.
+  for (let g = 0; g < planned.length; ) {
+    let h = g;
+    while (h < planned.length && planned[h].s.date === planned[g].s.date) h++;
+    const day = planned.slice(g, h);
+    g = h;
+    settle(day[0].s.date);
     const poolBefore = cash + open.reduce((a, o) => a + o.invested, 0);
-    const invested = Math.round(poolBefore * slice * 100) / 100;
-    const base = { date: s.date, symbol: s.symbol, price, poolBefore };
-    if (invested > cash) {
-      trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped' });
-      continue;
-    }
-    cash -= invested;
-    n++;
-    if (x) {
-      const sell = (invested * x.price) / price;
-      const exitDate = s.rows[x.j].d;
-      open.push({ exitDate, invested, sell });
-      trades.push({ ...base, n, invested, outcome: x.kind, exitDate, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue: sell, pnl: sell - invested });
-    } else {
-      open.push({ exitDate: null, invested, sell: invested });
-      trades.push({ ...base, n, invested, outcome: 'open' });
+    const each = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
+    for (const { s, x } of day) {
+      const price = s.rows[s.i].c;
+      const base = { date: s.date, symbol: s.symbol, price, poolBefore };
+      if (!each) {
+        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped' });
+        continue;
+      }
+      cash -= each;
+      n++;
+      if (x) {
+        const sell = (each * x.price) / price;
+        const exitDate = s.rows[x.j].d;
+        open.push({ exitDate, invested: each, sell });
+        trades.push({ ...base, n, invested: each, outcome: x.kind, exitDate, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue: sell, pnl: sell - each });
+      } else {
+        open.push({ exitDate: null, invested: each, sell: each });
+        trades.push({ ...base, n, invested: each, outcome: 'open' });
+      }
     }
   }
   const taken = trades.filter((t) => t.outcome !== 'skipped');
