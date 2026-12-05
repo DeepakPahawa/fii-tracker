@@ -4,6 +4,7 @@ import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, NO_FILTERS, VOL_DAYS, applyFilters, collectSignals, simulate, type SimResult, type SymbolData } from './poolEngine';
 import { tone } from './cells';
+import AllocPicker from './AllocPicker';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
 
@@ -16,6 +17,7 @@ export default function VolumePage() {
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
   const [capital, setCapital] = useState(1_000_000);
   const [volMin, setVolMin] = useState(1.5);
+  const [alloc, setAlloc] = useState(0);
   const [excluded, setExcluded] = useState<Set<string>>(new Set(DEFAULT_EXCLUDED));
 
   const starred = useMemo(() => etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs]);
@@ -58,13 +60,13 @@ export default function VolumePage() {
     return {
       all,
       vol,
-      together: TARGETS.map((t) => ({ t, base: simulate(all, 'hold', cap, t), vol: simulate(vol, 'hold', cap, t) })),
+      together: TARGETS.map((t) => ({ t, base: simulate(all, 'hold', cap, t, alloc), vol: simulate(vol, 'hold', cap, t, alloc) })),
       each: symbols.map((symbol) => {
         const mine = vol.filter((x) => x.symbol === symbol);
-        return { symbol, signals: all.filter((x) => x.symbol === symbol).length, kept: mine.length, byTarget: TARGETS.map((t) => simulate(mine, 'hold', cap, t)) };
+        return { symbol, signals: all.filter((x) => x.symbol === symbol).length, kept: mine.length, byTarget: TARGETS.map((t) => simulate(mine, 'hold', cap, t, alloc)) };
       }),
     };
-  }, [state, excluded, volMin, cap]);
+  }, [state, excluded, volMin, cap, alloc]);
 
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
@@ -114,6 +116,9 @@ export default function VolumePage() {
               ))}
             </div>
             <span className="text-slate-500">its {VOL_DAYS}-day average</span>
+          </div>
+          <div className="mt-3">
+            <AllocPicker value={alloc} onChange={setAlloc} />
           </div>
         </section>
 

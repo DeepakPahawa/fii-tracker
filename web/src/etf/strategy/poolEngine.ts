@@ -267,11 +267,15 @@ export function exitCondition(kind: Outcome, target: number, exitPrice?: number)
     case 'time': return `+${target}% not hit within ${TIME_DAYS} trading days — sold at day-${TIME_DAYS} close`;
     case 'ema': return 'EMA 9 closed below EMA 26 — sold at that close';
     case 'open': return `Still open: +${target}% not reached (no other exit rule applies)`;
-    default: return 'No free cash on the signal day';
+    default: return 'Not enough free cash for a full slice on the signal day';
   }
 }
 
-export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: number): SimResult {
+/**
+ * `alloc` is the share of the pool (free cash + open trades at cost) each trade takes, in percent. A signal is skipped when the free cash
+ * cannot cover a full slice. With `alloc` 0 all free cash goes into the day's signals, split equally (a lone signal takes at most SOLO_MAX).
+ */
+export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: number, alloc = 0): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s, target) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
   const open: { exitDate: string | null; invested: number; sell: number }[] = [];
@@ -291,8 +295,10 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
     g = h;
     settle(day[0].s.date);
     const poolBefore = cash + open.reduce((a, o) => a + o.invested, 0);
-    const each = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
+    const split = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
+    const slice = Math.round(poolBefore * (alloc / 100) * 100) / 100;
     for (const { s, x } of day) {
+      const each = alloc > 0 ? (cash + 0.005 >= slice && slice >= 1 ? Math.min(slice, cash) : 0) : split;
       const price = s.rows[s.i].c;
       const base = { date: s.date, symbol: s.symbol, price, poolBefore };
       if (!each) {

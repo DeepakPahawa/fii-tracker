@@ -4,6 +4,7 @@ import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { tone } from './cells';
+import AllocPicker from './AllocPicker';
 import { useSectors } from './sector';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
@@ -31,6 +32,7 @@ export default function PoolSim() {
   const [excluded, setExcluded] = useState<Set<string>>(new Set(DEFAULT_EXCLUDED));
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [samePeriod, setSamePeriod] = useState(true);
+  const [alloc, setAlloc] = useState(0);
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
 
@@ -71,11 +73,11 @@ export default function PoolSim() {
   const sigs = useMemo(() => applyFilters(baseSigs, filters), [baseSigs, filters]);
   const toggle = (s: string) => setExcluded((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n; });
   const cap = capital > 0 ? capital : 1_000_000;
-  const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target) })), [sigs, cap, target]);
+  const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc) })), [sigs, cap, target, alloc]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const filterRows = useMemo(
-    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f); return { f, res: simulate(kept, rule, cap, target), kept: kept.length }; }),
-    [tableSigs, rule, cap, target],
+    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f); return { f, res: simulate(kept, rule, cap, target, alloc), kept: kept.length }; }),
+    [tableSigs, rule, cap, target, alloc],
   );
   const toggleFilter = (k: keyof Filters) => setFilters((p) => ({ ...p, [k]: !p[k] }));
   const res = cur.res;
@@ -131,13 +133,16 @@ export default function PoolSim() {
         <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · pool simulation</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Every EMA 9/26 + RSI signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
-          <li>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</li>
+          <li>{alloc > 0 ? <>Each trade invests {alloc}% of the pool (free cash + open trades at cost) on the signal day. If the free cash cannot cover a full {alloc}% slice, the signal is skipped.</> : <>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</>}</li>
           <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
           <label htmlFor="cap" className="text-slate-400">Starting pool ₹</label>
           <input id="cap" type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={numInput} />
+        </div>
+        <div className="mt-3">
+          <AllocPicker value={alloc} onChange={setAlloc} />
         </div>
       </section>
 
@@ -422,6 +427,7 @@ export default function PoolSim() {
                     <th className={`${th} text-right`}>Buy price</th>
                     <th className={`${th} text-right`}>Pool before</th>
                     <th className={`${th} text-right`}>Invested</th>
+                    <th className={`${th} text-right`}>% of pool</th>
                     <th className={th}>Outcome</th>
                     <th className={th}>Sell date</th>
                     <th className={th}>Exit condition</th>
@@ -440,6 +446,7 @@ export default function PoolSim() {
                       <td className={`${td} text-right text-slate-300`}>{inr(t.price)}</td>
                       <td className={`${td} text-right text-slate-400`}>{inr(t.poolBefore, 0)}</td>
                       <td className={`${td} text-right text-slate-300`}>{t.invested ? inr(t.invested, 0) : '–'}</td>
+                      <td className={`${td} text-right text-slate-400`}>{t.invested ? `${((t.invested / t.poolBefore) * 100).toFixed(1)}%` : '–'}</td>
                       <td className={`${td} ${OUTCOME[t.outcome].cls}`}>{OUTCOME[t.outcome].label}</td>
                       <td className={`${td} text-slate-400`}>{t.exitDate ?? '–'}</td>
                       <td className={`${td} text-slate-400`}>{t.condition ?? '–'}</td>
