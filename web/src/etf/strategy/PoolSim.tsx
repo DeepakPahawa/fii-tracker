@@ -66,15 +66,16 @@ export default function PoolSim() {
   const allSigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data) : []), [state, excluded]);
   // The benchmark average only exists from this day, so for a fair comparison every filter set can be run from it.
   const commonStart = useMemo(() => allSigs.find((s) => s.regimeOk != null)?.date ?? '', [allSigs]);
-  const baseSigs = useMemo(() => (samePeriod && commonStart ? allSigs.filter((s) => s.date >= commonStart) : allSigs), [allSigs, samePeriod, commonStart]);
+  const baseSigs = allSigs;
+  const tableSigs = useMemo(() => (samePeriod && commonStart ? allSigs.filter((s) => s.date >= commonStart) : allSigs), [allSigs, samePeriod, commonStart]);
   const sigs = useMemo(() => applyFilters(baseSigs, filters), [baseSigs, filters]);
   const toggle = (s: string) => setExcluded((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n; });
   const cap = capital > 0 ? capital : 1_000_000;
   const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target) })), [sigs, cap, target]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const filterRows = useMemo(
-    () => FILTER_COMBOS.map((f) => ({ f, res: simulate(applyFilters(baseSigs, f), rule, cap, target), kept: applyFilters(baseSigs, f).length })),
-    [baseSigs, rule, cap, target],
+    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f); return { f, res: simulate(kept, rule, cap, target), kept: kept.length }; }),
+    [tableSigs, rule, cap, target],
   );
   const toggleFilter = (k: keyof Filters) => setFilters((p) => ({ ...p, [k]: !p[k] }));
   const res = cur.res;
@@ -141,7 +142,7 @@ export default function PoolSim() {
       </section>
 
       <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
-        {[2, 3].map((t) => (
+        {[2, 3, 4, 5].map((t) => (
           <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${target === t ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}>+{t}% target</button>
         ))}
       </div>
@@ -212,7 +213,7 @@ export default function PoolSim() {
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-slate-100">Entry filters compared <span className="font-normal text-slate-500">· exit rule “{cur.rule.label}” · click a row to apply it to every table below</span></h3>
+            <h3 className="text-sm font-semibold text-slate-100">Entry filters compared <span className="font-normal text-slate-500">· exit rule “{cur.rule.label}” · click a row to apply that filter set to the tables below</span></h3>
             <div className="flex flex-wrap items-center gap-2 text-sm">
               {([['regime', `Market regime: ${MARKET} > ${TREND_DAYS}-day avg`], ['trend', `ETF trend: close > own ${TREND_DAYS}-day avg`], ['adx', `ADX(${ADX_DAYS}) > ${ADX_MIN}`], ['volume', `Volume ≥ ${VOL_MIN}× ${VOL_DAYS}-day avg`]] as const).map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={filters[k]} onClick={() => toggleFilter(k)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${filters[k] ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>{label}</button>
@@ -221,7 +222,7 @@ export default function PoolSim() {
                 <input type="checkbox" checked={samePeriod} onChange={(e) => setSamePeriod(e.target.checked)} />
                 Same period for every row{commonStart ? ` (from ${commonStart})` : ''}
               </label>
-              <span className="text-xs text-slate-500">Active: {filterLabel(filters)} · {sigs.length} of {baseSigs.length} signals pass</span>
+              <span className="text-xs text-slate-500">Active: {filterLabel(filters)} · {sigs.length} of {baseSigs.length} signals pass (tables below use full history)</span>
             </div>
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">
