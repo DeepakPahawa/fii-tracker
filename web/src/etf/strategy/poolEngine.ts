@@ -78,6 +78,10 @@ interface Sig {
   i: number;
   fast: (number | null)[];
   slow: (number | null)[];
+  /** Entry-filter readings on the signal day; null when there is not enough history to compute them. */
+  regimeOk: boolean | null;
+  trendOk: boolean | null;
+  adx: number | null;
 }
 
 export const STOP = 0.02;
@@ -105,16 +109,129 @@ function exitFor(rule: RuleId, s: Sig, target: number): Exit | null {
   return null;
 }
 
-/** Every signal of every ★ ETF, oldest first. */
-export function collectSignals(data: SymbolData[]): Sig[] {
+/** Optional entry filters layered on the EMA 9/26 + RSI signal. */
+export interface Filters {
+  /** Market regime: the benchmark ETF closes above its 200-day average. */
+  regime: boolean;
+  /** ETF trend: the ETF itself closes above its own 200-day average. */
+  trend: boolean;
+  /** ADX(14) of the ETF is above ADX_MIN, i.e. a real trend rather than chop. */
+  adx: boolean;
+}
+
+export const MARKET = 'NIFTYBEES';
+export const TREND_DAYS = 200;
+export const ADX_DAYS = 14;
+export const ADX_MIN = 20;
+
+export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false };
+
+export const filterLabel = (f: Filters): string => {
+  const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX'].filter(Boolean);
+  return parts.length ? parts.join(' + ') : 'EMA + RSI only (no filter)';
+};
+
+/** Every on/off combination of the three filters, none first. */
+export const FILTER_COMBOS: Filters[] = [0, 1, 2, 4, 3, 5, 6, 7].map((m) => ({ regime: !!(m & 1), trend: !!(m & 2), adx: !!(m & 4) }));
+
+export const sameFilters = (a: Filters, b: Filters) => a.regime === b.regime && a.trend === b.trend && a.adx === b.adx;
+
+export const passes = (s: Sig, f: Filters) => (!f.regime || s.regimeOk === true) && (!f.trend || s.trendOk === true) && (!f.adx || (s.adx != null && s.adx > ADX_MIN));
+
+export const applyFilters = (sigs: Sig[], f: Filters) => sigs.filter((s) => passes(s, f));
+
+function sma(rows: HRow[], period: number): (number | null)[] {
+  const out: (number | null)[] = new Array(rows.length).fill(null);
+  let sum = 0;
+  for (let i = 0; i < rows.length; i++) {
+    sum += rows[i].c;
+    if (i >= period) sum -= rows[i - period].c;
+    if (i >= period - 1) out[i] = sum / period;
+  }
+  return out;
+}
+
+/** Wilder's ADX; the first value appears after 2 × period − 1 bars. */
+function adx(rows: HRow[], period: number): (number | null)[] {
+  const out: (number | null)[] = new Array(rows.length).fill(null);
+  if (rows.length < 2 * period) return out;
+  const tr: number[] = [0];
+  const pdm: number[] = [0];
+  const mdm: number[] = [0];
+  for (let i = 1; i < rows.length; i++) {
+    const up = rows[i].h - rows[i - 1].h;
+    const dn = rows[i - 1].l - rows[i].l;
+    pdm.push(up > dn && up > 0 ? up : 0);
+    mdm.push(dn > up && dn > 0 ? dn : 0);
+    tr.push(Math.max(rows[i].h - rows[i].l, Math.abs(rows[i].h - rows[i - 1].c), Math.abs(rows[i].l - rows[i - 1].c)));
+  }
+  let sTr = 0;
+  let sP = 0;
+  let sM = 0;
+  for (let i = 1; i <= period; i++) {
+    sTr += tr[i];
+    sP += pdm[i];
+    sM += mdm[i];
+  }
+  const dx: number[] = [];
+  const dxAt = () => {
+    const pi = sTr ? (100 * sP) / sTr : 0;
+    const mi = sTr ? (100 * sM) / sTr : 0;
+    return pi + mi ? (100 * Math.abs(pi - mi)) / (pi + mi) : 0;
+  };
+  dx[period] = dxAt();
+  for (let i = period + 1; i < rows.length; i++) {
+    sTr = sTr - sTr / period + tr[i];
+    sP = sP - sP / period + pdm[i];
+    sM = sM - sM / period + mdm[i];
+    dx[i] = dxAt();
+  }
+  let a = 0;
+  for (let i = period; i < 2 * period; i++) a += dx[i];
+  a /= period;
+  out[2 * period - 1] = a;
+  for (let i = 2 * period; i < rows.length; i++) {
+    a = (a * (period - 1) + dx[i]) / period;
+    out[i] = a;
+  }
+  return out;
+}
+
+/** Every signal of every ★ ETF, oldest first, tagged with the three filter readings. `all` is the full ETF set so the benchmark is available even when it is excluded from trading. */
+export function collectSignals(data: SymbolData[], all: SymbolData[] = data): Sig[] {
   const out: Sig[] = [];
+  const mRows = all.find((d) => d.symbol === MARKET)?.rows ?? [];
+  const mSma = sma(mRows, TREND_DAYS);
+  /** Index of the last benchmark bar on or before `date`. */
+  const mAt = (date: string) => {
+    let lo = 0;
+    let hi = mRows.length - 1;
+    let ans = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (mRows[mid].d <= date) {
+        ans = mid;
+        lo = mid + 1;
+      } else hi = mid - 1;
+    }
+    return ans;
+  };
   for (const { symbol, rows } of data) {
     const at = new Map(rows.map((r, i) => [r.d, i]));
     const fast = ema(rows, 9);
     const slow = ema(rows, 26);
+    const own = sma(rows, TREND_DAYS);
+    const dmi = adx(rows, ADX_DAYS);
     for (const sg of runStRsiFlip(rows).signals) {
       const i = at.get(sg.date);
-      if (i != null) out.push({ symbol, date: sg.date, rows, i, fast, slow });
+      if (i == null) continue;
+      const m = mAt(sg.date);
+      out.push({
+        symbol, date: sg.date, rows, i, fast, slow,
+        regimeOk: m >= 0 && mSma[m] != null ? mRows[m].c > mSma[m]! : null,
+        trendOk: own[i] != null ? rows[i].c > own[i]! : null,
+        adx: dmi[i],
+      });
     }
   }
   return out.sort((a, b) => (a.date === b.date ? a.symbol.localeCompare(b.symbol) : a.date.localeCompare(b.date)));
