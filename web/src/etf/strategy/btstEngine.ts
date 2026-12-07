@@ -23,6 +23,8 @@ export interface Params {
   costPct: number;
   /** Largest share of the pool put into one trade, in %. */
   maxPerTradePct: number;
+  /** Weekdays (1 = Mon … 5 = Fri) on which a buy is allowed. */
+  days: number[];
 }
 
 export type Reason = 'Target' | 'Stop-loss' | 'Target at open' | 'SL at open' | 'Sold at open' | 'Day close';
@@ -44,7 +46,7 @@ export interface Trade {
   pool: number; // pool value after this trade's day settled
 }
 
-export interface Year { year: string; trades: number; wins: number; pnl: number; end: number }
+export interface Year { year: string; trades: number; wins: number; pnl: number; start: number; end: number }
 
 export interface Result {
   trades: Trade[];
@@ -75,7 +77,8 @@ function exitOf(mode: ExitMode, o: number, h: number, l: number, c: number, tg: 
 }
 
 export function simulate(d: BtstData, p: Params): Result {
-  const rows = d.strategies[p.strategy].filter((r) => r[3] <= p.topN);
+  const dow = d.dates.map((x) => new Date(`${x}T00:00:00Z`).getUTCDay());
+  const rows = d.strategies[p.strategy].filter((r) => r[3] <= p.topN && p.days.includes(dow[r[0]]));
   const byDay = new Map<number, number[][]>();
   for (const r of rows) {
     const a = byDay.get(r[0]);
@@ -123,10 +126,12 @@ export function simulate(d: BtstData, p: Params): Result {
   const yrs = new Map<string, Year>();
   for (const t of trades) {
     const y = t.sellDate.slice(0, 4);
-    const r = yrs.get(y) ?? { year: y, trades: 0, wins: 0, pnl: 0, end: 0 };
+    const r = yrs.get(y) ?? { year: y, trades: 0, wins: 0, pnl: 0, start: 0, end: 0 };
     r.trades++; r.pnl += t.pnl; if (t.pnl > 0) r.wins++; r.end = t.pool;
     yrs.set(y, r);
   }
+  const yl = [...yrs.values()].sort((a, b) => a.year.localeCompare(b.year));
+  yl.forEach((y, i) => { y.start = i ? yl[i - 1].end : p.capital; });
   const n = trades.length || 1;
   return {
     trades, curve, final: pool,
@@ -137,7 +142,7 @@ export function simulate(d: BtstData, p: Params): Result {
     avgRetPct: trades.reduce((s, t) => s + t.retPct, 0) / n,
     avgPnl: trades.reduce((s, t) => s + t.pnl, 0) / n,
     best: Math.max(0, ...trades.map((t) => t.retPct)), worst: Math.min(0, ...trades.map((t) => t.retPct)),
-    years: [...yrs.values()], yearsSpan, reasons,
+    years: yl, yearsSpan, reasons,
   };
 }
 

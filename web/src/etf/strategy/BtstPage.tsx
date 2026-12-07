@@ -21,6 +21,7 @@ export default function BtstPage() {
   const [slPct, setSlPct] = useState(1.5);
   const [costPct, setCostPct] = useState(0.35);
   const [maxPer, setMaxPer] = useState(20);
+  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [year, setYear] = useState('all');
   const [q, setQ] = useState('');
   const [shown, setShown] = useState(PAGE);
@@ -36,15 +37,15 @@ export default function BtstPage() {
 
   const cap = capital > 0 ? capital : 1_000_000;
   const res = useMemo(
-    () => (state.s === 'done' ? simulate(state.data, { strategy, topN, capital: cap, targetPct, slPct, mode, costPct, maxPerTradePct: maxPer }) : null),
-    [state, strategy, topN, cap, targetPct, slPct, mode, costPct, maxPer],
+    () => (state.s === 'done' ? simulate(state.data, { strategy, topN, capital: cap, targetPct, slPct, mode, costPct, maxPerTradePct: maxPer, days }) : null),
+    [state, strategy, topN, cap, targetPct, slPct, mode, costPct, maxPer, days],
   );
   const all = useMemo(() => {
     if (!res) return [];
     const s = q.trim().toUpperCase();
     return res.trades.filter((t) => (year === 'all' || t.buyDate.startsWith(year)) && (!s || t.symbol.includes(s))).reverse();
   }, [res, year, q]);
-  useEffect(() => setShown(PAGE), [strategy, topN, year, q, mode]);
+  useEffect(() => setShown(PAGE), [strategy, topN, year, q, mode, days]);
 
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
@@ -80,6 +81,19 @@ export default function BtstPage() {
               <button type="button" aria-pressed={mode === 'open'} onClick={() => setMode('open')} className={chip(mode === 'open')}>Sell at next open</button>
               <button type="button" aria-pressed={mode === 'bracket'} onClick={() => setMode('bracket')} className={chip(mode === 'bracket')}>Hold for target / SL</button>
             </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-slate-400">Buy on</span>
+            <div role="group" aria-label="Buy weekdays" className="inline-flex rounded-full border border-slate-700 p-0.5">
+              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((n, i) => {
+                const d = i + 1;
+                const on = days.includes(d);
+                return <button key={n} type="button" aria-pressed={on} onClick={() => setDays((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d].sort()))} className={chip(on)}>{n}</button>;
+              })}
+            </div>
+            <button type="button" onClick={() => setDays([1, 2, 3, 4])} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Skip Friday</button>
+            <button type="button" onClick={() => setDays([1, 2, 3, 4, 5])} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">All weekdays</button>
+            <span className="text-xs text-slate-500">A Friday buy is sold on Monday, so it carries the weekend.</span>
           </div>
           <p className="text-sm text-slate-400"><b className="text-slate-300">Rule:</b> {strat.rule}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
@@ -133,15 +147,17 @@ export default function BtstPage() {
               <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full whitespace-nowrap text-xs sm:text-sm">
                   <thead className="bg-slate-900 text-left text-xs text-slate-400"><tr>
-                    <th className={th}>Year (sold)</th><th className={`${th} text-right`}>Trades</th><th className={`${th} text-right`}>Winners (after costs)</th><th className={`${th} text-right`}>P&amp;L</th><th className={`${th} text-right`}>Pool at year end</th>
+                    <th className={th}>Year (sold)</th><th className={`${th} text-right`}>Trades</th><th className={`${th} text-right`}>Winners (after costs)</th><th className={`${th} text-right`}>Pool at start</th><th className={`${th} text-right`}>Pool at end</th><th className={`${th} text-right`}>P&amp;L</th><th className={`${th} text-right`}>Year return</th>
                   </tr></thead>
                   <tbody>{res.years.map((y) => (
                     <tr key={y.year} className="border-t border-slate-800/70 hover:bg-slate-900/50">
                       <td className={`${td} font-medium text-slate-100`}>{y.year}</td>
                       <td className={`${td} text-right text-slate-300`}>{y.trades}</td>
                       <td className={`${td} text-right text-slate-300`}>{((y.wins / y.trades) * 100).toFixed(0)}%</td>
-                      <td className={`${td} text-right ${tone(y.pnl)}`}>{rupee(y.pnl)}</td>
+                      <td className={`${td} text-right text-slate-300`}>{rupee(y.start)}</td>
                       <td className={`${td} text-right font-medium text-slate-100`}>{rupee(y.end)}</td>
+                      <td className={`${td} text-right ${tone(y.pnl)}`}>{rupee(y.pnl)}</td>
+                      <td className={`${td} text-right font-medium ${tone(y.pnl)}`}>{pct((y.end / y.start - 1) * 100, 1)}</td>
                     </tr>))}</tbody>
                 </table>
               </div>
