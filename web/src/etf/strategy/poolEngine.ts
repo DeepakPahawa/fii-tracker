@@ -71,13 +71,19 @@ export interface SymbolData {
   rows: HRow[];
 }
 
-interface Sig {
+export interface Sig {
   symbol: string;
   date: string;
   rows: HRow[];
   i: number;
   fast: (number | null)[];
   slow: (number | null)[];
+  /** Entry-filter readings on the signal day; null when there is not enough history to compute them. */
+  regimeOk: boolean | null;
+  trendOk: boolean | null;
+  adx: number | null;
+  /** Signal-day volume ÷ the average of the 20 days before it; null when volume is missing (zero) around the signal. */
+  relVol: number | null;
 }
 
 export const STOP = 0.02;
@@ -105,16 +111,147 @@ function exitFor(rule: RuleId, s: Sig, target: number): Exit | null {
   return null;
 }
 
-/** Every signal of every ★ ETF, oldest first. */
-export function collectSignals(data: SymbolData[]): Sig[] {
+/** Optional entry filters layered on the EMA 9/26 + RSI signal. */
+export interface Filters {
+  /** Market regime: the benchmark ETF closes above its 200-day average. */
+  regime: boolean;
+  /** ETF trend: the ETF itself closes above its own 200-day average. */
+  trend: boolean;
+  /** ADX(14) of the ETF is above ADX_MIN, i.e. a real trend rather than chop. */
+  adx: boolean;
+  /** Signal-day volume is at least VOL_MIN × its 20-day average. */
+  volume: boolean;
+}
+
+export const MARKET = 'NIFTYBEES';
+export const TREND_DAYS = 200;
+export const ADX_DAYS = 14;
+export const ADX_MIN = 20;
+export const VOL_DAYS = 20;
+export const VOL_MIN = 1.5;
+
+export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false, volume: false };
+
+export const filterLabel = (f: Filters): string => {
+  const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX', f.volume && 'Volume'].filter(Boolean);
+  return parts.length ? parts.join(' + ') : 'EMA + RSI only (no filter)';
+};
+
+/** Every on/off combination of the three filters, none first. */
+const bits = (m: number) => [m & 1, m & 2, m & 4, m & 8].filter(Boolean).length;
+export const FILTER_COMBOS: Filters[] = Array.from({ length: 16 }, (_, m) => m)
+  .sort((a, b) => bits(a) - bits(b) || a - b)
+  .map((m) => ({ regime: !!(m & 1), trend: !!(m & 2), adx: !!(m & 4), volume: !!(m & 8) }));
+
+export const sameFilters = (a: Filters, b: Filters) => a.regime === b.regime && a.trend === b.trend && a.adx === b.adx && a.volume === b.volume;
+
+export const passes = (s: Sig, f: Filters, volMin = VOL_MIN) =>
+  (!f.regime || s.regimeOk === true) && (!f.trend || s.trendOk === true) && (!f.adx || (s.adx != null && s.adx > ADX_MIN)) && (!f.volume || (s.relVol != null && s.relVol >= volMin));
+
+export const applyFilters = (sigs: Sig[], f: Filters, volMin = VOL_MIN) => sigs.filter((s) => passes(s, f, volMin));
+
+/** Signal-day volume relative to the previous 20 days; null when the day or most of the window has no volume. */
+export function relVolume(rows: HRow[], i: number): number | null {
+  if (i < VOL_DAYS || !(rows[i].v > 0)) return null;
+  let sum = 0;
+  let n = 0;
+  for (let k = i - VOL_DAYS; k < i; k++) if (rows[k].v > 0) { sum += rows[k].v; n++; }
+  return n >= VOL_DAYS * 0.75 ? rows[i].v / (sum / n) : null;
+}
+
+function sma(rows: HRow[], period: number): (number | null)[] {
+  const out: (number | null)[] = new Array(rows.length).fill(null);
+  let sum = 0;
+  for (let i = 0; i < rows.length; i++) {
+    sum += rows[i].c;
+    if (i >= period) sum -= rows[i - period].c;
+    if (i >= period - 1) out[i] = sum / period;
+  }
+  return out;
+}
+
+/** Wilder's ADX; the first value appears after 2 × period − 1 bars. */
+function adx(rows: HRow[], period: number): (number | null)[] {
+  const out: (number | null)[] = new Array(rows.length).fill(null);
+  if (rows.length < 2 * period) return out;
+  const tr: number[] = [0];
+  const pdm: number[] = [0];
+  const mdm: number[] = [0];
+  for (let i = 1; i < rows.length; i++) {
+    const up = rows[i].h - rows[i - 1].h;
+    const dn = rows[i - 1].l - rows[i].l;
+    pdm.push(up > dn && up > 0 ? up : 0);
+    mdm.push(dn > up && dn > 0 ? dn : 0);
+    tr.push(Math.max(rows[i].h - rows[i].l, Math.abs(rows[i].h - rows[i - 1].c), Math.abs(rows[i].l - rows[i - 1].c)));
+  }
+  let sTr = 0;
+  let sP = 0;
+  let sM = 0;
+  for (let i = 1; i <= period; i++) {
+    sTr += tr[i];
+    sP += pdm[i];
+    sM += mdm[i];
+  }
+  const dx: number[] = [];
+  const dxAt = () => {
+    const pi = sTr ? (100 * sP) / sTr : 0;
+    const mi = sTr ? (100 * sM) / sTr : 0;
+    return pi + mi ? (100 * Math.abs(pi - mi)) / (pi + mi) : 0;
+  };
+  dx[period] = dxAt();
+  for (let i = period + 1; i < rows.length; i++) {
+    sTr = sTr - sTr / period + tr[i];
+    sP = sP - sP / period + pdm[i];
+    sM = sM - sM / period + mdm[i];
+    dx[i] = dxAt();
+  }
+  let a = 0;
+  for (let i = period; i < 2 * period; i++) a += dx[i];
+  a /= period;
+  out[2 * period - 1] = a;
+  for (let i = 2 * period; i < rows.length; i++) {
+    a = (a * (period - 1) + dx[i]) / period;
+    out[i] = a;
+  }
+  return out;
+}
+
+/** Every signal of every ★ ETF, oldest first, tagged with the three filter readings. `all` is the full ETF set so the benchmark is available even when it is excluded from trading. */
+export function collectSignals(data: SymbolData[], all: SymbolData[] = data): Sig[] {
   const out: Sig[] = [];
+  const mRows = all.find((d) => d.symbol === MARKET)?.rows ?? [];
+  const mSma = sma(mRows, TREND_DAYS);
+  /** Index of the last benchmark bar on or before `date`. */
+  const mAt = (date: string) => {
+    let lo = 0;
+    let hi = mRows.length - 1;
+    let ans = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (mRows[mid].d <= date) {
+        ans = mid;
+        lo = mid + 1;
+      } else hi = mid - 1;
+    }
+    return ans;
+  };
   for (const { symbol, rows } of data) {
     const at = new Map(rows.map((r, i) => [r.d, i]));
     const fast = ema(rows, 9);
     const slow = ema(rows, 26);
+    const own = sma(rows, TREND_DAYS);
+    const dmi = adx(rows, ADX_DAYS);
     for (const sg of runStRsiFlip(rows).signals) {
       const i = at.get(sg.date);
-      if (i != null) out.push({ symbol, date: sg.date, rows, i, fast, slow });
+      if (i == null) continue;
+      const m = mAt(sg.date);
+      out.push({
+        symbol, date: sg.date, rows, i, fast, slow,
+        regimeOk: m >= 0 && mSma[m] != null ? mRows[m].c > mSma[m]! : null,
+        trendOk: own[i] != null ? rows[i].c > own[i]! : null,
+        adx: dmi[i],
+        relVol: relVolume(rows, i),
+      });
     }
   }
   return out.sort((a, b) => (a.date === b.date ? a.symbol.localeCompare(b.symbol) : a.date.localeCompare(b.date)));
@@ -130,11 +267,15 @@ export function exitCondition(kind: Outcome, target: number, exitPrice?: number)
     case 'time': return `+${target}% not hit within ${TIME_DAYS} trading days — sold at day-${TIME_DAYS} close`;
     case 'ema': return 'EMA 9 closed below EMA 26 — sold at that close';
     case 'open': return `Still open: +${target}% not reached (no other exit rule applies)`;
-    default: return 'No free cash on the signal day';
+    default: return 'Not enough free cash for a full slice on the signal day';
   }
 }
 
-export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: number): SimResult {
+/**
+ * `alloc` is the share of the pool (free cash + open trades at cost) each trade takes, in percent. A signal is skipped when the free cash
+ * cannot cover a full slice. With `alloc` 0 all free cash goes into the day's signals, split equally (a lone signal takes at most SOLO_MAX).
+ */
+export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: number, alloc = 0): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s, target) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
   const open: { exitDate: string | null; invested: number; sell: number }[] = [];
@@ -154,8 +295,10 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
     g = h;
     settle(day[0].s.date);
     const poolBefore = cash + open.reduce((a, o) => a + o.invested, 0);
-    const each = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
+    const split = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
+    const slice = Math.round(poolBefore * (alloc / 100) * 100) / 100;
     for (const { s, x } of day) {
+      const each = alloc > 0 ? (cash + 0.005 >= slice && slice >= 1 ? Math.min(slice, cash) : 0) : split;
       const price = s.rows[s.i].c;
       const base = { date: s.date, symbol: s.symbol, price, poolBefore };
       if (!each) {
@@ -244,3 +387,6 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
     cagr: cagrTo(final, lastData),
   };
 }
+
+/** The 9 ETFs dropped after the first backtest (deepest drawdowns / weakest results); excluded by default, a hindsight choice that can be switched back on. */
+export const DEFAULT_EXCLUDED = ['GOLDBEES', 'MAKEINDIA', 'MID150BEES', 'MOLOWVOL', 'MOMOMENTUM', 'NV20BEES', 'PSUBNKBEES', 'SENSEXIETF', 'SILVERBEES'];

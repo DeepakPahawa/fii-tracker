@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { collectSignals, exitCondition, rulesFor, simulate, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { tone } from './cells';
+import AllocPicker from './AllocPicker';
 import { useSectors } from './sector';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
@@ -17,9 +18,6 @@ const OUTCOME: Record<Outcome, { label: string; cls: string }> = {
   skipped: { label: 'Skipped (no free cash)', cls: 'text-slate-600' },
 };
 
-/** The ETFs with the deepest drawdowns in the backtest; excluded by default (hindsight choice, can be switched back on). */
-const DEFAULT_EXCLUDED = ['GOLDBEES', 'SILVERBEES', 'NV20BEES'];
-
 const rupee = (n: number) => `₹${inr(n, 0)}`;
 const delta = (n: number) => `${n < 0 ? '−' : '+'}${inr(Math.abs(n), 0)}`;
 
@@ -32,6 +30,9 @@ export default function PoolSim() {
   const [capital, setCapital] = useState(1_000_000);
   const [target, setTarget] = useState(2);
   const [excluded, setExcluded] = useState<Set<string>>(new Set(DEFAULT_EXCLUDED));
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [samePeriod, setSamePeriod] = useState(true);
+  const [alloc, setAlloc] = useState(0);
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
 
@@ -64,11 +65,21 @@ export default function PoolSim() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const sigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol))) : []), [state, excluded]);
+  const allSigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data) : []), [state, excluded]);
+  // The benchmark average only exists from this day, so for a fair comparison every filter set can be run from it.
+  const commonStart = useMemo(() => allSigs.find((s) => s.regimeOk != null)?.date ?? '', [allSigs]);
+  const baseSigs = allSigs;
+  const tableSigs = useMemo(() => (samePeriod && commonStart ? allSigs.filter((s) => s.date >= commonStart) : allSigs), [allSigs, samePeriod, commonStart]);
+  const sigs = useMemo(() => applyFilters(baseSigs, filters), [baseSigs, filters]);
   const toggle = (s: string) => setExcluded((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n; });
   const cap = capital > 0 ? capital : 1_000_000;
-  const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target) })), [sigs, cap, target]);
+  const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc) })), [sigs, cap, target, alloc]);
   const cur = results.find((r) => r.rule.id === rule)!;
+  const filterRows = useMemo(
+    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f); return { f, res: simulate(kept, rule, cap, target, alloc), kept: kept.length }; }),
+    [tableSigs, rule, cap, target, alloc],
+  );
+  const toggleFilter = (k: keyof Filters) => setFilters((p) => ({ ...p, [k]: !p[k] }));
   const res = cur.res;
 
   const traded = useMemo(() => {
@@ -122,7 +133,7 @@ export default function PoolSim() {
         <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · pool simulation</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Every EMA 9/26 + RSI signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
-          <li>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</li>
+          <li>{alloc > 0 ? <>Each trade invests {alloc}% of the pool (free cash + open trades at cost) on the signal day. If the free cash cannot cover a full {alloc}% slice, the signal is skipped.</> : <>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</>}</li>
           <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
         </ol>
@@ -130,10 +141,13 @@ export default function PoolSim() {
           <label htmlFor="cap" className="text-slate-400">Starting pool ₹</label>
           <input id="cap" type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={numInput} />
         </div>
+        <div className="mt-3">
+          <AllocPicker value={alloc} onChange={setAlloc} />
+        </div>
       </section>
 
       <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
-        {[2, 3].map((t) => (
+        {[2, 3, 4, 5].map((t) => (
           <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${target === t ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}>+{t}% target</button>
         ))}
       </div>
@@ -142,7 +156,7 @@ export default function PoolSim() {
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-slate-400">Exclude ETFs from the simulation</span>
-            <button type="button" onClick={() => setExcluded(new Set(DEFAULT_EXCLUDED))} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Reset: drop Gold, Silver &amp; NV20BEES</button>
+            <button type="button" onClick={() => setExcluded(new Set(DEFAULT_EXCLUDED))} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Reset: drop the 9 weakest ETFs</button>
             <button type="button" onClick={() => setExcluded(new Set())} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Include all ETFs</button>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -203,8 +217,64 @@ export default function PoolSim() {
             </p>
           </section>
 
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-100">Entry filters compared <span className="font-normal text-slate-500">· exit rule “{cur.rule.label}” · click a row to apply that filter set to the tables below</span></h3>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              {([['regime', `Market regime: ${MARKET} > ${TREND_DAYS}-day avg`], ['trend', `ETF trend: close > own ${TREND_DAYS}-day avg`], ['adx', `ADX(${ADX_DAYS}) > ${ADX_MIN}`], ['volume', `Volume ≥ ${VOL_MIN}× ${VOL_DAYS}-day avg`]] as const).map(([k, label]) => (
+                <button key={k} type="button" aria-pressed={filters[k]} onClick={() => toggleFilter(k)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${filters[k] ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>{label}</button>
+              ))}
+              <label className="flex items-center gap-1.5 text-xs text-slate-400">
+                <input type="checkbox" checked={samePeriod} onChange={(e) => setSamePeriod(e.target.checked)} />
+                Same period for every row{commonStart ? ` (from ${commonStart})` : ''}
+              </label>
+              <span className="text-xs text-slate-500">Active: {filterLabel(filters)} · {sigs.length} of {baseSigs.length} signals pass (tables below use full history)</span>
+            </div>
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className={th}>Filters on top of EMA 9/26 + RSI</th>
+                    <th className={`${th} text-right`}>Signals passing</th>
+                    <th className={`${th} text-right`}>Final pool</th>
+                    <th className={`${th} text-right`}>CAGR</th>
+                    <th className={`${th} text-right`}>Worst drawdown</th>
+                    <th className={`${th} text-right`}>Trades</th>
+                    <th className={`${th} text-right`}>At target</th>
+                    <th className={`${th} text-right`}>Other exits</th>
+                    <th className={`${th} text-right`}>Still open</th>
+                    <th className={`${th} text-right`}>Skipped</th>
+                    <th className={`${th} text-right`}>Avg / max days held</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filterRows.map(({ f, res: x, kept }) => {
+                    const on = sameFilters(f, filters);
+                    return (
+                      <tr key={filterLabel(f)} onClick={() => setFilters(f)} className={`cursor-pointer border-t border-slate-800/70 hover:bg-slate-900/50 ${on ? 'bg-emerald-500/10' : ''}`}>
+                        <td className={`${td} text-slate-100`}>{on ? '▶ ' : ''}{filterLabel(f)}</td>
+                        <td className={`${td} text-right text-slate-300`}>{kept}</td>
+                        <td className={`${td} text-right font-medium text-slate-100`}>{rupee(x.final)}</td>
+                        <td className={`${td} text-right font-medium ${tone(x.cagr)}`}>{pct(x.cagr, 1)}</td>
+                        <td className={`${td} text-right ${tone(x.maxDrawdown)}`}>{pct(x.maxDrawdown, 1)}</td>
+                        <td className={`${td} text-right text-slate-300`}>{x.taken}</td>
+                        <td className={`${td} text-right text-emerald-400`}>{x.targets}</td>
+                        <td className={`${td} text-right text-amber-300`}>{x.otherExits}</td>
+                        <td className={`${td} text-right font-medium text-slate-300`}>{x.open}</td>
+                        <td className={`${td} text-right text-slate-400`}>{x.skipped}</td>
+                        <td className={`${td} text-right text-slate-400`}>{x.avgDays.toFixed(1)} / {x.maxDays}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-slate-500">
+              Each filter is read on the signal day, using only data up to that day. A signal without enough history for a filter (under {TREND_DAYS} bars for the averages, under {2 * ADX_DAYS} for ADX, or zero / missing volume) is dropped when that filter is on. The benchmark file starts in Nov 2016, so its {TREND_DAYS}-day average exists only from {commonStart || 'mid-2017'}; “Same period” runs every row from that day so the CAGRs compare like for like. The exit rule above follows the one selected in “Exit rules compared”.
+            </p>
+          </section>
+
           <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}</h3>
+            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}{(filters.regime || filters.trend || filters.adx || filters.volume) && <span className="font-normal text-slate-400"> · filters: {filterLabel(filters)}</span>}</h3>
             <p className="mt-1 text-sm text-slate-400">{cur.rule.desc}</p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {[
@@ -357,6 +427,7 @@ export default function PoolSim() {
                     <th className={`${th} text-right`}>Buy price</th>
                     <th className={`${th} text-right`}>Pool before</th>
                     <th className={`${th} text-right`}>Invested</th>
+                    <th className={`${th} text-right`}>% of pool</th>
                     <th className={th}>Outcome</th>
                     <th className={th}>Sell date</th>
                     <th className={th}>Exit condition</th>
@@ -375,6 +446,7 @@ export default function PoolSim() {
                       <td className={`${td} text-right text-slate-300`}>{inr(t.price)}</td>
                       <td className={`${td} text-right text-slate-400`}>{inr(t.poolBefore, 0)}</td>
                       <td className={`${td} text-right text-slate-300`}>{t.invested ? inr(t.invested, 0) : '–'}</td>
+                      <td className={`${td} text-right text-slate-400`}>{t.invested ? `${((t.invested / t.poolBefore) * 100).toFixed(1)}%` : '–'}</td>
                       <td className={`${td} ${OUTCOME[t.outcome].cls}`}>{OUTCOME[t.outcome].label}</td>
                       <td className={`${td} text-slate-400`}>{t.exitDate ?? '–'}</td>
                       <td className={`${td} text-slate-400`}>{t.condition ?? '–'}</td>
