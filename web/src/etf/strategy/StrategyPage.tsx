@@ -199,6 +199,7 @@ export default function StrategyPage() {
             <p className="mt-0.5 text-sm text-slate-400">Run a strategy over an ETF&apos;s full daily history, or compare all ETFs in one quarter.</p>
           </div>
           <nav className="flex gap-4 text-sm">
+            <a href="#/ema-rsi" className="text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline">EMA + RSI Strategy →</a>
             <a href="#/btst" className="text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline">BTST Strategies →</a>
             <a href="#/volume" className="text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline">Volume Strategy →</a>
             <a href="#/etf" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← ETF Tracker</a>

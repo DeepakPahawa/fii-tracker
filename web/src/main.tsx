@@ -6,6 +6,7 @@ import EtfPage from './etf/EtfPage';
 import StrategyPage from './etf/strategy/StrategyPage';
 import VolumePage from './etf/strategy/VolumePage';
 import BtstPage from './etf/strategy/BtstPage';
+import EmaRsiPage from './etf/strategy/EmaRsiPage';
 
 /** /etf (dev server, or a host with SPA fallback) and #/etf (static hosting such as GitHub Pages) both open the ETF tracker. */
 const isEtfRoute = () => /\/etf\/?$/.test(window.location.pathname) || /^#\/etf\/?$/.test(window.location.hash);
@@ -16,7 +17,10 @@ const isVolumeRoute = () => /\/volume\/?$/.test(window.location.pathname) || /^#
 
 const isBtstRoute = () => /\/btst\/?$/.test(window.location.pathname) || /^#\/btst\/?$/.test(window.location.hash);
 
+const isEmaRsiRoute = () => /\/ema-rsi\/?$/.test(window.location.pathname) || /^#\/ema-rsi\/?$/.test(window.location.hash);
+
 function Root() {
+  const [emaRsi, setEmaRsi] = useState(isEmaRsiRoute);
   const [btst, setBtst] = useState(isBtstRoute);
   const [volume, setVolume] = useState(isVolumeRoute);
   const [strategy, setStrategy] = useState(isStrategyRoute);
@@ -27,6 +31,7 @@ function Root() {
       setStrategy(isStrategyRoute());
       setVolume(isVolumeRoute());
       setBtst(isBtstRoute());
+      setEmaRsi(isEmaRsiRoute());
     };
     window.addEventListener('hashchange', on);
     window.addEventListener('popstate', on);
@@ -35,6 +40,7 @@ function Root() {
       window.removeEventListener('popstate', on);
     };
   }, []);
+  if (emaRsi) return <EmaRsiPage />;
   if (btst) return <BtstPage />;
   if (volume) return <VolumePage />;
   if (strategy) return <StrategyPage />;

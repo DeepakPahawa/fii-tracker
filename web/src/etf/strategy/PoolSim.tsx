@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadHistory } from '../analysis/history';
+import { loadHistory, type HRow } from '../analysis/history';
 import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
@@ -22,21 +22,29 @@ const rupee = (n: number) => `₹${inr(n, 0)}`;
 const delta = (n: number) => `${n < 0 ? '−' : '+'}${inr(Math.abs(n), 0)}`;
 
 /** ₹10 lakh pool simulation over every ★ ETF signal, for each exit rule: comparison, year-by-year growth and the full trade ledger. */
-export default function PoolSim() {
+export interface PoolSource {
+  /** Symbols to simulate (must include the NIFTYBEES benchmark for the market-regime filter). */
+  symbols: string[];
+  load: (symbol: string) => Promise<HRow[]>;
+  /** ETFs excluded at the start; defaults to DEFAULT_EXCLUDED. */
+  excluded?: string[];
+}
+
+export default function PoolSim({ source }: { source?: PoolSource } = {}) {
   const etfs = useEtfList();
   const sectors = useSectors();
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
   const [rule, setRule] = useState<RuleId>('hold');
   const [capital, setCapital] = useState(1_000_000);
   const [target, setTarget] = useState(2);
-  const [excluded, setExcluded] = useState<Set<string>>(new Set(DEFAULT_EXCLUDED));
+  const [excluded, setExcluded] = useState<Set<string>>(new Set(source?.excluded ?? DEFAULT_EXCLUDED));
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [samePeriod, setSamePeriod] = useState(true);
   const [alloc, setAlloc] = useState(0);
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
 
-  const starred = useMemo(() => etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs]);
+  const starred = useMemo(() => source?.symbols ?? etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs, source]);
   const key = starred.join(',');
 
   useEffect(() => {
@@ -50,7 +58,7 @@ export default function PoolSim() {
       await Promise.all(
         starred.map(async (symbol) => {
           try {
-            data.push({ symbol, rows: await loadHistory(symbol) });
+            data.push({ symbol, rows: await (source?.load ?? loadHistory)(symbol) });
           } catch {
             failed.push(symbol);
           }
