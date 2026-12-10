@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadHistory } from '../analysis/history';
+import { loadHistory, type HRow } from '../analysis/history';
+import { VoBadge, VoBucketTable, VoReactionPanel, VoMultiPanel } from './VoPanels';
 import { inr } from '../format';
 import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach } from './stRsiFlip';
 import { STARRED, useEtfList } from './etfList';
@@ -9,7 +10,7 @@ import PoolSim from './PoolSim';
 interface Row extends FlipSignal {
   symbol: string;
 }
-type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; rows: Row[]; etfs: number; failed: string[] };
+type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; rows: Row[]; etfs: number; failed: string[]; data: { symbol: string; rows: HRow[] }[] };
 
 const cell = (r: Reach | null) =>
   r ? (
@@ -39,12 +40,14 @@ export default function StarredFlip() {
     setState({ s: 'loading', done: 0, total: starred.length });
     (async () => {
       const rows: Row[] = [];
+      const data: { symbol: string; rows: HRow[] }[] = [];
       const failed: string[] = [];
       let done = 0;
       await Promise.all(
         starred.map(async (symbol) => {
           try {
             const h = await loadHistory(symbol);
+            data.push({ symbol, rows: h });
             for (const sig of runStRsiFlip(h).signals) rows.push({ ...sig, symbol });
           } catch {
             failed.push(symbol);
@@ -52,7 +55,7 @@ export default function StarredFlip() {
           if (live) setState({ s: 'loading', done: ++done, total: starred.length });
         }),
       );
-      if (live) setState({ s: 'done', rows, etfs: starred.length - failed.length, failed });
+      if (live) setState({ s: 'done', rows, etfs: starred.length - failed.length, failed, data });
     })().catch((e) => live && setState({ s: 'error', message: e instanceof Error ? e.message : String(e) }));
     return () => {
       live = false;
@@ -139,6 +142,19 @@ export default function StarredFlip() {
             ))}
           </div>
 
+          <VoBucketTable
+            title={<>Signals by Volume Oscillator <span className="font-normal text-slate-500">· {only || 'all starred ETFs'}</span></>}
+            items={rows.map((x) => ({ vo: x.vo, ret: x.fwd10, hit: x.reach[2] != null }))}
+            retLabel="10-day return"
+            hitLabel="Reached +2%"
+            note="“10-day return” is close-to-close, 10 trading days after the signal. Pick one ETF above to see that ETF alone."
+          />
+          {only && state.data.find((d) => d.symbol === only) ? (
+            <VoReactionPanel rows={state.data.find((d) => d.symbol === only)!.rows} symbol={only} />
+          ) : (
+            <VoMultiPanel data={state.data} />
+          )}
+
           <p className="text-xs text-slate-500">“not reached” means the daily high never got that far before the data ends (recent signals may still get there).</p>
 
           <div className="overflow-x-auto rounded-xl border border-slate-800">
@@ -152,6 +168,7 @@ export default function StarredFlip() {
                   <th className="px-2 py-2 sm:px-3">Sector</th>
                   <th className="px-2 py-2 text-right sm:px-3">Close</th>
                   <th className="px-2 py-2 text-right sm:px-3">RSI</th>
+                  <th className="px-2 py-2 text-right sm:px-3">VO (5/10)</th>
                   {TARGETS.map((t) => (
                     <th key={t} className="px-2 py-2 text-right sm:px-3">Days to +{t}%</th>
                   ))}
@@ -165,6 +182,7 @@ export default function StarredFlip() {
                     <td className="px-2 py-1.5 text-slate-400 sm:px-3">{sectors?.get(r.symbol)?.sector ?? '–'}</td>
                     <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{inr(r.price)}</td>
                     <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{r.rsi.toFixed(1)}</td>
+                    <td className="px-2 py-1.5 text-right sm:px-3"><VoBadge vo={r.vo} /></td>
                     {TARGETS.map((t) => (
                       <td key={t} className="px-2 py-1.5 text-right sm:px-3">{cell(r.reach[t])}</td>
                     ))}

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { tone } from './cells';
+import { useVoLimit } from './volumeOsc';
+import { VoBadge, VoBucketTable, VoLimitPicker } from './VoPanels';
 import { STRATEGIES, simulate, type BtstData, type ExitMode, type StrategyKey } from './btstEngine';
 
 const UNIVERSES = [50, 100, 200, 250];
@@ -25,6 +27,8 @@ export default function BtstPage() {
   const [year, setYear] = useState('all');
   const [q, setQ] = useState('');
   const [shown, setShown] = useState(PAGE);
+  const [voOn, setVoOn] = useState(false);
+  const [voLimit] = useVoLimit();
 
   useEffect(() => {
     const ctl = new AbortController();
@@ -37,15 +41,15 @@ export default function BtstPage() {
 
   const cap = capital > 0 ? capital : 1_000_000;
   const res = useMemo(
-    () => (state.s === 'done' ? simulate(state.data, { strategy, topN, capital: cap, targetPct, slPct, mode, costPct, maxPerTradePct: maxPer, days }) : null),
-    [state, strategy, topN, cap, targetPct, slPct, mode, costPct, maxPer, days],
+    () => (state.s === 'done' ? simulate(state.data, { strategy, topN, capital: cap, targetPct, slPct, mode, costPct, maxPerTradePct: maxPer, days, voMin: voOn ? voLimit : null }) : null),
+    [state, strategy, topN, cap, targetPct, slPct, mode, costPct, maxPer, days, voOn, voLimit],
   );
   const all = useMemo(() => {
     if (!res) return [];
     const s = q.trim().toUpperCase();
     return res.trades.filter((t) => (year === 'all' || t.buyDate.startsWith(year)) && (!s || t.symbol.includes(s))).reverse();
   }, [res, year, q]);
-  useEffect(() => setShown(PAGE), [strategy, topN, year, q, mode, days]);
+  useEffect(() => setShown(PAGE), [strategy, topN, year, q, mode, days, voOn]);
 
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
@@ -95,7 +99,14 @@ export default function BtstPage() {
             <button type="button" onClick={() => setDays([1, 2, 3, 4, 5])} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">All weekdays</button>
             <span className="text-xs text-slate-500">A Friday buy is sold on Monday, so it carries the weekend.</span>
           </div>
-          <p className="text-sm text-slate-400"><b className="text-slate-300">Rule:</b> {strat.rule}</p>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <button type="button" aria-pressed={voOn} onClick={() => setVoOn((v) => !v)} className={`rounded-full border px-3 py-1 transition-colors ${voOn ? 'border-sky-500 bg-sky-500/15 text-sky-300' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>
+              {voOn ? '✓ ' : ''}Only when Volume Oscillator &gt; +{voLimit}%
+            </button>
+            <VoLimitPicker />
+            <span className="text-xs text-slate-500">VO = (EMA 5 − EMA 10 of volume) ÷ EMA 10, on the buy day.</span>
+          </div>
+          <p className="text-sm text-slate-400"><b className="text-slate-300">Rule:</b> {strat.rule}{voOn && <> <b className="text-sky-300">Plus:</b> Volume Oscillator above +{voLimit}% on the buy day.</>}</p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <label className="text-slate-400">Starting pool ₹ <input type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={`${num} w-32`} /></label>
             <label className="text-slate-400">Target % <input type="number" min={0.1} step={0.1} value={targetPct} onChange={(e) => setTargetPct(Number(e.target.value))} className={num} /></label>
@@ -163,6 +174,13 @@ export default function BtstPage() {
               </div>
             </section>
 
+            <VoBucketTable
+              title={<>Next-day reaction by Volume Oscillator <span className="font-normal text-slate-500">· {q.trim() ? q.trim().toUpperCase() : 'all stocks'}{year !== 'all' ? ` · ${year}` : ''}</span></>}
+              items={all.map((t) => ({ vo: t.vo, ret: t.retPct }))}
+              retLabel="next-session move"
+              note={<>Follows the ledger&apos;s year and symbol filters below, so type a stock in “Search symbol” to see how that stock alone has reacted to volume surges. Move is the price change from the buy close to the exit, before costs.{voOn && ' With the VO filter on, every trade is in the surge row; switch it off to compare.'}</>}
+            />
+
             <section className="space-y-2">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-sm font-semibold text-slate-100">Trade ledger <span className="font-normal text-slate-500">· {all.length} trades · newest first</span></h2>
@@ -175,7 +193,7 @@ export default function BtstPage() {
               <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full whitespace-nowrap text-xs sm:text-sm">
                   <thead className="bg-slate-900 text-left text-xs text-slate-400"><tr>
-                    <th className={th}>Bought (close)</th><th className={th}>Stock</th><th className={`${th} text-right`}>Rank</th><th className={`${th} text-right`}>Buy</th>
+                    <th className={th}>Bought (close)</th><th className={th}>Stock</th><th className={`${th} text-right`}>Rank</th><th className={`${th} text-right`}>VO</th><th className={`${th} text-right`}>Buy</th>
                     <th className={`${th} text-right`}>Target</th><th className={`${th} text-right`}>SL</th><th className={th}>Sold</th><th className={`${th} text-right`}>Sell</th>
                     <th className={th}>Exit</th><th className={`${th} text-right`}>Qty</th><th className={`${th} text-right`}>Invested</th><th className={`${th} text-right`}>Move</th><th className={`${th} text-right`}>P&amp;L (after costs)</th>
                   </tr></thead>
@@ -184,6 +202,7 @@ export default function BtstPage() {
                       <td className={`${td} text-slate-300`}>{t.buyDate}</td>
                       <td className={`${td} font-medium text-emerald-300`}>{t.symbol}</td>
                       <td className={`${td} text-right text-slate-500`}>{t.rank}</td>
+                      <td className={`${td} text-right`}><VoBadge vo={t.vo} /></td>
                       <td className={`${td} text-right text-slate-200`}>{inr(t.buy)}</td>
                       <td className={`${td} text-right text-emerald-400/80`}>{inr(t.target)}</td>
                       <td className={`${td} text-right text-rose-400/80`}>{inr(t.sl)}</td>

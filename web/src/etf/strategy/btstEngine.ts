@@ -7,6 +7,7 @@ export interface BtstData {
   dates: string[];
   syms: string[];
   maxRank: number;
+  /** Columns: day, exitDay, sym, rank, entry, nOpen, nHigh, nLow, nClose, vo (null when the stock had no volume). */
   strategies: Record<StrategyKey, number[][]>;
 }
 
@@ -25,6 +26,8 @@ export interface Params {
   maxPerTradePct: number;
   /** Weekdays (1 = Mon … 5 = Fri) on which a buy is allowed. */
   days: number[];
+  /** Keep only signals whose Volume Oscillator (5/10) on the buy day is above this %, or null for no VO filter. */
+  voMin?: number | null;
 }
 
 export type Reason = 'Target' | 'Stop-loss' | 'Target at open' | 'SL at open' | 'Sold at open' | 'Day close';
@@ -44,6 +47,8 @@ export interface Trade {
   retPct: number; // price move, before costs
   pnl: number; // after costs
   pool: number; // pool value after this trade's day settled
+  /** Volume Oscillator (5/10, %) on the buy day; null when the export has none. */
+  vo: number | null;
 }
 
 export interface Year { year: string; trades: number; wins: number; pnl: number; start: number; end: number }
@@ -78,7 +83,8 @@ function exitOf(mode: ExitMode, o: number, h: number, l: number, c: number, tg: 
 
 export function simulate(d: BtstData, p: Params): Result {
   const dow = d.dates.map((x) => new Date(`${x}T00:00:00Z`).getUTCDay());
-  const rows = d.strategies[p.strategy].filter((r) => r[3] <= p.topN && p.days.includes(dow[r[0]]));
+  const vf = p.voMin;
+  const rows = d.strategies[p.strategy].filter((r) => r[3] <= p.topN && p.days.includes(dow[r[0]]) && (vf == null || (r[9] != null && r[9] > vf)));
   const byDay = new Map<number, number[][]>();
   for (const r of rows) {
     const a = byDay.get(r[0]);
@@ -98,7 +104,7 @@ export function simulate(d: BtstData, p: Params): Result {
     let dayPnl = 0;
     const dayTrades: Trade[] = [];
     let lastExit = day;
-    for (const [, ex, si, rk, entry, o, h, l, c] of sigs) {
+    for (const [, ex, si, rk, entry, o, h, l, c, vo] of sigs) {
       const tg = entry * (1 + p.targetPct / 100);
       const sl = entry * (1 - p.slPct / 100);
       const qty = Math.floor(each / entry);
@@ -109,7 +115,7 @@ export function simulate(d: BtstData, p: Params): Result {
       dayPnl += pnl;
       lastExit = Math.max(lastExit, ex);
       reasons[reason] = (reasons[reason] ?? 0) + 1;
-      dayTrades.push({ buyDate: d.dates[day], sellDate: d.dates[ex], symbol: d.syms[si], rank: rk, buy: entry, target: tg, sl, sell, reason, qty, invested, retPct: (sell / entry - 1) * 100, pnl, pool: 0 });
+      dayTrades.push({ buyDate: d.dates[day], sellDate: d.dates[ex], symbol: d.syms[si], rank: rk, buy: entry, target: tg, sl, sell, reason, qty, invested, retPct: (sell / entry - 1) * 100, pnl, pool: 0, vo: vo ?? null });
     }
     pool += dayPnl;
     peak = Math.max(peak, pool);

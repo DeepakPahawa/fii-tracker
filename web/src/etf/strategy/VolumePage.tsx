@@ -5,6 +5,8 @@ import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, NO_FILTERS, VOL_DAYS, applyFilters, collectSignals, simulate, type SimResult, type SymbolData } from './poolEngine';
 import { tone } from './cells';
 import AllocPicker from './AllocPicker';
+import { useVoLimit } from './volumeOsc';
+import { VoBucketTable, VoLimitPicker, VoMultiPanel } from './VoPanels';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
 
@@ -18,6 +20,7 @@ export default function VolumePage() {
   const [capital, setCapital] = useState(1_000_000);
   const [volMin, setVolMin] = useState(1.5);
   const [alloc, setAlloc] = useState(0);
+  const [voLimit] = useVoLimit();
   const [excluded, setExcluded] = useState<Set<string>>(new Set(DEFAULT_EXCLUDED));
 
   const starred = useMemo(() => etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs]);
@@ -56,17 +59,19 @@ export default function VolumePage() {
     if (state.s !== 'done') return null;
     const all = collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data);
     const vol = applyFilters(all, { ...NO_FILTERS, volume: true }, volMin);
+    const vo = applyFilters(all, { ...NO_FILTERS, vo: true }, volMin, voLimit);
     const symbols = [...new Set(all.map((x) => x.symbol))].sort();
     return {
       all,
       vol,
-      together: TARGETS.map((t) => ({ t, base: simulate(all, 'hold', cap, t, alloc), vol: simulate(vol, 'hold', cap, t, alloc) })),
+      vo,
+      together: TARGETS.map((t) => ({ t, base: simulate(all, 'hold', cap, t, alloc), vol: simulate(vol, 'hold', cap, t, alloc), vo: simulate(vo, 'hold', cap, t, alloc) })),
       each: symbols.map((symbol) => {
         const mine = vol.filter((x) => x.symbol === symbol);
         return { symbol, signals: all.filter((x) => x.symbol === symbol).length, kept: mine.length, byTarget: TARGETS.map((t) => simulate(mine, 'hold', cap, t, alloc)) };
       }),
     };
-  }, [state, excluded, volMin, cap, alloc]);
+  }, [state, excluded, volMin, cap, alloc, voLimit]);
 
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
@@ -104,6 +109,7 @@ export default function VolumePage() {
             <li>Volume filter: the signal day&apos;s volume must be at least {volMin}× the average of the previous {VOL_DAYS} days. A signal on a zero-volume day, or with mostly missing volume around it, is dropped.</li>
             <li>Buy at that day&apos;s close; sell the day the daily high reaches the target (+2%, +3% or +4%). A trade that never gets there stays open at cost. No stop-loss.</li>
             <li><b className="text-slate-300">All ETFs together</b> share one pool: free cash is split equally across the day&apos;s signals, a lone signal takes at most 50%. <b className="text-slate-300">Each ETF</b> is run alone with its own starting pool, using the same rules.</li>
+            <li><b className="text-sky-300">Volume Oscillator</b> alternative: instead of the {VOL_DAYS}-day multiple, keep the signal only when VO = (EMA 5 − EMA 10 of volume) ÷ EMA 10 is above +{voLimit}% on the signal day.</li>
             <li>No brokerage, tax or slippage. A backtest, not investment advice.</li>
           </ol>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
@@ -116,6 +122,9 @@ export default function VolumePage() {
               ))}
             </div>
             <span className="text-slate-500">its {VOL_DAYS}-day average</span>
+          </div>
+          <div className="mt-3">
+            <VoLimitPicker label="Volume Oscillator (5/10) above +" />
           </div>
           <div className="mt-3">
             <AllocPicker value={alloc} onChange={setAlloc} />
@@ -163,8 +172,8 @@ export default function VolumePage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {model.together.flatMap(({ t, base, vol }) =>
-                      ([['EMA + RSI only', base, model.all.length, false], [`+ Volume ≥ ${volMin}×`, vol, model.vol.length, true]] as const).map(([label, x, n, hi]) => (
+                    {model.together.flatMap(({ t, base, vol, vo }) =>
+                      ([['EMA + RSI only', base, model.all.length, false], [`+ Volume ≥ ${volMin}×`, vol, model.vol.length, true], [`+ VO > +${voLimit}%`, vo, model.vo.length, true]] as const).map(([label, x, n, hi]) => (
                         <tr key={`${t}-${label}`} className={`border-t border-slate-800/70 hover:bg-slate-900/50 ${hi ? 'bg-emerald-500/10' : ''}`}>
                           <td className={`${td} font-medium text-slate-100`}>+{t}%</td>
                           <td className={`${td} ${hi ? 'text-emerald-300' : 'text-slate-400'}`}>{label}</td>
@@ -221,6 +230,20 @@ export default function VolumePage() {
                 {state.failed.length > 0 && ` No history for ${state.failed.join(', ')}.`}
               </p>
             </section>
+
+            <VoBucketTable
+              title={<>All EMA + RSI signals by Volume Oscillator <span className="font-normal text-slate-500">· +{TARGETS[0]}% target, hold until hit</span></>}
+              items={model.all.map((x) => {
+                const goal = x.rows[x.i].c * (1 + TARGETS[0] / 100);
+                const j = x.rows.findIndex((r, k) => k > x.i && r.h >= goal);
+                const f = x.i + 10 < x.rows.length ? (x.rows[x.i + 10].c / x.rows[x.i].c - 1) * 100 : null;
+                return { vo: x.vo, ret: f, hit: j > 0 };
+              })}
+              retLabel="10-day return"
+              hitLabel={`Reached +${TARGETS[0]}%`}
+              note="Every signal before any volume filter, grouped by its VO; “10-day return” is close-to-close, 10 trading days after the signal."
+            />
+            <VoMultiPanel data={state.data.filter((d) => !excluded.has(d.symbol))} />
           </>
         )}
       </div>

@@ -6,6 +6,8 @@ import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, 
 import { tone } from './cells';
 import AllocPicker from './AllocPicker';
 import { useSectors } from './sector';
+import { useVoLimit } from './volumeOsc';
+import { VoBadge, VoBucketTable, VoLimitPicker, VoMultiPanel } from './VoPanels';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
 
@@ -43,6 +45,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
   const [alloc, setAlloc] = useState(0);
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
+  const [voLimit] = useVoLimit();
 
   const starred = useMemo(() => source?.symbols ?? etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs, source]);
   const key = starred.join(',');
@@ -78,14 +81,14 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
   const commonStart = useMemo(() => allSigs.find((s) => s.regimeOk != null)?.date ?? '', [allSigs]);
   const baseSigs = allSigs;
   const tableSigs = useMemo(() => (samePeriod && commonStart ? allSigs.filter((s) => s.date >= commonStart) : allSigs), [allSigs, samePeriod, commonStart]);
-  const sigs = useMemo(() => applyFilters(baseSigs, filters), [baseSigs, filters]);
+  const sigs = useMemo(() => applyFilters(baseSigs, filters, VOL_MIN, voLimit), [baseSigs, filters, voLimit]);
   const toggle = (s: string) => setExcluded((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n; });
   const cap = capital > 0 ? capital : 1_000_000;
   const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc) })), [sigs, cap, target, alloc]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const filterRows = useMemo(
-    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f); return { f, res: simulate(kept, rule, cap, target, alloc), kept: kept.length }; }),
-    [tableSigs, rule, cap, target, alloc],
+    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f, VOL_MIN, voLimit); return { f, res: simulate(kept, rule, cap, target, alloc), kept: kept.length }; }),
+    [tableSigs, rule, cap, target, alloc, voLimit],
   );
   const toggleFilter = (k: keyof Filters) => setFilters((p) => ({ ...p, [k]: !p[k] }));
   const res = cur.res;
@@ -228,13 +231,14 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-100">Entry filters compared <span className="font-normal text-slate-500">· exit rule “{cur.rule.label}” · click a row to apply that filter set to the tables below</span></h3>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              {([['regime', `Market regime: ${MARKET} > ${TREND_DAYS}-day avg`], ['trend', `ETF trend: close > own ${TREND_DAYS}-day avg`], ['adx', `ADX(${ADX_DAYS}) > ${ADX_MIN}`], ['volume', `Volume ≥ ${VOL_MIN}× ${VOL_DAYS}-day avg`]] as const).map(([k, label]) => (
+              {([['regime', `Market regime: ${MARKET} > ${TREND_DAYS}-day avg`], ['trend', `ETF trend: close > own ${TREND_DAYS}-day avg`], ['adx', `ADX(${ADX_DAYS}) > ${ADX_MIN}`], ['volume', `Volume ≥ ${VOL_MIN}× ${VOL_DAYS}-day avg`], ['vo', `VO(5/10) > +${voLimit}%`]] as const).map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={filters[k]} onClick={() => toggleFilter(k)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${filters[k] ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>{label}</button>
               ))}
               <label className="flex items-center gap-1.5 text-xs text-slate-400">
                 <input type="checkbox" checked={samePeriod} onChange={(e) => setSamePeriod(e.target.checked)} />
                 Same period for every row{commonStart ? ` (from ${commonStart})` : ''}
               </label>
+              <VoLimitPicker />
               <span className="text-xs text-slate-500">Active: {filterLabel(filters)} · {sigs.length} of {baseSigs.length} signals pass (tables below use full history)</span>
             </div>
             <div className="overflow-x-auto rounded-xl border border-slate-800">
@@ -282,7 +286,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
           </section>
 
           <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}{(filters.regime || filters.trend || filters.adx || filters.volume) && <span className="font-normal text-slate-400"> · filters: {filterLabel(filters)}</span>}</h3>
+            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}{(filters.regime || filters.trend || filters.adx || filters.volume || filters.vo) && <span className="font-normal text-slate-400"> · filters: {filterLabel(filters)}</span>}</h3>
             <p className="mt-1 text-sm text-slate-400">{cur.rule.desc}</p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {[
@@ -370,6 +374,15 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
             <p className="text-xs text-slate-500">The same condition is written against every trade in the ledger below (“Exit condition” column).</p>
           </section>
 
+          <VoBucketTable
+            title={<>Trades by Volume Oscillator on the buy day <span className="font-normal text-slate-500">· “{cur.rule.label}”</span></>}
+            items={res.trades.filter((t) => t.outcome !== 'skipped').map((t) => ({ vo: t.vo, ret: t.retPct ?? null, hit: t.outcome === 'open' ? null : t.outcome === 'target' }))}
+            retLabel="trade return"
+            hitLabel="Closed at target"
+            note="Open trades have no return yet and are left out of the averages. Turn on the “VO > limit” entry filter above to trade only the surge signals."
+          />
+          <VoMultiPanel data={state.data} />
+
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-100">Year-end pool and growth</h3>
             <div className="overflow-x-auto rounded-xl border border-slate-800">
@@ -433,6 +446,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
                     </th>
                     <th className={th}>ETF</th>
                     <th className={`${th} text-right`}>Buy price</th>
+                    <th className={`${th} text-right`}>VO</th>
                     <th className={`${th} text-right`}>Pool before</th>
                     <th className={`${th} text-right`}>Invested</th>
                     <th className={`${th} text-right`}>% of pool</th>
@@ -452,6 +466,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
                       <td className={`${td} text-slate-100`}>{t.date}</td>
                       <td className={`${td} font-medium text-emerald-300`}><span className="mr-1 text-amber-400">★</span>{t.symbol}</td>
                       <td className={`${td} text-right text-slate-300`}>{inr(t.price)}</td>
+                      <td className={`${td} text-right`}><VoBadge vo={t.vo} /></td>
                       <td className={`${td} text-right text-slate-400`}>{inr(t.poolBefore, 0)}</td>
                       <td className={`${td} text-right text-slate-300`}>{t.invested ? inr(t.invested, 0) : '–'}</td>
                       <td className={`${td} text-right text-slate-400`}>{t.invested ? `${((t.invested / t.poolBefore) * 100).toFixed(1)}%` : '–'}</td>

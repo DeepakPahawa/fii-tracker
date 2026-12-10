@@ -9,9 +9,25 @@ import FlipStrategy from './FlipStrategy';
 import StarredFlip from './StarredFlip';
 import { useSectors } from './sector';
 import EtfSelect from './EtfSelect';
+import type { HRow } from '../analysis/history';
+import { VoBadge, VoBucketTable, VoReactionPanel } from './VoPanels';
 
-type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null };
+type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: StrategyOutcome | null; rows: HRow[] };
 type SortBy = 'time' | 'pct' | 'st' | 'rsi';
+
+const nextMonth = (ym: string, k: number) => {
+  const n = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 + k;
+  return `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, '0')}`;
+};
+
+/** Each quarter's exit-day VO paired with what came next: the quarter that starts right after it, and whether +10% was reached. */
+function nextQuarterItems(qs: StrategyOutcome['quarters']) {
+  const by = new Map(qs.map((q) => [q.startMonth, q]));
+  return qs.map((q) => {
+    const n = by.get(nextMonth(q.startMonth, 3));
+    return { vo: q.vo, ret: n && !n.inProgress ? n.pct : null, hit: q.hits[10] != null };
+  });
+}
 
 function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbol: (s: string) => void; runRequest: number }) {
   const sectors = useSectors();
@@ -26,7 +42,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
     setRun({ state: 'running' });
     try {
       const rows = await loadHistory(symbol);
-      if (id === latest.current) setRun({ state: 'done', symbol, from: rows[0].d, to: rows[rows.length - 1].d, out: runEtfMomentumStrategy(rows) });
+      if (id === latest.current) setRun({ state: 'done', symbol, from: rows[0].d, to: rows[rows.length - 1].d, out: runEtfMomentumStrategy(rows), rows });
     } catch (e) {
       if (id === latest.current) setRun({ state: 'error', message: e instanceof Error ? e.message : String(e) });
     }
@@ -131,6 +147,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                     <th className="px-2 py-2 sm:px-3 text-right">{sortBtn('pct', 'Return')}</th>
                     <th className="px-2 py-2 sm:px-3">{sortBtn('st', 'Supertrend (Daily)')}</th>
                     <th className="px-2 py-2 sm:px-3">{sortBtn('rsi', 'RSI (Daily, 14)')}</th>
+                    <th className="px-2 py-2 text-right sm:px-3">VO (5/10)</th>
                     {TARGETS.map((t) => (
                       <th key={t} className="px-2 py-2 sm:px-3 text-right">Days to +{t}%</th>
                     ))}
@@ -154,6 +171,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                         )}
                       </td>
                       <td className="px-2 py-1.5 sm:px-3"><RsiBadge rsi={q.rsi} /></td>
+                      <td className="px-2 py-1.5 text-right sm:px-3"><VoBadge vo={q.vo} /></td>
                       {TARGETS.map((t) => (
                         <td key={t} className="whitespace-nowrap px-2 py-1.5 sm:px-3 text-right">{hitCell(q.hits[t])}</td>
                       ))}
@@ -162,6 +180,15 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
                 </tbody>
               </table>
             </div>
+
+            <VoBucketTable
+              title={<>Quarters by Volume Oscillator at the exit close <span className="font-normal text-slate-500">· does a volume surge on the last day mean the next leg goes on?</span></>}
+              items={nextQuarterItems(run.out.quarters)}
+              retLabel="next-quarter return"
+              hitLabel="Reached +10% later"
+              note="“Next-quarter return” is the quarter that starts where this one ends (bought at this exit close, held 3 months); “Reached +10% later” counts quarters whose later daily highs touched +10% from the exit close, searching to the end of the data."
+            />
+            <VoReactionPanel rows={run.rows} symbol={run.symbol} />
           </>
         )}
     </div>
