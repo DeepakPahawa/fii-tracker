@@ -131,6 +131,18 @@
     "net": 683.64,
     "sell": 11621.57
    }
+  },
+  "2026-12-09": {
+   "dii": {
+    "buy": 14969.54,
+    "net": -654.44,
+    "sell": 15623.98
+   },
+   "fii": {
+    "buy": 21051.96,
+    "net": 3412.23,
+    "sell": 17639.73
+   }
   }
  },
  "fno": {
@@ -2245,8 +2257,140 @@
     "totalLong": 4897247,
     "totalShort": 4876005
    }
+  },
+  "2026-12-08": {
+   "Client": {
+    "idxCallLong": 2251626,
+    "idxCallShort": 2220232,
+    "idxFutLong": 153321,
+    "idxFutShort": 84107,
+    "idxPutLong": 2063144,
+    "idxPutShort": 2419640,
+    "stkCallLong": 2048026,
+    "stkCallShort": 1096456,
+    "stkFutLong": 3192248,
+    "stkFutShort": 257777,
+    "stkPutLong": 810386,
+    "stkPutShort": 916339,
+    "totalLong": 10518751,
+    "totalShort": 6994550
+   },
+   "DII": {
+    "idxCallLong": 10865,
+    "idxCallShort": 1246,
+    "idxFutLong": 49735,
+    "idxFutShort": 29043,
+    "idxPutLong": 56066,
+    "idxPutShort": 1764,
+    "stkCallLong": 8801,
+    "stkCallShort": 451540,
+    "stkFutLong": 330271,
+    "stkFutShort": 4527145,
+    "stkPutLong": 44889,
+    "stkPutShort": 21876,
+    "totalLong": 500627,
+    "totalShort": 5032614
+   },
+   "FII": {
+    "idxCallLong": 508221,
+    "idxCallShort": 545489,
+    "idxFutLong": 45046,
+    "idxFutShort": 131534,
+    "idxPutLong": 679632,
+    "idxPutShort": 428531,
+    "stkCallLong": 233100,
+    "stkCallShort": 306109,
+    "stkFutLong": 3514719,
+    "stkFutShort": 2562148,
+    "stkPutLong": 275581,
+    "stkPutShort": 231518,
+    "totalLong": 5256299,
+    "totalShort": 4205329
+   },
+   "Pro": {
+    "idxCallLong": 686780,
+    "idxCallShort": 690525,
+    "idxFutLong": 39506,
+    "idxFutShort": 42924,
+    "idxPutLong": 709572,
+    "idxPutShort": 658480,
+    "stkCallLong": 957337,
+    "stkCallShort": 1393159,
+    "stkFutLong": 717139,
+    "stkFutShort": 407307,
+    "stkPutLong": 876065,
+    "stkPutShort": 837188,
+    "totalLong": 3986399,
+    "totalShort": 4029583
+   }
+  },
+  "2026-12-09": {
+   "Client": {
+    "idxCallLong": 2771441,
+    "idxCallShort": 2665018,
+    "idxFutLong": 154422,
+    "idxFutShort": 84153,
+    "idxPutLong": 2433869,
+    "idxPutShort": 2777725,
+    "stkCallLong": 2180394,
+    "stkCallShort": 1132634,
+    "stkFutLong": 3232048,
+    "stkFutShort": 266224,
+    "stkPutLong": 838794,
+    "stkPutShort": 950539,
+    "totalLong": 11610967,
+    "totalShort": 7876293
+   },
+   "DII": {
+    "idxCallLong": 11065,
+    "idxCallShort": 1609,
+    "idxFutLong": 47994,
+    "idxFutShort": 28643,
+    "idxPutLong": 58695,
+    "idxPutShort": 1688,
+    "stkCallLong": 20017,
+    "stkCallShort": 475254,
+    "stkFutLong": 340386,
+    "stkFutShort": 4551817,
+    "stkPutLong": 44340,
+    "stkPutShort": 23325,
+    "totalLong": 522497,
+    "totalShort": 5082336
+   },
+   "FII": {
+    "idxCallLong": 526876,
+    "idxCallShort": 614605,
+    "idxFutLong": 43517,
+    "idxFutShort": 131033,
+    "idxPutLong": 782068,
+    "idxPutShort": 523402,
+    "stkCallLong": 243248,
+    "stkCallShort": 321420,
+    "stkFutLong": 3525520,
+    "stkFutShort": 2579390,
+    "stkPutLong": 291767,
+    "stkPutShort": 236829,
+    "totalLong": 5412996,
+    "totalShort": 4406679
+   },
+   "Pro": {
+    "idxCallLong": 807792,
+    "idxCallShort": 835942,
+    "idxFutLong": 37805,
+    "idxFutShort": 39909,
+    "idxPutLong": 791339,
+    "idxPutShort": 763157,
+    "stkCallLong": 972848,
+    "stkCallShort": 1487199,
+    "stkFutLong": 724014,
+    "stkFutShort": 424537,
+    "stkPutLong": 901114,
+    "stkPutShort": 865322,
+    "totalLong": 4234912,
+    "totalShort": 4416065
+   }
   }
  },
- "generatedAt": "2026-12-09T01:13:50+00:00",
+ "generatedAt": "2026-12-10T05:35:20+00:00",
  "nsdl": {}
 }
