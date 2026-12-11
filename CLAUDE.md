@@ -25,7 +25,7 @@ A pill toggle (`role="group"`), opening on **Signals**. Results is mounted the f
 
 ### 4. Targets: +1% to +5%
 The target set is exactly `[1, 2, 3, 4, 5]` (%) for both the Signals summary cards and the "Days to" columns, and for the Results target picker. A target counts as hit on the first day after the signal whose **daily high** reaches entry × (1 + X%).
-(The reference page currently uses `[2, 3, 4, 5]`; bring it to `[1…5]` when it is next touched.)
+The list is `TARGETS` in `stRsiFlip.ts`. Import it; don't retype the numbers.
 
 ### 5. Results tab (pool simulation), in this order
 1. A rules list, `Starting pool ₹` (default ₹10,00,000), `AllocPicker` (share of the pool per trade), the profit-target picker, and Exclude/Include chips for the instruments.

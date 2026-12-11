@@ -5,6 +5,7 @@ import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { tone } from './cells';
+import { TARGETS } from './stRsiFlip';
 import AllocPicker from './AllocPicker';
 import { useSectors } from './sector';
 
@@ -156,7 +157,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
       </section>
 
       <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
-        {[2, 3, 4, 5].map((t) => (
+        {TARGETS.map((t) => (
           <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${target === t ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}>+{t}% target</button>
         ))}
       </div>

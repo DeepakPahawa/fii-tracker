@@ -84,7 +84,7 @@ export default function StarredFlip() {
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
         <h2 className="text-lg font-semibold text-slate-100">Starred ETFs · EMA 9/26 Cross + RSI</h2>
         <p className="mt-2 text-sm text-slate-400">
-          Runs the strategy on every ★ ETF: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}. Entry is that day&apos;s close; then days until a daily high reaches +2%, +3%, +4% and +5%.
+          Runs the strategy on every ★ ETF: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}. Entry is that day&apos;s close; then days until a daily high reaches +1%, +2%, +3%, +4% and +5%.
         </p>
       </section>
 
@@ -131,7 +131,7 @@ export default function StarredFlip() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {summary.map((s) => (
               <div key={s.t} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
                 <div className="text-xs text-slate-500">+{s.t}% target</div>

@@ -3,7 +3,7 @@
 import type { HRow } from '../analysis/history';
 import { rsiSeries } from './momentum';
 
-export const TARGETS = [2, 3, 4, 5] as const;
+export const TARGETS = [1, 2, 3, 4, 5] as const;
 export type Target = (typeof TARGETS)[number];
 
 /** First day after the signal whose high reached entry × (1 + target%). */

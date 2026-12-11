@@ -40,7 +40,7 @@ export default function FlipStrategy() {
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Daily EMA 9, EMA 26 and RSI (14).</li>
           <li>Signal: EMA 9 crosses above EMA 26 on a day when RSI is above {RSI_MIN}.</li>
-          <li>Entry is that day&apos;s close; measure how long the price takes to reach +2%, +3%, +4% and +5% above it.</li>
+          <li>Entry is that day&apos;s close; measure how long the price takes to reach +1%, +2%, +3%, +4% and +5% above it.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm text-slate-400" htmlFor="flip-etf">ETF</label>
@@ -61,7 +61,7 @@ export default function FlipStrategy() {
             <p className="text-sm text-slate-400">No signals in this ETF&apos;s history.</p>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {run.out.summary.map((s) => (
                   <div key={s.target} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
                     <div className="text-xs text-slate-500">+{s.target}% target</div>
