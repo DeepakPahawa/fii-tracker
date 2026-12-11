@@ -1,0 +1,47 @@
+# fii-tracker: project rules
+
+## Rule: every group strategy copies the ★ Starred ETFs · EMA Cross layout
+
+Any new strategy that runs on a **group** of instruments (stocks, indices or ETFs, e.g. "Nifty 50 stocks", "sector indices", "★ ETFs") must have the same structure, tabs, tables and data shapes as the reference:
+
+- Signals tab: `web/src/etf/strategy/StarredFlip.tsx`
+- Results tab: `web/src/etf/strategy/PoolSim.tsx` (engine: `poolEngine.ts`)
+- Signal engine: `web/src/etf/strategy/stRsiFlip.ts`
+- An example of reusing the Results tab with another data source: `EmaRsiPage.tsx` (`<PoolSim source={…} />`)
+
+Only the entry signal, the instrument list and the data source change. Everything below stays identical: same column names and order, same section order, same wording style, same styling classes. If a strategy truly can't fill a column, show `–` in it; don't drop the column.
+
+### 1. Header
+A card with the title `<Group> · <Strategy name>` and a sentence giving the exact entry rule, the entry price (signal-day close) and the targets measured.
+
+### 2. Two tabs: `Signals` | `Results`
+A pill toggle (`role="group"`), opening on **Signals**. Results is mounted the first time it is opened, and both tabs stay mounted after that so switching keeps the loaded data and selections.
+
+### 3. Signals tab
+1. **Instrument picker**: "All N <group>" plus one option per symbol, then the text `{signals} signals on {dates} dates` and any symbols that failed to load.
+2. **Target summary cards**, one per target: `+X% target`, `hit/total reached (rate%)`, `avg Nd · median Nd`.
+3. The note: “not reached” means the daily high never got that far before the data ends.
+4. **Signal table**, one row per (date, symbol): `Signal date ↓/↑` (sortable) · symbol · `Sector` · `Close` · indicator column(s) (e.g. `RSI`) · `Days to +X%` for every target, shown as `Nd (M cal)` or `not reached`. Put a heavier border between date groups.
+
+### 4. Targets: +1% to +5%
+The target set is exactly `[1, 2, 3, 4, 5]` (%) for both the Signals summary cards and the "Days to" columns, and for the Results target picker. A target counts as hit on the first day after the signal whose **daily high** reaches entry × (1 + X%).
+(The reference page currently uses `[2, 3, 4, 5]`; bring it to `[1…5]` when it is next touched.)
+
+### 5. Results tab (pool simulation), in this order
+1. A rules list, `Starting pool ₹` (default ₹10,00,000), `AllocPicker` (share of the pool per trade), the profit-target picker, and Exclude/Include chips for the instruments.
+2. **Exit rules compared**: rows from `rulesFor(target)` (hold until hit, hold skipping never-hit trades, target or day 15, target or −2% stop, indicator-exit, target or indicator-exit). Columns: Exit rule · Final pool · Total gain · CAGR · Worst drawdown · Trades · At target · Other exits · Still open · Skipped · Avg / max days held. Clicking a row selects it.
+3. **Entry filters compared**: filter chips (market regime, own trend, ADX, volume), "Same period for every row", and the `FILTER_COMBOS` table. Columns: Filters on top of <signal> · Signals passing · Final pool · CAGR · Worst drawdown · Trades · At target · Other exits · Still open · Skipped · Avg / max days held.
+4. **Selected-rule card** with its stat tiles.
+5. **<Instruments> traded**: Symbol · Sector · Trades taken · Closed at target · Other exits · Still open · Signals skipped · Money invested (total) · Avg days held · Profit / loss.
+6. **Exit conditions**: Exit · Condition · Trades · Avg days held · Avg return · Profit / loss.
+7. **Year-end pool and growth**: the chart (end-of-year pool bars; Growth and CAGR-so-far lines), then the table: Year · Signals · Trades taken · Skipped · Closed at target · Other exits · Start of year · End of year · Profit / loss · Growth · CAGR so far.
+8. **Trade ledger** with a Buy-year filter: # · Buy date ↓/↑ · Symbol · Buy price · Pool before · Invested · % of pool · Outcome · Sell date · Exit condition · Days held · Return · Sell value · Profit / loss.
+
+### 6. Data structures (reuse them, don't redefine them)
+- Per-symbol input: `SymbolData { symbol, rows: HRow[] }`, loaded through a `PoolSource { symbols, load(symbol), excluded? }`.
+- Signal engine output: `{ signals: FlipSignal[], summary: FlipSummary[] }`. A signal is `{ date, price, <indicators>, reach: Record<Target, Reach | null>, fwd10 }`, and `Reach` is `{ date, tradingDays, calendarDays }`.
+- Pool engine: `Sig`, `Filters`, `Trade`, `Outcome`, `YearRow`, `SimResult` and `simulate(sigs, rule, capital, target, alloc)` from `poolEngine.ts`. To add a new signal, make `collectSignals` (or a sibling of it) produce `Sig[]` from the new engine. Don't fork the simulator.
+- Simulation rules stay the same: buy at the signal-day close; free cash is split across that day's signals (a lone signal takes at most 50%) unless a per-trade % is set; proceeds return to the pool; no brokerage, tax or slippage; open trades are valued at cost.
+
+### 7. Not included
+No Volume Oscillator anywhere: it was removed site-wide on 2026-12-11.
