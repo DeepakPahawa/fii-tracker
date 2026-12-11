@@ -113,7 +113,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
             id="quarter"
             value={selected}
             onChange={(e) => setQuarter(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500"
+            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-accent"
           >
             {quarters.map((q, i) => (
               <option key={q.key} value={q.key}>{q.label}{i === 0 ? ' (latest)' : ''}</option>
@@ -126,7 +126,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
                 id="sector"
                 value={sectorFilter}
                 onChange={(e) => setSectorFilter(e.target.value)}
-                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500"
+                className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-accent"
               >
                 <option value="">All sectors</option>
                 {sectorOptions.map((s) => (

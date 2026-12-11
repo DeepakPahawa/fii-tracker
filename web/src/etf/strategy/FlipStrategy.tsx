@@ -3,8 +3,9 @@ import { loadHistory } from '../analysis/history';
 import { inr } from '../format';
 import { RSI_MIN, runStRsiFlip, TARGETS, type FlipOutcome, type Reach } from './stRsiFlip';
 import EtfSelect from './EtfSelect';
+import type { HRow } from '../analysis/history';
 
-type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: FlipOutcome };
+type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: FlipOutcome; rows: HRow[] };
 
 const cell = (r: Reach | null) =>
   r ? (
@@ -24,7 +25,7 @@ export default function FlipStrategy() {
     setRun({ state: 'running' });
     try {
       const rows = await loadHistory(symbol);
-      setRun({ state: 'done', symbol, from: rows[0].d, to: rows[rows.length - 1].d, out: runStRsiFlip(rows) });
+      setRun({ state: 'done', symbol, from: rows[0].d, to: rows[rows.length - 1].d, out: runStRsiFlip(rows), rows });
     } catch (e) {
       setRun({ state: 'error', message: e instanceof Error ? e.message : String(e) });
     }
@@ -39,7 +40,7 @@ export default function FlipStrategy() {
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Daily EMA 9, EMA 26 and RSI (14).</li>
           <li>Signal: EMA 9 crosses above EMA 26 on a day when RSI is above {RSI_MIN}.</li>
-          <li>Entry is that day&apos;s close; measure how long the price takes to reach +2%, +3%, +4% and +5% above it.</li>
+          <li>Entry is that day&apos;s close; measure how long the price takes to reach +5%, +4%, +3%, +2% and +1% above it.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm text-slate-400" htmlFor="flip-etf">ETF</label>
@@ -60,7 +61,7 @@ export default function FlipStrategy() {
             <p className="text-sm text-slate-400">No signals in this ETF&apos;s history.</p>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {run.out.summary.map((s) => (
                   <div key={s.target} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
                     <div className="text-xs text-slate-500">+{s.target}% target</div>

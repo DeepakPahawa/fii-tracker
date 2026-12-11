@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-29T10:43:11.123Z",
+  "fetchedAt": "2026-12-11T19:43:32.169Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
@@ -281,10 +281,10 @@
     "FMCGIETF": {
       "scheme": "ICICI Prudential Nifty FMCG ETF",
       "schemeCode": 149072,
-      "dailyRows": 1301,
-      "weeklyRows": 277,
+      "dailyRows": 1310,
+      "weeklyRows": 279,
       "from": "2021-08-10",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -294,16 +294,16 @@
           }
         ]
       },
-      "yahooDays": 1306,
-      "navDays": 1311
+      "yahooDays": 1316,
+      "navDays": 1320
     },
     "PVTBANIETF": {
       "scheme": "ICICI Prudential Nifty Private Bank ETF",
       "schemeCode": 147530,
-      "dailyRows": 1791,
-      "weeklyRows": 381,
+      "dailyRows": 1800,
+      "weeklyRows": 383,
       "from": "2019-08-14",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -313,8 +313,8 @@
           }
         ]
       },
-      "yahooDays": 1798,
-      "navDays": 1800
+      "yahooDays": 1808,
+      "navDays": 1809
     },
     "MID150BEES": {
       "scheme": "Nippon India ETF Nifty Midcap 150 - Direct Plan",
@@ -529,16 +529,16 @@
     "MODEFENCE": {
       "scheme": "Motilal Oswal Nifty India Defence ETF",
       "schemeCode": 152846,
-      "dailyRows": 554,
-      "weeklyRows": 118,
+      "dailyRows": 563,
+      "weeklyRows": 120,
       "from": "2024-08-27",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 559,
-      "navDays": 558
+      "yahooDays": 568,
+      "navDays": 567
     },
     "SBISILVER": {
       "scheme": "SBI Silver ETF - Regular Plan - Growth",
@@ -730,16 +730,16 @@
     "HDFCSML250": {
       "scheme": "HDFC NIFTY Smallcap 250 ETF - Growth Option",
       "schemeCode": 151375,
-      "dailyRows": 921,
-      "weeklyRows": 197,
+      "dailyRows": 930,
+      "weeklyRows": 199,
       "from": "2023-02-21",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 925,
-      "navDays": 933
+      "yahooDays": 934,
+      "navDays": 942
     },
     "SILVERAXIS": {
       "scheme": "Axis Silver ETF",
@@ -871,16 +871,16 @@
     "METALIETF": {
       "scheme": "ICICI Prudential Nifty Metal ETF",
       "schemeCode": 152769,
-      "dailyRows": 560,
-      "weeklyRows": 119,
+      "dailyRows": 569,
+      "weeklyRows": 121,
       "from": "2024-08-19",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 564,
-      "navDays": 565
+      "yahooDays": 573,
+      "navDays": 574
     },
     "MIDCAPETF": {
       "scheme": "Mirae Asset Nifty Midcap 150 ETF",

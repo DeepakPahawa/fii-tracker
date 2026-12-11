@@ -15,8 +15,8 @@ export function Sparkline({ points, height = 140 }: { points: HistoryPoint[]; he
   const path = (key: 'ltp' | 'inav') => points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(' ');
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }} role="img" aria-label="LTP versus iNAV intraday">
-      <path d={path('inav')} fill="none" stroke="#94a3b8" strokeWidth="1.5" strokeDasharray="4 3" />
-      <path d={path('ltp')} fill="none" stroke="#34d399" strokeWidth="1.8" />
+      <path d={path('inav')} fill="none" stroke="var(--ink-4)" strokeWidth="1.5" strokeDasharray="4 3" />
+      <path d={path('ltp')} fill="none" stroke="var(--g-500)" strokeWidth="1.8" />
     </svg>
   );
 }

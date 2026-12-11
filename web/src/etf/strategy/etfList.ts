@@ -63,6 +63,11 @@ export const STARRED = new Set([
   'SILVERBEES',
   'MOMOMENTUM',
   'MAFANG',
+  'HDFCSML250',
+  'MODEFENCE',
+  'METALIETF',
+  'FMCGIETF',
+  'PVTBANIETF',
 ]);
 export const STAR = '★';
 export const starred = (symbol: string) => STARRED.has(symbol);

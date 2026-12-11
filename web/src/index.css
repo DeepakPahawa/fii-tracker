@@ -1,59 +1,87 @@
 @import "tailwindcss";
 
+/*
+ * Palette: neel (indigo) sidebar, marigold for "you are here", cool paper for data.
+ * The strategy pages were written against Tailwind's slate / emerald / rose / amber / sky
+ * classes on a dark-only page. Those scales are remapped below to theme tokens, so the
+ * same classes now read correctly in both light and dark.
+ */
 :root {
   color-scheme: light;
-  --bg: #f6f6f4;
-  --surface: #fcfcfb;
-  --surface-2: #f0efec;
-  --border: #e2e1dc;
-  --ink: #0b0b0b;
-  --ink-2: #52514e;
-  --ink-3: #75746f;
-  --up: #2a78d6;   /* diverging pole: FPIs added */
-  --down: #e34948; /* diverging pole: FPIs cut */
-  --neutral: #c9c8c2;
-  --warn: #fab219;
-  --grid: #ebeae6;
-  --series-fii: #2a78d6; /* categorical slot 1 */
-  --series-dii: #eb6834; /* categorical slot 2 */
-  --series-pro: #1baf7a; /* categorical slot 3 */
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #eceef3;
+  --border: #dfe2ea;
+  --border-strong: #c9cdd9;
+  --ink: #1a1d2b;
+  --ink-2: #4a4f63;
+  --ink-3: #6b7085;
+  --ink-4: #9a9eb0;
+  --accent: #2b3a8c;
+  --on-accent: #ffffff;
+  --marigold: #f0a92a;
+  --up: #2a5bd7;   /* diverging pole: FPIs added */
+  --down: #c2412d; /* diverging pole: FPIs cut */
+  --neutral: #c9ccd6;
+  --warn: #e0951a;
+  --grid: #e8eaf0;
+  --series-fii: #2a5bd7;
+  --series-dii: #e0711f;
+  --series-pro: #17845a;
+
+  /* Semantic ramps behind the remapped Tailwind scales (950 = faintest wash, 200 = strongest text). */
+  --g-950: #e7f4ed; --g-900: #cfe9db; --g-500: #1f9a63; --g-400: #17845a; --g-300: #116c49; --g-200: #0c5538;
+  --r-950: #fbebe8; --r-500: #d24a35; --r-400: #c2412d; --r-300: #a53524; --r-200: #862a1c;
+  --a-950: #fdf2dc; --a-500: #e0951a; --a-400: #b9760b; --a-300: #9a6208; --a-200: #7a4d06;
+  --s-500: #2f7fd0; --s-400: #2569b0; --s-300: #1d5791;
+
+  /* Chart ink */
+  --chart-grid: #e3e6ee;
+  --chart-axis: #7a7f93;
+  --chart-tip: #ffffff;
+
+  /* Sidebar stays neel in both themes. */
+  --nav: #1b2350;
+  --nav-2: #232c60;
+  --nav-line: #313b74;
+  --nav-ink: #eef0fa;
+  --nav-ink-2: #a9b0d4;
+  --nav-ink-3: #7c84b3;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #121211;
-    --surface: #1a1a19;
-    --surface-2: #232321;
-    --border: #33332f;
-    --ink: #f0efec;
-    --ink-2: #c3c2b7;
-    --ink-3: #96958c;
-    --up: #3987e5;
-    --down: #e66767;
-    --neutral: #4a4a46;
-    --grid: #2a2a27;
-    --series-fii: #3987e5;
-    --series-dii: #d95926;
-    --series-pro: #199e70;
-  }
-}
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #121211;
-  --surface: #1a1a19;
-  --surface-2: #232321;
-  --border: #33332f;
-  --ink: #f0efec;
-  --ink-2: #c3c2b7;
-  --ink-3: #96958c;
-  --up: #3987e5;
-  --down: #e66767;
-  --neutral: #4a4a46;
-  --grid: #2a2a27;
-  --series-fii: #3987e5;
-  --series-dii: #d95926;
-  --series-pro: #199e70;
+  --bg: #0f1220;
+  --surface: #161a2c;
+  --surface-2: #1e2338;
+  --border: #272d47;
+  --border-strong: #353c5c;
+  --ink: #eceef6;
+  --ink-2: #b8bcd0;
+  --ink-3: #8b90a8;
+  --ink-4: #636884;
+  --accent: #9aa8f2;
+  --on-accent: #10142a;
+  --up: #6b93f0;
+  --down: #ec7563;
+  --neutral: #3a4060;
+  --grid: #222740;
+  --series-fii: #6b93f0;
+  --series-dii: #f0913f;
+  --series-pro: #3cc48a;
+
+  --g-950: #0c2a1e; --g-900: #10402c; --g-500: #2fb877; --g-400: #46d08e; --g-300: #7fe0b0; --g-200: #b4eed0;
+  --r-950: #34140f; --r-500: #e0604c; --r-400: #ef7b68; --r-300: #f5a193; --r-200: #f9c6bd;
+  --a-950: #33250a; --a-500: #e8a32c; --a-400: #f3b54a; --a-300: #f7c975; --a-200: #fadca6;
+  --s-500: #4a95e0; --s-400: #6cadf0; --s-300: #9cc8f5;
+
+  --chart-grid: #262b44;
+  --chart-axis: #8b90a8;
+  --chart-tip: #1b2036;
+
+  --nav: #12173a;
+  --nav-2: #1b2150;
+  --nav-line: #283066;
 }
 
 @theme inline {
@@ -61,19 +89,73 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
   --color-up: var(--up);
   --color-down: var(--down);
   --color-warn: var(--warn);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-marigold: var(--marigold);
+  --color-nav: var(--nav);
+  --color-nav-2: var(--nav-2);
+  --color-nav-line: var(--nav-line);
+  --color-nav-ink: var(--nav-ink);
+  --color-nav-ink-2: var(--nav-ink-2);
+  --color-nav-ink-3: var(--nav-ink-3);
+
+  /* Legacy dark-only scales, now theme-aware. */
+  --color-slate-950: var(--bg);
+  --color-slate-900: var(--surface);
+  --color-slate-800: var(--border);
+  --color-slate-700: var(--border-strong);
+  --color-slate-600: var(--ink-4);
+  --color-slate-500: var(--ink-3);
+  --color-slate-400: var(--ink-2);
+  --color-slate-300: var(--ink);
+  --color-slate-200: var(--ink);
+  --color-slate-100: var(--ink);
+
+  --color-emerald-950: var(--g-950);
+  --color-emerald-900: var(--g-900);
+  --color-emerald-500: var(--g-500);
+  --color-emerald-400: var(--g-400);
+  --color-emerald-300: var(--g-300);
+  --color-emerald-200: var(--g-200);
+
+  --color-rose-500: var(--r-500);
+  --color-rose-400: var(--r-400);
+  --color-rose-300: var(--r-300);
+
+  --color-amber-950: var(--a-950);
+  --color-amber-500: var(--a-500);
+  --color-amber-400: var(--a-400);
+  --color-amber-300: var(--a-300);
+  --color-amber-200: var(--a-200);
+
+  --color-sky-500: var(--s-500);
+  --color-sky-400: var(--s-400);
+  --color-sky-300: var(--s-300);
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -83,14 +165,47 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+/* Legacy pages' active pill: the one control state that has to invert per theme. */
+.chip-on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Recharts tooltips follow the theme. */
+.recharts-default-tooltip {
+  background: var(--chart-tip) !important;
+  border-color: var(--border-strong) !important;
+  border-radius: 8px;
+  color: var(--ink);
+}
+
+/* Sidebar: a quiet scroll area that never shows a light scrollbar on indigo. */
+.nav-scroll {
+  scrollbar-color: var(--nav-line) transparent;
 }
 
 /* ETF page: one-shot expanding ring on each data refresh (the dot is re-keyed per tick). */
 @keyframes ping-once {
-  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
-  100% { box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--g-500) 70%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
 }
 .animate-ping-once {
   animation: ping-once 0.9s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -16,7 +16,7 @@ function storedTheme(): Theme | null {
   }
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ className, compact }: { className?: string; compact?: boolean } = {}) {
   const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? systemTheme());
 
   // Apply the theme. Stamping data-theme in both directions makes the choice win over the OS setting.
@@ -52,7 +52,7 @@ export function ThemeToggle() {
       aria-checked={theme === 'dark'}
       aria-label="Dark mode"
       title={`Switch to ${next} mode`}
-      className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-ink-2 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-3"
+      className={className ?? 'inline-flex h-9 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3 text-sm text-ink-2 hover:bg-surface-2'}
     >
       {theme === 'dark' ? (
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -64,7 +64,7 @@ export function ThemeToggle() {
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
         </svg>
       )}
-      <span>{theme === 'dark' ? 'Dark' : 'Light'}</span>
+      {!compact && <span>{theme === 'dark' ? 'Dark mode' : 'Light mode'}</span>}
     </button>
   );
 }

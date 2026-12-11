@@ -11,9 +11,8 @@ const rupee = (n: number) => `${n < 0 ? '−' : ''}₹${inr(Math.abs(n), 0)}`;
 type State = { s: 'loading' } | { s: 'error'; message: string } | { s: 'done'; data: BtstData };
 
 /** BTST strategies on the most-traded NSE stocks: buy at the close on a strong-momentum day, sell the next session. */
-export default function BtstPage() {
+export default function BtstPage({ strategy }: { strategy: StrategyKey }) {
   const [state, setState] = useState<State>({ s: 'loading' });
-  const [strategy, setStrategy] = useState<StrategyKey>('C');
   const [topN, setTopN] = useState(250);
   const [capital, setCapital] = useState(1_000_000);
   const [mode, setMode] = useState<ExitMode>('open');
@@ -49,31 +48,16 @@ export default function BtstPage() {
 
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
-  const num = 'w-24 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500';
-  const chip = (on: boolean) => `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`;
+  const num = 'w-24 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent';
+  const chip = (on: boolean) => `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${on ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`;
   const strat = STRATEGIES.find((s) => s.key === strategy)!;
   const years = res ? [...new Set(res.trades.map((t) => t.buyDate.slice(0, 4)))] : [];
 
   return (
-    <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
-      <div className="mx-auto w-full max-w-[1500px] space-y-4 px-4 py-4 sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-100">BTST Strategies</h1>
-            <p className="mt-0.5 text-sm text-slate-400">Buy at the close on a strong-momentum day, sell the next session. Top 50 / 100 / 200 / 250 stocks by traded value, last 10 years.</p>
-          </div>
-          <nav className="flex gap-4 text-sm">
-            <a href="#/strategy" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← Strategy Tester</a>
-            <a href="#/volume" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">Volume Strategy</a>
-            <a href="#/etf" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">ETF Tracker</a>
-          </nav>
-        </header>
+    <div className="space-y-4 text-slate-200">
 
         <section className="space-y-3 rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-            <div role="group" aria-label="Strategy" className="inline-flex rounded-full border border-slate-700 p-0.5">
-              {STRATEGIES.map((s) => <button key={s.key} type="button" aria-pressed={strategy === s.key} onClick={() => setStrategy(s.key)} className={chip(strategy === s.key)}>{s.name}</button>)}
-            </div>
             <div role="group" aria-label="Universe" className="inline-flex rounded-full border border-slate-700 p-0.5">
               {UNIVERSES.map((n) => <button key={n} type="button" aria-pressed={topN === n} onClick={() => setTopN(n)} className={chip(topN === n)}>Top {n}</button>)}
             </div>
@@ -131,11 +115,11 @@ export default function BtstPage() {
               <div className="h-64 w-full">
                 <ResponsiveContainer>
                   <LineChart data={res.curve} margin={{ top: 4, right: 12, bottom: 0, left: 0 }}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
-                    <XAxis dataKey="date" tick={{ fill: '#64748b', fontSize: 11 }} tickFormatter={(v: string) => v.slice(0, 4)} minTickGap={50} />
-                    <YAxis scale="log" domain={['auto', 'auto']} tick={{ fill: '#64748b', fontSize: 11 }} tickFormatter={(v: number) => `₹${compact(v)}`} width={70} />
-                    <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155', fontSize: 12 }} formatter={(v) => [rupee(Number(v)), 'Pool']} />
-                    <Line type="monotone" dataKey="value" stroke="#34d399" dot={false} strokeWidth={1.5} isAnimationActive={false} />
+                    <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" />
+                    <XAxis dataKey="date" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickFormatter={(v: string) => v.slice(0, 4)} minTickGap={50} />
+                    <YAxis scale="log" domain={['auto', 'auto']} tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickFormatter={(v: number) => `₹${compact(v)}`} width={70} />
+                    <Tooltip contentStyle={{ fontSize: 12 }} formatter={(v) => [rupee(Number(v)), 'Pool']} />
+                    <Line type="monotone" dataKey="value" stroke="var(--g-500)" dot={false} strokeWidth={1.5} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -163,6 +147,7 @@ export default function BtstPage() {
               </div>
             </section>
 
+
             <section className="space-y-2">
               <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-sm font-semibold text-slate-100">Trade ledger <span className="font-normal text-slate-500">· {all.length} trades · newest first</span></h2>
@@ -170,7 +155,7 @@ export default function BtstPage() {
                   <option value="all">All years</option>
                   {years.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
-                <input aria-label="Search symbol" placeholder="Search symbol" value={q} onChange={(e) => setQ(e.target.value)} className="w-40 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm outline-none focus:border-emerald-500" />
+                <input aria-label="Search symbol" placeholder="Search symbol" value={q} onChange={(e) => setQ(e.target.value)} className="w-40 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm outline-none focus:border-accent" />
               </div>
               <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full whitespace-nowrap text-xs sm:text-sm">
@@ -203,7 +188,6 @@ export default function BtstPage() {
             </section>
           </>
         )}
-      </div>
     </div>
   );
 }

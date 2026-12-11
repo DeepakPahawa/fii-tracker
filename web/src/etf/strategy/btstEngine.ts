@@ -7,6 +7,7 @@ export interface BtstData {
   dates: string[];
   syms: string[];
   maxRank: number;
+  /** Columns: day, exitDay, sym, rank, entry, nOpen, nHigh, nLow, nClose (a trailing column, if any, is ignored). */
   strategies: Record<StrategyKey, number[][]>;
 }
 

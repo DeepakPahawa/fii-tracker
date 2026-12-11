@@ -3,7 +3,8 @@
 import type { HRow } from '../analysis/history';
 import { rsiSeries } from './momentum';
 
-export const TARGETS = [2, 3, 4, 5] as const;
+/** Highest target first: every screen lists targets from +5% down to +1%. */
+export const TARGETS = [5, 4, 3, 2, 1] as const;
 export type Target = (typeof TARGETS)[number];
 
 /** First day after the signal whose high reached entry × (1 + target%). */
@@ -21,6 +22,8 @@ export interface FlipSignal {
   ema26: number;
   /** null = not reached before the data ends. */
   reach: Record<Target, Reach | null>;
+  /** Close-to-close return 10 trading days after the signal, %; null near the end of the data. */
+  fwd10: number | null;
 }
 
 export interface FlipSummary {
@@ -83,7 +86,7 @@ export function runStRsiFlip(rows: HRow[]): FlipOutcome {
       }
       reach[t] = hit;
     }
-    signals.push({ date: rows[i].d, price, rsi, ema9: f, ema26: sl, reach });
+    signals.push({ date: rows[i].d, price, rsi, ema9: f, ema26: sl, reach, fwd10: i + 10 < rows.length ? (rows[i + 10].c / price - 1) * 100 : null });
   }
   const summary = TARGETS.map((target): FlipSummary => {
     const d = signals.map((s) => s.reach[target]?.tradingDays).filter((x): x is number => x != null).sort((x, y) => x - y);

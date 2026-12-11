@@ -1,10 +1,10 @@
 # Daily market feeds: FII/DII flows, F&O participant OI, bulk/block deals, delivery
-# volume and substantial-holder (SAST) filings.
+# volume, ETF volume and price/NAV history, and substantial-holder (SAST) filings.
 #
 # Conflict-free by design:
 #  * every data workflow shares the `data-commit` concurrency group, so they never run
 #    at the same time;
-#  * each feed writes its own files (flows.json, deals/, delivery/, sast/), and the
+#  * each feed writes its own files (flows.json, deals/, delivery/, sast/, etf-volume/, etf-history/), and the
 #    shareholding job writes holdings/ and summary.json, so two jobs never edit one file;
 #  * commit-data.sh rebases and retries if a push is rejected.
 #
@@ -77,6 +77,17 @@ jobs:
           python -m fii_fetcher etf-universe || echo "etf-universe not refreshed; using the committed list"
           python -m fii_fetcher etfvol --days 7
 
+      # Full daily price + NAV history for every ETF in web/etf-proxy/history.mjs SCHEME_CODES
+      # (Yahoo Finance + AMFI via mfapi.in). Feeds the strategy pages (★ ETFs, EMA cross, etc.).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: ETF price and NAV history
+        id: etfhist
+        continue-on-error: true
+        run: node web/etf-proxy/fetch-history.mjs
+
       - name: Substantial-holder filings
         id: sast
         continue-on-error: true
@@ -86,10 +97,10 @@ jobs:
       - name: Commit data
         run: |
           .github/scripts/commit-data.sh "data: daily market feeds $(date -u +%F)" \
-            web/public/data/flows.json web/public/data/deals web/public/data/delivery web/public/data/sast web/public/data/etf-volume web/public/data/etf-universe.json
+            web/public/data/flows.json web/public/data/deals web/public/data/delivery web/public/data/sast web/public/data/etf-volume web/public/data/etf-universe.json web/public/data/etf-history
 
       - name: Report failed feeds
-        if: steps.flows.outcome == 'failure' || steps.deals.outcome == 'failure' || steps.delivery.outcome == 'failure' || steps.sast.outcome == 'failure' || steps.etfvol.outcome == 'failure'
+        if: steps.flows.outcome == 'failure' || steps.deals.outcome == 'failure' || steps.delivery.outcome == 'failure' || steps.sast.outcome == 'failure' || steps.etfvol.outcome == 'failure' || steps.etfhist.outcome == 'failure'
         run: |
-          echo "flows=${{ steps.flows.outcome }} deals=${{ steps.deals.outcome }} delivery=${{ steps.delivery.outcome }} sast=${{ steps.sast.outcome }} etfvol=${{ steps.etfvol.outcome }}"
+          echo "flows=${{ steps.flows.outcome }} deals=${{ steps.deals.outcome }} delivery=${{ steps.delivery.outcome }} sast=${{ steps.sast.outcome }} etfvol=${{ steps.etfvol.outcome }} etfhist=${{ steps.etfhist.outcome }}"
           exit 1

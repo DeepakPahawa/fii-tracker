@@ -94,16 +94,12 @@ export default function EtfPage() {
   const current = rows.find((r) => r.symbol === selected) ?? null;
 
   const chip = (active: boolean) =>
-    `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${active ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`;
+    `rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${active ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`;
 
   return (
-    <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
-      <div className="mx-auto w-full max-w-[1500px] space-y-4 px-4 py-4 sm:px-6">
+    <div className="text-slate-200">
+      <div className="space-y-4">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-100">ETF iNAV Tracker</h1>
-            <p className="mt-0.5 text-sm text-slate-400">Live NSE prices vs NAV: premium / discount for 20 liquid ETFs.</p>
-          </div>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="flex items-center gap-2 text-slate-400" aria-live="polite">
               {loading ? (
@@ -118,8 +114,6 @@ export default function EtfPage() {
                   : 'No data'}
             </span>
             <button type="button" onClick={refresh} disabled={loading} className="rounded-md disabled:cursor-not-allowed disabled:opacity-40 border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800">Refresh now</button>
-            <a href="#/strategy" className="text-emerald-400 underline-offset-2 hover:underline">Strategy tester</a>
-            <a href="#/" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← FII Tracker</a>
           </div>
         </header>
 
@@ -155,7 +149,7 @@ export default function EtfPage() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search ticker or name…"
             aria-label="Search ETFs"
-            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-emerald-500 sm:w-72"
+            className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-accent sm:w-72"
           />
         </div>
 

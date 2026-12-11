@@ -17,7 +17,7 @@ interface HoldingsFile {
   constituents: Stock[];
 }
 
-const BAR = ['#38bdf8', '#34d399', '#fbbf24', '#fb7185', '#a78bfa', '#f97316', '#2dd4bf', '#94a3b8'];
+const BAR = ['var(--s-500)', 'var(--g-500)', 'var(--a-500)', 'var(--r-500)', '#8b6fd6', '#e0711f', '#1aa5a0', 'var(--ink-4)'];
 
 /** The stocks an ETF holds, via the index it tracks (NSE's official constituent list). */
 export function Constituents({ symbol }: { symbol: string }) {

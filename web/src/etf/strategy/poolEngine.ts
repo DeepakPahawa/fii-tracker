@@ -271,11 +271,19 @@ export function exitCondition(kind: Outcome, target: number, exitPrice?: number)
   }
 }
 
+/** Class-based sizing (Smart page): every class with a signal that day takes its share % of the free cash, split equally across
+ * its signals. If the shares of the classes with a signal add up to more than 100%, they are scaled down to fit. */
+export interface ClassSizing {
+  classOf: (symbol: string) => number;
+  share: Record<number, number>;
+}
+
 /**
  * `alloc` is the share of the pool (free cash + open trades at cost) each trade takes, in percent. A signal is skipped when the free cash
- * cannot cover a full slice. With `alloc` 0 all free cash goes into the day's signals, split equally (a lone signal takes at most SOLO_MAX).
+ * cannot cover a full slice. With `alloc` 0 all free cash goes into the day's signals, split equally (a lone signal takes at most SOLO_MAX),
+ * or, when `classes` is given, split by class share (see ClassSizing).
  */
-export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: number, alloc = 0): SimResult {
+export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: number, alloc = 0, classes?: ClassSizing): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s, target) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
   const open: { exitDate: string | null; invested: number; sell: number }[] = [];
@@ -297,12 +305,14 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
     const poolBefore = cash + open.reduce((a, o) => a + o.invested, 0);
     const split = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
     const slice = Math.round(poolBefore * (alloc / 100) * 100) / 100;
+    const byClass = classes && !alloc ? classSplit(day.map((p) => p.s.symbol), cash, classes) : null;
     for (const { s, x } of day) {
-      const each = alloc > 0 ? (cash + 0.005 >= slice && slice >= 1 ? Math.min(slice, cash) : 0) : split;
+      const each = alloc > 0 ? (cash + 0.005 >= slice && slice >= 1 ? Math.min(slice, cash) : 0) : byClass ? byClass(s.symbol) : split;
       const price = s.rows[s.i].c;
       const base = { date: s.date, symbol: s.symbol, price, poolBefore };
       if (!each) {
-        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped', condition: exitCondition('skipped', target) });
+        const zero = byClass && !classes!.share[classes!.classOf(s.symbol)];
+        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped', condition: zero ? 'Its class has a 0% share of the pool' : exitCondition('skipped', target) });
         continue;
       }
       cash -= each;
@@ -385,6 +395,19 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
     maxDays: days.length ? Math.max(...days) : 0,
     maxDrawdown,
     cagr: cagrTo(final, lastData),
+  };
+}
+
+/** Rupees per signal for one day under class sizing: each class with a signal gets share% of `cash` (scaled to fit 100%), split equally. */
+function classSplit(symbols: string[], cash: number, c: ClassSizing): (symbol: string) => number {
+  const count = new Map<number, number>();
+  for (const sym of symbols) count.set(c.classOf(sym), (count.get(c.classOf(sym)) ?? 0) + 1);
+  const want = [...count.keys()].reduce((a, k) => a + Math.max(0, c.share[k] ?? 0), 0);
+  const scale = want > 100 ? 100 / want : 1;
+  return (sym) => {
+    const k = c.classOf(sym);
+    const amt = Math.floor(((cash * Math.max(0, c.share[k] ?? 0) * scale) / 100 / count.get(k)!) * 100) / 100;
+    return cash >= 1 && amt >= 1 ? amt : 0;
   };
 }
 

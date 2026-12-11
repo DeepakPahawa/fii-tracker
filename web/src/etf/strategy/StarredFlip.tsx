@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadHistory } from '../analysis/history';
+import { loadHistory, type HRow } from '../analysis/history';
 import { inr } from '../format';
-import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach } from './stRsiFlip';
+import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach, type Target } from './stRsiFlip';
 import { STARRED, useEtfList } from './etfList';
 import { useSectors } from './sector';
 import PoolSim from './PoolSim';
+import { CLASSES, CLASS_TARGET, classify, className, type SmartClass } from './smartClass';
 
 interface Row extends FlipSignal {
   symbol: string;
 }
-type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; rows: Row[]; etfs: number; failed: string[] };
+type Stat = { n: number; rate: number; min: number; avg: number; max: number };
+type SortKey = { t: Target; f: 'rate' | 'min' | 'avg' | 'max' } | null;
+
+/** Hit count, hit rate and min / avg / max trading days to reach `t` over `rows`. */
+function daysStat(rows: FlipSignal[], t: Target): Stat {
+  const d = rows.map((x) => x.reach[t]?.tradingDays).filter((v): v is number => v != null);
+  const n = d.length;
+  return { n, rate: rows.length ? (n / rows.length) * 100 : 0, min: n ? Math.min(...d) : 0, avg: n ? d.reduce((a, b) => a + b, 0) / n : 0, max: n ? Math.max(...d) : 0 };
+}
+
+type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; rows: Row[]; etfs: number; failed: string[]; data: { symbol: string; rows: HRow[] }[] };
 
 const cell = (r: Reach | null) =>
   r ? (
@@ -20,8 +31,9 @@ const cell = (r: Reach | null) =>
     <span className="text-slate-600">not reached</span>
   );
 
-/** EMA 9/26 cross + RSI strategy run over every starred ETF; one row per (date, ETF) signal. */
-export default function StarredFlip() {
+/** EMA 9/26 cross + RSI strategy run over every starred ETF; one row per (date, ETF) signal.
+ * `smart`: the Smart page — also grades each ETF First / Second / Third Class by its max days to +5%. */
+export default function StarredFlip({ smart = false }: { smart?: boolean } = {}) {
   const etfs = useEtfList();
   const sectors = useSectors();
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
@@ -29,6 +41,7 @@ export default function StarredFlip() {
   const [only, setOnly] = useState('');
   const [view, setView] = useState<'signals' | 'results'>('signals');
   const [resultsOpened, setResultsOpened] = useState(false);
+  const [sortBy, setSortBy] = useState<SortKey>(null);
 
   const starred = useMemo(() => etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs]);
   const key = starred.join(',');
@@ -39,12 +52,14 @@ export default function StarredFlip() {
     setState({ s: 'loading', done: 0, total: starred.length });
     (async () => {
       const rows: Row[] = [];
+      const data: { symbol: string; rows: HRow[] }[] = [];
       const failed: string[] = [];
       let done = 0;
       await Promise.all(
         starred.map(async (symbol) => {
           try {
             const h = await loadHistory(symbol);
+            data.push({ symbol, rows: h });
             for (const sig of runStRsiFlip(h).signals) rows.push({ ...sig, symbol });
           } catch {
             failed.push(symbol);
@@ -52,13 +67,19 @@ export default function StarredFlip() {
           if (live) setState({ s: 'loading', done: ++done, total: starred.length });
         }),
       );
-      if (live) setState({ s: 'done', rows, etfs: starred.length - failed.length, failed });
+      if (live) setState({ s: 'done', rows, etfs: starred.length - failed.length, failed, data });
     })().catch((e) => live && setState({ s: 'error', message: e instanceof Error ? e.message : String(e) }));
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
+  const clsCell = (sym: string) => {
+    const c: SmartClass | undefined = grades?.get(sym)?.cls;
+    return c ? <span className={c === 1 ? 'text-emerald-400' : c === 2 ? 'text-amber-300' : 'text-rose-400'}>{className(c)}</span> : '–';
+  };
 
   const rows = useMemo(() => {
     if (state.s !== 'done') return [];
@@ -72,17 +93,46 @@ export default function StarredFlip() {
       TARGETS.map((t) => {
         const d = rows.map((x) => x.reach[t]?.tradingDays).filter((v): v is number => v != null).sort((a, b) => a - b);
         const n = d.length;
-        return { t, n, rate: rows.length ? (n / rows.length) * 100 : 0, avg: n ? d.reduce((a, b) => a + b, 0) / n : 0, med: n ? (n % 2 ? d[(n - 1) / 2] : (d[n / 2 - 1] + d[n / 2]) / 2) : 0 };
+        return { t, n, rate: rows.length ? (n / rows.length) * 100 : 0, min: n ? d[0] : 0, max: n ? d[n - 1] : 0, avg: n ? d.reduce((a, b) => a + b, 0) / n : 0, med: n ? (n % 2 ? d[(n - 1) / 2] : (d[n / 2 - 1] + d[n / 2]) / 2) : 0 };
       }),
     [rows],
   );
 
+  /** One row per ETF over all its signals: min / avg / max days to every target, to compare ETFs. */
+  const byEtf = useMemo(() => {
+    if (state.s !== 'done') return [];
+    const groups = new Map<string, Row[]>();
+    for (const r of state.rows) groups.set(r.symbol, [...(groups.get(r.symbol) ?? []), r]);
+    const list = [...groups].map(([symbol, rs]) => ({ symbol, signals: rs.length, stats: Object.fromEntries(TARGETS.map((t) => [t, daysStat(rs, t)])) as Record<Target, Stat> }));
+    list.sort((a, b) => {
+      if (!sortBy) return a.symbol.localeCompare(b.symbol);
+      const x = a.stats[sortBy.t], y = b.stats[sortBy.t];
+      if (sortBy.f === 'rate') return y.rate - x.rate || a.symbol.localeCompare(b.symbol);
+      // fewer days is better; ETFs that never hit go last
+      if (!x.n || !y.n) return (x.n ? 0 : 1) - (y.n ? 0 : 1) || a.symbol.localeCompare(b.symbol);
+      return x[sortBy.f] - y[sortBy.f] || a.symbol.localeCompare(b.symbol);
+    });
+    return list;
+  }, [state, sortBy]);
+
+  const sortHead = (t: Target, f: 'rate' | 'min' | 'avg' | 'max', label: string) => {
+    const on = sortBy?.t === t && sortBy.f === f;
+    return (
+      <th key={f} className={`px-2 py-1.5 text-right sm:px-3 ${f === 'rate' ? 'border-l border-slate-700' : ''}`}>
+        <button type="button" aria-pressed={on} onClick={() => setSortBy(on ? null : { t, f })} className={on ? 'text-slate-100' : 'hover:text-slate-100'}>
+          {label}{on ? (f === 'rate' ? ' ↓' : ' ↑') : ''}
+        </button>
+      </th>
+    );
+  };
+
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <h2 className="text-lg font-semibold text-slate-100">Starred ETFs · EMA 9/26 Cross + RSI</h2>
+        <h2 className="text-lg font-semibold text-slate-100">Starred ETFs · {smart ? 'Smart' : 'EMA 9/26 Cross + RSI'}</h2>
         <p className="mt-2 text-sm text-slate-400">
-          Runs the strategy on every ★ ETF: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}. Entry is that day&apos;s close; then days until a daily high reaches +2%, +3%, +4% and +5%.
+          Runs the strategy on every ★ ETF: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}. Entry is that day&apos;s close; then days until a daily high reaches +5%, +4%, +3%, +2% and +1%.
+          {smart && <> Each ETF is graded by the slowest of its signals to reach +{CLASS_TARGET}%: First Class ≤ 100 trading days, Second Class 101–200, Third Class 201+ (or never reached). Results sizes each trade by its class&apos;s share of the pool.</>}
         </p>
       </section>
 
@@ -96,7 +146,7 @@ export default function StarredFlip() {
               if (v === 'results') setResultsOpened(true);
               setView(v);
             }}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${view === v ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${view === v ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`}
           >
             {label}
           </button>
@@ -105,7 +155,7 @@ export default function StarredFlip() {
 
       {resultsOpened && (
         <div hidden={view !== 'results'}>
-          <PoolSim />
+          <PoolSim smart={smart} />
         </div>
       )}
 
@@ -117,7 +167,7 @@ export default function StarredFlip() {
         <>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label htmlFor="only" className="text-slate-400">ETF</label>
-            <select id="only" value={only} onChange={(e) => setOnly(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500 sm:px-3">
+            <select id="only" value={only} onChange={(e) => setOnly(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent sm:px-3">
               <option value="">All {state.etfs} starred ETFs</option>
               {[...new Set(state.rows.map((r) => r.symbol))].sort().map((s) => (
                 <option key={s} value={s}>★ {s}</option>
@@ -129,17 +179,90 @@ export default function StarredFlip() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {summary.map((s) => (
               <div key={s.t} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
                 <div className="text-xs text-slate-500">+{s.t}% target</div>
                 <div className="mt-1 text-lg font-semibold text-emerald-400">{s.n}/{rows.length} reached ({s.rate.toFixed(0)}%)</div>
                 <div className="mt-1 text-xs text-slate-400">{s.n ? `avg ${s.avg.toFixed(1)}d · median ${s.med}d` : 'never reached'}</div>
+                {s.n > 0 && <div className="mt-0.5 text-xs text-slate-500">min {s.min}d · max {s.max}d</div>}
               </div>
             ))}
           </div>
 
+
           <p className="text-xs text-slate-500">“not reached” means the daily high never got that far before the data ends (recent signals may still get there).</p>
+
+          {grades && (
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-slate-200">Classes by max days to +{CLASS_TARGET}%</h3>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                {CLASSES.map((c) => {
+                  const list = [...grades].filter(([, g]) => g.cls === c.id).sort((a, b) => (a[1].max ?? Infinity) - (b[1].max ?? Infinity) || a[0].localeCompare(b[0]));
+                  return (
+                    <div key={c.id} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                      <div className="text-xs text-slate-500">{c.range}</div>
+                      <div className={`mt-1 text-lg font-semibold ${c.id === 1 ? 'text-emerald-400' : c.id === 2 ? 'text-amber-300' : 'text-rose-400'}`}>{c.name} · {list.length} ETFs</div>
+                      <ul className="mt-2 space-y-0.5 text-xs">
+                        {list.map(([sym, g]) => (
+                          <li key={sym} className="flex justify-between gap-2">
+                            <button type="button" onClick={() => setOnly(only === sym ? '' : sym)} className="text-emerald-300 hover:text-slate-100"><span className="mr-1 text-amber-400">★</span>{sym}</button>
+                            <span className="text-slate-400">{g.max != null ? `max ${g.max}d` : 'never reached'} · {g.hits}/{g.signals} hit</span>
+                          </li>
+                        ))}
+                        {!list.length && <li className="text-slate-600">–</li>}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-slate-500">Graded on each ETF&apos;s full history, so the grade uses hindsight: a backtest trade is sized by a class that later signals helped decide.</p>
+            </section>
+          )}
+
+          <section className="space-y-2">
+            <h3 className="text-sm font-semibold text-slate-200">Days to target by ETF</h3>
+            <p className="text-xs text-slate-500">
+              Every signal of each ★ ETF, whatever the ETF picker says. Hit = signals that reached the target / all signals; Min · Avg · Max = trading days from the signal close to the first daily high at the target, over the signals that reached it. Click a column to sort (Hit: highest first; days: fewest first). Click an ETF to show only its signals below.
+            </p>
+            <div className="overflow-x-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th rowSpan={2} className="px-2 py-2 sm:px-3">
+                      <button type="button" aria-pressed={!sortBy} onClick={() => setSortBy(null)} className="hover:text-slate-100">ETF</button>
+                    </th>
+                    <th rowSpan={2} className="px-2 py-2 sm:px-3">Sector</th>
+                    {smart && <th rowSpan={2} className="px-2 py-2 sm:px-3">Class</th>}
+                    <th rowSpan={2} className="px-2 py-2 text-right sm:px-3">Signals</th>
+                    {TARGETS.map((t) => (
+                      <th key={t} colSpan={4} className="border-l border-slate-700 px-2 pt-2 text-center sm:px-3">+{t}%</th>
+                    ))}
+                  </tr>
+                  <tr>{TARGETS.map((t) => [sortHead(t, 'rate', 'Hit'), sortHead(t, 'min', 'Min'), sortHead(t, 'avg', 'Avg'), sortHead(t, 'max', 'Max')])}</tr>
+                </thead>
+                <tbody>
+                  {byEtf.map((e) => (
+                    <tr key={e.symbol} onClick={() => setOnly(only === e.symbol ? '' : e.symbol)} className={`cursor-pointer border-t border-slate-800/70 hover:bg-slate-900/50 ${only === e.symbol ? 'bg-slate-900/70' : ''}`}>
+                      <td className="px-2 py-1.5 font-medium text-emerald-300 sm:px-3"><span className="mr-1 text-amber-400">★</span>{e.symbol}</td>
+                      <td className="px-2 py-1.5 text-slate-400 sm:px-3">{sectors?.get(e.symbol)?.sector ?? '–'}</td>
+                      {smart && <td className="px-2 py-1.5 sm:px-3">{clsCell(e.symbol)}</td>}
+                      <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{e.signals}</td>
+                      {TARGETS.map((t) => {
+                        const st = e.stats[t];
+                        return [
+                          <td key={`${t}r`} className="border-l border-slate-800 px-2 py-1.5 text-right text-slate-300 sm:px-3">{st.n}/{e.signals} <span className="text-slate-500">({st.rate.toFixed(0)}%)</span></td>,
+                          <td key={`${t}a`} className="px-2 py-1.5 text-right text-emerald-400 sm:px-3">{st.n ? `${st.min}d` : '–'}</td>,
+                          <td key={`${t}b`} className="px-2 py-1.5 text-right text-emerald-400 sm:px-3">{st.n ? `${st.avg.toFixed(1)}d` : '–'}</td>,
+                          <td key={`${t}c`} className="px-2 py-1.5 text-right text-emerald-400 sm:px-3">{st.n ? `${st.max}d` : '–'}</td>,
+                        ];
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
           <div className="overflow-x-auto rounded-xl border border-slate-800">
             <table className="w-full whitespace-nowrap text-xs sm:text-sm">
@@ -150,6 +273,7 @@ export default function StarredFlip() {
                   </th>
                   <th className="px-2 py-2 sm:px-3">ETF</th>
                   <th className="px-2 py-2 sm:px-3">Sector</th>
+                  {smart && <th className="px-2 py-2 sm:px-3">Class</th>}
                   <th className="px-2 py-2 text-right sm:px-3">Close</th>
                   <th className="px-2 py-2 text-right sm:px-3">RSI</th>
                   {TARGETS.map((t) => (
@@ -163,6 +287,7 @@ export default function StarredFlip() {
                     <td className="px-2 py-1.5 text-slate-100 sm:px-3">{r.date}</td>
                     <td className="px-2 py-1.5 font-medium text-emerald-300 sm:px-3"><span className="mr-1 text-amber-400">★</span>{r.symbol}</td>
                     <td className="px-2 py-1.5 text-slate-400 sm:px-3">{sectors?.get(r.symbol)?.sector ?? '–'}</td>
+                    {smart && <td className="px-2 py-1.5 sm:px-3">{clsCell(r.symbol)}</td>}
                     <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{inr(r.price)}</td>
                     <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{r.rsi.toFixed(1)}</td>
                     {TARGETS.map((t) => (
