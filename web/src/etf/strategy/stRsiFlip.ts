@@ -3,7 +3,8 @@
 import type { HRow } from '../analysis/history';
 import { rsiSeries } from './momentum';
 
-export const TARGETS = [1, 2, 3, 4, 5] as const;
+/** Highest target first: every screen lists targets from +5% down to +1%. */
+export const TARGETS = [5, 4, 3, 2, 1] as const;
 export type Target = (typeof TARGETS)[number];
 
 /** First day after the signal whose high reached entry × (1 + target%). */

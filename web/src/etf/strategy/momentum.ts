@@ -2,7 +2,8 @@
 // A quarter is ANY three consecutive calendar months (Sep-Oct-Nov, Aug-Sep-Oct, ...), so there are 12 per year.
 import type { HRow } from '../analysis/history';
 
-export const TARGETS = [10, 15, 20] as const;
+/** Highest target first on every screen. */
+export const TARGETS = [20, 15, 10] as const;
 export type Target = (typeof TARGETS)[number];
 
 /** Time for a buy at the quarter's exit close to reach a target. */
@@ -132,7 +133,7 @@ function findBefore(rows: HRow[], m: number): HRow | undefined {
   return undefined;
 }
 
-/** Days to reach +10/15/20% from the close at rows[from], using each later day's high. */
+/** Days to reach +20/15/10% from the close at rows[from], using each later day's high. */
 function timeToTargets(rows: HRow[], from: number): Record<Target, Hit | null> {
   const base = rows[from];
   const hits = {} as Record<Target, Hit | null>;

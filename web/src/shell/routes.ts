@@ -57,7 +57,7 @@ export const ROUTES: Route[] = [
     name: '★ Starred ETFs · EMA cross',
     scope: '★ ETFs · signals and pool',
     title: '★ Starred ETFs · EMA cross',
-    blurb: 'Every ★ ETF where daily EMA 9 crosses above EMA 26 with RSI(14) above 50, then how fast each signal reached +1% to +5%.',
+    blurb: 'Every ★ ETF where daily EMA 9 crosses above EMA 26 with RSI(14) above 50, then how fast each signal reached +5% down to +1%.',
     page: 'strategy',
     view: 'starred',
   },
@@ -78,7 +78,7 @@ export const ROUTES: Route[] = [
     name: 'Volume-confirmed EMA cross',
     scope: '★ ETFs · high-volume days',
     title: 'Volume-confirmed EMA cross',
-    blurb: 'EMA 9/26 cross with RSI above 50, taken only on a high-volume day. Results at +2%, +3% and +4%.',
+    blurb: 'EMA 9/26 cross with RSI above 50, taken only on a high-volume day. Results at +4%, +3% and +2%.',
     page: 'volume',
   },
   {

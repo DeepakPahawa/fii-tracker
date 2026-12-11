@@ -25,8 +25,12 @@ A pill toggle (`role="group"`), opening on **Signals**. Results is mounted the f
 5. **Signal table**, one row per (date, symbol): `Signal date ↓/↑` (sortable) · symbol · `Sector` · `Close` · indicator column(s) (e.g. `RSI`) · `Days to +X%` for every target, shown as `Nd (M cal)` or `not reached`. Put a heavier border between date groups.
 
 ### 4. Targets: +1% to +5%
-The target set is exactly `[1, 2, 3, 4, 5]` (%) for both the Signals summary cards and the "Days to" columns, and for the Results target picker. A target counts as hit on the first day after the signal whose **daily high** reaches entry × (1 + X%).
+The target set is exactly +1% to +5% for both the Signals summary cards and the "Days to" columns, and for the Results target picker. A target counts as hit on the first day after the signal whose **daily high** reaches entry × (1 + X%).
 The list is `TARGETS` in `stRsiFlip.ts`. Import it; don't retype the numbers.
+
+## Rule: targets are always shown highest first
+
+On every screen, targets are listed in descending order: **+5%, +4%, +3%, +2%, +1%**. This covers summary cards, table column groups, "Days to" columns, target pickers, chips and any sentence that names the targets. The same applies to other target sets (momentum `+20%, +15%, +10%`; volume page `+4%, +3%, +2%`). The `TARGETS` arrays are stored in that order (`[5, 4, 3, 2, 1]`), so mapping over them gives the right order; never re-sort them ascending and never write a new target list in ascending order.
 
 ### 5. Results tab (pool simulation), in this order
 1. A rules list, `Starting pool ₹` (default ₹10,00,000), `AllocPicker` (share of the pool per trade), the profit-target picker, and Exclude/Include chips for the instruments.

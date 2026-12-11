@@ -40,7 +40,7 @@ export default function FlipStrategy() {
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Daily EMA 9, EMA 26 and RSI (14).</li>
           <li>Signal: EMA 9 crosses above EMA 26 on a day when RSI is above {RSI_MIN}.</li>
-          <li>Entry is that day&apos;s close; measure how long the price takes to reach +1%, +2%, +3%, +4% and +5% above it.</li>
+          <li>Entry is that day&apos;s close; measure how long the price takes to reach +5%, +4%, +3%, +2% and +1% above it.</li>
         </ol>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm text-slate-400" htmlFor="flip-etf">ETF</label>

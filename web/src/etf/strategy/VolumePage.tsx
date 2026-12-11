@@ -8,7 +8,8 @@ import AllocPicker from './AllocPicker';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
 
-const TARGETS = [2, 3, 4];
+/** Highest target first on every screen. */
+const TARGETS = [4, 3, 2];
 const rupee = (n: number) => `₹${inr(n, 0)}`;
 
 /** Volume strategy: EMA 9/26 cross + RSI > 50 + signal-day volume well above its recent average. Results at +2 / +3 / +4% for every ETF and for all ETFs in one pool. */
@@ -91,7 +92,7 @@ export default function VolumePage() {
           <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-400">
             <li>Signal: daily EMA 9 crosses above EMA 26 while RSI(14) is above 50, as in the Starred ETFs tab.</li>
             <li>Volume filter: the signal day&apos;s volume must be at least {volMin}× the average of the previous {VOL_DAYS} days. A signal on a zero-volume day, or with mostly missing volume around it, is dropped.</li>
-            <li>Buy at that day&apos;s close; sell the day the daily high reaches the target (+2%, +3% or +4%). A trade that never gets there stays open at cost. No stop-loss.</li>
+            <li>Buy at that day&apos;s close; sell the day the daily high reaches the target (+4%, +3% or +2%). A trade that never gets there stays open at cost. No stop-loss.</li>
             <li><b className="text-slate-300">All ETFs together</b> share one pool: free cash is split equally across the day&apos;s signals, a lone signal takes at most 50%. <b className="text-slate-300">Each ETF</b> is run alone with its own starting pool, using the same rules.</li>
             <li>No brokerage, tax or slippage. A backtest, not investment advice.</li>
           </ol>

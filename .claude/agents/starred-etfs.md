@@ -14,7 +14,8 @@ You work on the ★ Starred ETFs · EMA 9/26 Cross + RSI strategy in `web/`.
 
 ## Rules
 - Follow the project rules in `CLAUDE.md` exactly: this page is the reference layout every group strategy copies.
-- Targets are `TARGETS` from `stRsiFlip.ts` (+1% to +5%). Import it; never retype the numbers.
+- Targets are `TARGETS` from `stRsiFlip.ts`. Import it; never retype the numbers.
+- Targets are always shown highest first: +5%, +4%, +3%, +2%, +1% (cards, columns, pickers and text). `TARGETS` is stored as `[5, 4, 3, 2, 1]`; never re-sort it ascending.
 - A target is hit on the first day after the signal whose daily high reaches entry × (1 + X%). Entry = signal-day close. Days are trading days (calendar days shown in brackets in the signal table).
 - Signals tab order: ETF picker → target summary cards (hit/total, avg · median, min · max) → "not reached" note → **Days to target by ETF** (ETF · Sector · Signals · then per target Hit · Min · Avg · Max, sortable; Min/Avg/Max over signals that reached the target, `–` when none did; clicking an ETF filters the signal table) → signal table.
 - Keep existing styling classes (`rounded-xl border border-slate-800`, `text-emerald-400`, `chip-on`, …) and wording style.
