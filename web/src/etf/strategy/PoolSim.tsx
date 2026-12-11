@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadHistory, type HRow } from '../analysis/history';
-import { inr, pct } from '../format';
+import { Bar, CartesianGrid, Cell, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { tone } from './cells';
@@ -385,6 +386,33 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
 
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-100">Year-end pool and growth</h3>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+              <div className="h-72 w-full">
+                <ResponsiveContainer>
+                  <ComposedChart data={res.years.map((y) => ({ year: String(y.year), end: y.end, growth: y.growth, cagr: y.cagr }))} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="year" tick={{ fill: '#64748b', fontSize: 11 }} />
+                    <YAxis yAxisId="pool" tick={{ fill: '#64748b', fontSize: 11 }} tickFormatter={(v: number) => `₹${compact(v)}`} width={70} />
+                    <YAxis yAxisId="pct" orientation="right" tick={{ fill: '#64748b', fontSize: 11 }} tickFormatter={(v: number) => `${v}%`} width={48} />
+                    <ReferenceLine yAxisId="pct" y={0} stroke="#475569" />
+                    <Tooltip
+                      cursor={{ fill: '#1e293b', opacity: 0.4 }}
+                      contentStyle={{ background: '#0f172a', border: '1px solid #334155', fontSize: 12 }}
+                      formatter={(v, name) => (name === 'End-of-year pool' ? [rupee(Number(v)), name] : [pct(Number(v), 1), name])}
+                    />
+                    <Legend wrapperStyle={{ fontSize: 12, color: '#94a3b8' }} />
+                    <Bar yAxisId="pool" dataKey="end" name="End-of-year pool" fill="#34d399" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                      {res.years.map((y) => (
+                        <Cell key={y.year} fill={y.growth < 0 ? '#fb7185' : '#34d399'} fillOpacity={0.55} />
+                      ))}
+                    </Bar>
+                    <Line yAxisId="pct" type="linear" dataKey="growth" name="Growth" stroke="#fbbf24" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+                    <Line yAxisId="pct" type="linear" dataKey="cagr" name="CAGR so far" stroke="#60a5fa" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">Bars: pool at year end (left axis; red = a losing year). Lines: that year’s growth and CAGR so far (right axis).</p>
+            </div>
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">
                 <thead className="bg-slate-900 text-left text-xs text-slate-400">
