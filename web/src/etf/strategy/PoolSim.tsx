@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadHistory, type HRow } from '../analysis/history';
-import { Bar, CartesianGrid, Cell, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
@@ -461,22 +461,34 @@ export default function PoolSim({ source, smart = false }: { source?: PoolSource
                     <YAxis yAxisId="pct" orientation="right" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickFormatter={(v: number) => `${v}%`} width={48} />
                     <ReferenceLine yAxisId="pct" y={0} stroke="var(--ink-4)" />
                     <Tooltip
-                      cursor={{ fill: 'var(--surface-2)', opacity: 0.6 }}
+                      cursor={{ stroke: 'var(--ink-4)' }}
                       contentStyle={{ fontSize: 12 }}
                       formatter={(v, name) => (name === 'End-of-year pool' ? [rupee(Number(v)), name] : [pct(Number(v), 1), name])}
                     />
                     <Legend wrapperStyle={{ fontSize: 12, color: 'var(--ink-2)' }} />
-                    <Bar yAxisId="pool" dataKey="end" name="End-of-year pool" fill="var(--g-500)" radius={[3, 3, 0, 0]} isAnimationActive={false}>
-                      {res.years.map((y) => (
-                        <Cell key={y.year} fill={y.growth < 0 ? 'var(--r-500)' : 'var(--g-500)'} fillOpacity={0.55} />
-                      ))}
-                    </Bar>
+                    <Line yAxisId="pool" type="linear" dataKey="end" name="End-of-year pool" stroke="var(--g-500)" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={false} />
                     <Line yAxisId="pct" type="linear" dataKey="growth" name="Growth" stroke="var(--a-500)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
                     <Line yAxisId="pct" type="linear" dataKey="cagr" name="CAGR so far" stroke="var(--s-500)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
-              <p className="mt-1 text-xs text-slate-500">Bars: pool at year end (left axis; red = a losing year). Lines: that year’s growth and CAGR so far (right axis).</p>
+              <p className="mt-1 text-xs text-slate-500">Solid green line: pool at year end (left axis). Other lines: that year’s growth and CAGR so far (right axis).</p>
+            </div>
+            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+              <div className="mb-2 text-xs font-medium text-slate-300">Month-end pool</div>
+              <div className="h-60 w-full">
+                <ResponsiveContainer>
+                  <LineChart data={res.months} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                    <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="month" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} minTickGap={24} />
+                    <YAxis tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickFormatter={(v: number) => `₹${compact(v)}`} width={70} domain={['auto', 'auto']} />
+                    <ReferenceLine y={cap} stroke="var(--ink-4)" strokeDasharray="4 3" />
+                    <Tooltip cursor={{ stroke: 'var(--ink-4)' }} contentStyle={{ fontSize: 12 }} formatter={(v) => [rupee(Number(v)), 'Month-end pool']} />
+                    <Line type="linear" dataKey="end" name="Month-end pool" stroke="var(--g-500)" strokeWidth={2} dot={false} isAnimationActive={false} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">Pool at the end of every month, open trades at cost. Dashed line: the starting pool.</p>
             </div>
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">

@@ -49,9 +49,17 @@ export interface YearRow {
   cagr: number;
 }
 
+/** Pool at the end of one calendar month (open trades at cost), for the month-by-month line. */
+export interface MonthRow {
+  /** `YYYY-MM` */
+  month: string;
+  end: number;
+}
+
 export interface SimResult {
   trades: Trade[];
   years: YearRow[];
+  months: MonthRow[];
   final: number;
   totalPct: number;
   taken: number;
@@ -352,6 +360,16 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
     prev = end;
   }
   const final = prev;
+  const months: MonthRow[] = [];
+  if (trades.length) {
+    const lastMonth = (lastData || new Date().toISOString().slice(0, 10)).slice(0, 7);
+    for (let y = first, m = Number(startDate.slice(5, 7)); ; m++) {
+      if (m > 12) { y++; m = 1; }
+      const key = `${y}-${String(m).padStart(2, '0')}`;
+      if (key > lastMonth) break;
+      months.push({ month: key, end: poolAt(`${key}-31`) });
+    }
+  }
 
   // Worst fall of the pool, open trades valued at each day's close.
   const closeOn = new Map<string, Map<string, number>>();
@@ -384,6 +402,7 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
   return {
     trades,
     years,
+    months,
     final,
     totalPct: (final / capital - 1) * 100,
     taken: taken.length,

@@ -28,6 +28,10 @@ A pill toggle (`role="group"`), opening on **Signals**. Results is mounted the f
 The target set is exactly +1% to +5% for both the Signals summary cards and the "Days to" columns, and for the Results target picker. A target counts as hit on the first day after the signal whose **daily high** reaches entry × (1 + X%).
 The list is `TARGETS` in `stRsiFlip.ts`. Import it; don't retype the numbers.
 
+## Rule: pool value is always a line chart, by year and by month
+
+Every chart of pool value is a **line**, never bars: one line of the pool at every year end and one line chart of the pool at every month end (`SimResult.months`, `MonthRow { month, end }` from `poolEngine.ts`). This covers every strategy's Results tab and any new chart of pool or capital over time. Don't add a bar chart for pool value.
+
 ## Rule: targets are always shown highest first
 
 On every screen, targets are listed in descending order: **+5%, +4%, +3%, +2%, +1%**. This covers summary cards, table column groups, "Days to" columns, target pickers, chips and any sentence that names the targets. The same applies to other target sets (momentum `+20%, +15%, +10%`; volume page `+4%, +3%, +2%`). The `TARGETS` arrays are stored in that order (`[5, 4, 3, 2, 1]`), so mapping over them gives the right order; never re-sort them ascending and never write a new target list in ascending order.
@@ -39,7 +43,7 @@ On every screen, targets are listed in descending order: **+5%, +4%, +3%, +2%, +
 4. **Selected-rule card** with its stat tiles.
 5. **<Instruments> traded**: Symbol · Sector · Trades taken · Closed at target · Other exits · Still open · Signals skipped · Money invested (total) · Avg days held · Profit / loss.
 6. **Exit conditions**: Exit · Condition · Trades · Avg days held · Avg return · Profit / loss.
-7. **Year-end pool and growth**: the chart (end-of-year pool bars; Growth and CAGR-so-far lines), then the table: Year · Signals · Trades taken · Skipped · Closed at target · Other exits · Start of year · End of year · Profit / loss · Growth · CAGR so far.
+7. **Year-end pool and growth**: the yearly chart (end-of-year pool as a line; Growth and CAGR-so-far lines), the **Month-end pool** line chart (pool at every month end, open trades at cost, dashed line at the starting pool), then the table: Year · Signals · Trades taken · Skipped · Closed at target · Other exits · Start of year · End of year · Profit / loss · Growth · CAGR so far.
 8. **Trade ledger** with a Buy-year filter: # · Buy date ↓/↑ · Symbol · Buy price · Pool before · Invested · % of pool · Outcome · Sell date · Exit condition · Days held · Return · Sell value · Profit / loss.
 
 ### 6. Data structures (reuse them, don't redefine them)
