@@ -169,7 +169,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   );
 }
 
-export type StrategyView = 'single' | 'scan' | 'flip' | 'starred';
+export type StrategyView = 'single' | 'scan' | 'flip' | 'starred' | 'smart';
 
 /**
  * The ETF strategy views. The sidebar picks the view; each one is mounted the first time it is shown and stays
@@ -209,6 +209,11 @@ export default function StrategyPage({ view, onOpenEtf }: { view: StrategyView; 
       {has('starred') && (
         <div hidden={view !== 'starred'}>
           <StarredFlip />
+        </div>
+      )}
+      {has('smart') && (
+        <div hidden={view !== 'smart'}>
+          <StarredFlip smart />
         </div>
       )}
     </div>

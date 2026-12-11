@@ -46,6 +46,7 @@ On every screen, targets are listed in descending order: **+5%, +4%, +3%, +2%, +
 - Per-symbol input: `SymbolData { symbol, rows: HRow[] }`, loaded through a `PoolSource { symbols, load(symbol), excluded? }`.
 - Signal engine output: `{ signals: FlipSignal[], summary: FlipSummary[] }`. A signal is `{ date, price, <indicators>, reach: Record<Target, Reach | null>, fwd10 }`, and `Reach` is `{ date, tradingDays, calendarDays }`.
 - Pool engine: `Sig`, `Filters`, `Trade`, `Outcome`, `YearRow`, `SimResult` and `simulate(sigs, rule, capital, target, alloc)` from `poolEngine.ts`. To add a new signal, make `collectSignals` (or a sibling of it) produce `Sig[]` from the new engine. Don't fork the simulator.
+- Class sizing (★ Starred ETFs · Smart): `simulate(…, alloc, classes?: ClassSizing)`. ETFs are graded in `smartClass.ts` by max trading days to +5% (First ≤ 100, Second 101–200, Third 201+ or never). With "All cash, split", each class with a signal that day takes its share % of the free cash (scaled down if the shares exceed 100%), split equally inside the class; a class with no signal leaves its share in cash. Reuse this for any class- or tier-sized strategy.
 - Simulation rules stay the same: buy at the signal-day close; free cash is split across that day's signals (a lone signal takes at most 50%) unless a per-trade % is set; proceeds return to the pool; no brokerage, tax or slippage; open trades are valued at cost.
 
 ### 7. Navigation

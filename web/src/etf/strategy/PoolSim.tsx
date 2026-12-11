@@ -3,7 +3,8 @@ import { loadHistory, type HRow } from '../analysis/history';
 import { Bar, CartesianGrid, Cell, ComposedChart, Legend, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { CLASSES, CLASS_TARGET, DEFAULT_SHARES, classify, type SmartClass } from './smartClass';
 import { tone } from './cells';
 import { TARGETS } from './stRsiFlip';
 import AllocPicker from './AllocPicker';
@@ -32,7 +33,8 @@ export interface PoolSource {
   excluded?: string[];
 }
 
-export default function PoolSim({ source }: { source?: PoolSource } = {}) {
+/** `smart`: the Smart page — ETFs are graded First / Second / Third Class and "All cash, split" sizes trades by class share. */
+export default function PoolSim({ source, smart = false }: { source?: PoolSource; smart?: boolean } = {}) {
   const etfs = useEtfList();
   const sectors = useSectors();
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
@@ -45,6 +47,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
   const [alloc, setAlloc] = useState(0);
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
+  const [shares, setShares] = useState<Record<SmartClass, number>>(DEFAULT_SHARES);
 
   const starred = useMemo(() => source?.symbols ?? etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs, source]);
   const key = starred.join(',');
@@ -83,11 +86,14 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
   const sigs = useMemo(() => applyFilters(baseSigs, filters, VOL_MIN), [baseSigs, filters]);
   const toggle = (s: string) => setExcluded((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n; });
   const cap = capital > 0 ? capital : 1_000_000;
-  const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc) })), [sigs, cap, target, alloc]);
+  const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
+  const clsOf = (sym: string): SmartClass => grades?.get(sym)?.cls ?? 3;
+  const sizing = useMemo<ClassSizing | undefined>(() => (grades && !alloc ? { classOf: (sym) => grades.get(sym)?.cls ?? 3, share: shares } : undefined), [grades, alloc, shares]);
+  const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc, sizing) })), [sigs, cap, target, alloc, sizing]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const filterRows = useMemo(
-    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f, VOL_MIN); return { f, res: simulate(kept, rule, cap, target, alloc), kept: kept.length }; }),
-    [tableSigs, rule, cap, target, alloc],
+    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f, VOL_MIN); return { f, res: simulate(kept, rule, cap, target, alloc, sizing), kept: kept.length }; }),
+    [tableSigs, rule, cap, target, alloc, sizing],
   );
   const toggleFilter = (k: keyof Filters) => setFilters((p) => ({ ...p, [k]: !p[k] }));
   const res = cur.res;
@@ -128,6 +134,26 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
     return [...m.entries()].map(([k, x]) => ({ kind: k, ...x }));
   }, [res]);
 
+  /** Smart page: trades, money and profit per class under the selected rule. */
+  const byClass = useMemo(() => {
+    if (!grades) return [];
+    return CLASSES.map((c) => {
+      const ts = res.trades.filter((t) => clsOf(t.symbol) === c.id);
+      const taken = ts.filter((t) => t.outcome !== 'skipped');
+      return {
+        ...c,
+        etfs: [...grades].filter(([sym, g]) => g.cls === c.id && !excluded.has(sym)).map(([sym]) => sym).sort(),
+        trades: taken.length,
+        targets: taken.filter((t) => t.outcome === 'target').length,
+        open: taken.filter((t) => t.outcome === 'open').length,
+        skipped: ts.length - taken.length,
+        invested: taken.reduce((a, t) => a + t.invested, 0),
+        pnl: taken.reduce((a, t) => a + (t.pnl ?? 0), 0),
+      };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grades, res, excluded]);
+
   const ledger = useMemo(() => {
     const l = res.trades.filter((t) => !year || t.date.startsWith(year));
     return newestFirst ? [...l].reverse() : l;
@@ -140,10 +166,10 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · pool simulation</h2>
+        <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · {smart ? 'Smart · ' : ''}pool simulation</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Every EMA 9/26 + RSI signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
-          <li>{alloc > 0 ? <>Each trade invests {alloc}% of the pool (free cash + open trades at cost) on the signal day. If the free cash cannot cover a full {alloc}% slice, the signal is skipped.</> : <>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</>}</li>
+          <li>{smart && !alloc ? <>On a signal day, each class with a signal takes its share of the free cash (First {shares[1]}% · Second {shares[2]}% · Third {shares[3]}%), split equally across that class&apos;s signals. If those shares add up to more than 100%, they are scaled down to fit; the share of a class with no signal stays in cash. If no cash is free, the signal is skipped.</> : alloc > 0 ? <>Each trade invests {alloc}% of the pool (free cash + open trades at cost) on the signal day. If the free cash cannot cover a full {alloc}% slice, the signal is skipped.</> : <>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</>}</li>
           <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
         </ol>
@@ -154,6 +180,18 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
         <div className="mt-3">
           <AllocPicker value={alloc} onChange={setAlloc} />
         </div>
+        {smart && (
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-slate-400">Share of the pool per class</span>
+            {CLASSES.map((c) => (
+              <label key={c.id} className="flex items-center gap-1.5 text-slate-300">
+                {c.name}
+                <input type="number" min={0} max={100} step={5} value={shares[c.id]} onChange={(e) => setShares((p) => ({ ...p, [c.id]: Math.min(100, Math.max(0, Number(e.target.value) || 0)) }))} className="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm text-slate-100 outline-none focus:border-accent" />%
+              </label>
+            ))}
+            <span className="text-xs text-slate-500">{alloc ? `Used with “All cash, split” only; now every trade takes ${alloc}% of the pool.` : `e.g. First 75% + Third 25%: a day with First and Third Class signals invests 75% / 25% of the free cash; a day with only a Third Class signal invests 25% and keeps 75% free.`}</span>
+          </div>
+        )}
       </section>
 
       <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
@@ -302,6 +340,44 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
               ))}
             </div>
           </section>
+
+          {smart && (
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-slate-100">Classes traded <span className="font-normal text-slate-500">· graded by max trading days to +{CLASS_TARGET}% over each ETF&apos;s full history</span></h3>
+              <div className="overflow-x-auto rounded-xl border border-slate-800">
+                <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                  <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                    <tr>
+                      <th className={th}>Class</th>
+                      <th className={th}>ETFs</th>
+                      <th className={`${th} text-right`}>Share</th>
+                      <th className={`${th} text-right`}>Trades taken</th>
+                      <th className={`${th} text-right`}>Closed at target</th>
+                      <th className={`${th} text-right`}>Still open</th>
+                      <th className={`${th} text-right`}>Signals skipped</th>
+                      <th className={`${th} text-right`}>Money invested (total)</th>
+                      <th className={`${th} text-right`}>Profit / loss</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {byClass.map((c) => (
+                      <tr key={c.id} className="border-t border-slate-800/70">
+                        <td className={`${td} text-slate-100`}>{c.name} <span className="text-slate-500">({c.range})</span></td>
+                        <td className={`${td} whitespace-normal text-slate-400`}>{c.etfs.join(', ') || '–'}</td>
+                        <td className={`${td} text-right text-slate-300`}>{alloc ? '–' : `${shares[c.id]}%`}</td>
+                        <td className={`${td} text-right text-slate-300`}>{c.trades}</td>
+                        <td className={`${td} text-right text-emerald-400`}>{c.targets}</td>
+                        <td className={`${td} text-right text-slate-400`}>{c.open}</td>
+                        <td className={`${td} text-right text-slate-400`}>{c.skipped}</td>
+                        <td className={`${td} text-right text-slate-300`}>{rupee(c.invested)}</td>
+                        <td className={`${td} text-right font-medium ${tone(c.pnl)}`}>{delta(c.pnl)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
 
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-100">ETFs traded <span className="font-normal text-slate-500">· {traded.length} ETFs{excluded.size ? ` (excluded: ${[...excluded].sort().join(', ')})` : ''}</span></h3>

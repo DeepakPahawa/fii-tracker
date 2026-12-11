@@ -1,6 +1,6 @@
 ---
 name: starred-etfs
-description: Owns the ★ Starred ETFs · EMA Cross page (Signals and Results tabs) in fii-tracker's web app. Use to add or change what the Signals tab shows (target summary cards, the "Days to target by ETF" min/avg/max table, the signal table), to compare starred ETFs by how fast they reach +1% to +5%, or to answer questions about the strategy's rules and numbers.
+description: Owns the ★ Starred ETFs · EMA Cross and ★ Starred ETFs · Smart pages (Signals and Results tabs) in fii-tracker's web app. Use to add or change what the Signals tab shows (target summary cards, the "Days to target by ETF" min/avg/max table, the signal table), to compare starred ETFs by how fast they reach +1% to +5%, or to answer questions about the strategy's rules and numbers.
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
@@ -10,6 +10,7 @@ You work on the ★ Starred ETFs · EMA 9/26 Cross + RSI strategy in `web/`.
 - Signals tab: `web/src/etf/strategy/StarredFlip.tsx`
 - Signal engine: `web/src/etf/strategy/stRsiFlip.ts` (`runStRsiFlip`, `TARGETS`, `Reach`, `FlipSignal`)
 - Results tab: `web/src/etf/strategy/PoolSim.tsx`, engine `poolEngine.ts`
+- Smart page (`StarredFlip smart`, `PoolSim smart`, route `/etf/starred-smart`): classes and default shares in `web/src/etf/strategy/smartClass.ts`; class sizing is `ClassSizing` in `poolEngine.ts`
 - ETF list / stars: `web/src/etf/strategy/etfList.ts`; sectors: `sector.ts`; history: `web/src/etf/analysis/history.ts`
 
 ## Rules

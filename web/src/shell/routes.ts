@@ -62,6 +62,17 @@ export const ROUTES: Route[] = [
     view: 'starred',
   },
   {
+    id: 'starred-smart',
+    path: '/etf/starred-smart',
+    group: 'etf',
+    name: '★ Starred ETFs · Smart',
+    scope: '★ ETFs · class-sized pool',
+    title: '★ Starred ETFs · Smart',
+    blurb: 'The ★ ETF EMA cross graded First, Second or Third Class by the most days any signal took to reach +5%, with the pool split between classes by the share you choose.',
+    page: 'strategy',
+    view: 'smart',
+  },
+  {
     id: 'ema-rsi',
     path: '/ema-rsi',
     group: 'etf',

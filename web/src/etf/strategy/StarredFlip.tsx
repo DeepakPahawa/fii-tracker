@@ -5,6 +5,7 @@ import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach, type Targe
 import { STARRED, useEtfList } from './etfList';
 import { useSectors } from './sector';
 import PoolSim from './PoolSim';
+import { CLASSES, CLASS_TARGET, classify, className, type SmartClass } from './smartClass';
 
 interface Row extends FlipSignal {
   symbol: string;
@@ -30,8 +31,9 @@ const cell = (r: Reach | null) =>
     <span className="text-slate-600">not reached</span>
   );
 
-/** EMA 9/26 cross + RSI strategy run over every starred ETF; one row per (date, ETF) signal. */
-export default function StarredFlip() {
+/** EMA 9/26 cross + RSI strategy run over every starred ETF; one row per (date, ETF) signal.
+ * `smart`: the Smart page — also grades each ETF First / Second / Third Class by its max days to +5%. */
+export default function StarredFlip({ smart = false }: { smart?: boolean } = {}) {
   const etfs = useEtfList();
   const sectors = useSectors();
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
@@ -72,6 +74,12 @@ export default function StarredFlip() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
+  const clsCell = (sym: string) => {
+    const c: SmartClass | undefined = grades?.get(sym)?.cls;
+    return c ? <span className={c === 1 ? 'text-emerald-400' : c === 2 ? 'text-amber-300' : 'text-rose-400'}>{className(c)}</span> : '–';
+  };
 
   const rows = useMemo(() => {
     if (state.s !== 'done') return [];
@@ -121,9 +129,10 @@ export default function StarredFlip() {
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <h2 className="text-lg font-semibold text-slate-100">Starred ETFs · EMA 9/26 Cross + RSI</h2>
+        <h2 className="text-lg font-semibold text-slate-100">Starred ETFs · {smart ? 'Smart' : 'EMA 9/26 Cross + RSI'}</h2>
         <p className="mt-2 text-sm text-slate-400">
           Runs the strategy on every ★ ETF: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}. Entry is that day&apos;s close; then days until a daily high reaches +5%, +4%, +3%, +2% and +1%.
+          {smart && <> Each ETF is graded by the slowest of its signals to reach +{CLASS_TARGET}%: First Class ≤ 100 trading days, Second Class 101–200, Third Class 201+ (or never reached). Results sizes each trade by its class&apos;s share of the pool.</>}
         </p>
       </section>
 
@@ -146,7 +155,7 @@ export default function StarredFlip() {
 
       {resultsOpened && (
         <div hidden={view !== 'results'}>
-          <PoolSim />
+          <PoolSim smart={smart} />
         </div>
       )}
 
@@ -184,6 +193,33 @@ export default function StarredFlip() {
 
           <p className="text-xs text-slate-500">“not reached” means the daily high never got that far before the data ends (recent signals may still get there).</p>
 
+          {grades && (
+            <section className="space-y-2">
+              <h3 className="text-sm font-semibold text-slate-200">Classes by max days to +{CLASS_TARGET}%</h3>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                {CLASSES.map((c) => {
+                  const list = [...grades].filter(([, g]) => g.cls === c.id).sort((a, b) => (a[1].max ?? Infinity) - (b[1].max ?? Infinity) || a[0].localeCompare(b[0]));
+                  return (
+                    <div key={c.id} className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
+                      <div className="text-xs text-slate-500">{c.range}</div>
+                      <div className={`mt-1 text-lg font-semibold ${c.id === 1 ? 'text-emerald-400' : c.id === 2 ? 'text-amber-300' : 'text-rose-400'}`}>{c.name} · {list.length} ETFs</div>
+                      <ul className="mt-2 space-y-0.5 text-xs">
+                        {list.map(([sym, g]) => (
+                          <li key={sym} className="flex justify-between gap-2">
+                            <button type="button" onClick={() => setOnly(only === sym ? '' : sym)} className="text-emerald-300 hover:text-slate-100"><span className="mr-1 text-amber-400">★</span>{sym}</button>
+                            <span className="text-slate-400">{g.max != null ? `max ${g.max}d` : 'never reached'} · {g.hits}/{g.signals} hit</span>
+                          </li>
+                        ))}
+                        {!list.length && <li className="text-slate-600">–</li>}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-slate-500">Graded on each ETF&apos;s full history, so the grade uses hindsight: a backtest trade is sized by a class that later signals helped decide.</p>
+            </section>
+          )}
+
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-200">Days to target by ETF</h3>
             <p className="text-xs text-slate-500">
@@ -197,6 +233,7 @@ export default function StarredFlip() {
                       <button type="button" aria-pressed={!sortBy} onClick={() => setSortBy(null)} className="hover:text-slate-100">ETF</button>
                     </th>
                     <th rowSpan={2} className="px-2 py-2 sm:px-3">Sector</th>
+                    {smart && <th rowSpan={2} className="px-2 py-2 sm:px-3">Class</th>}
                     <th rowSpan={2} className="px-2 py-2 text-right sm:px-3">Signals</th>
                     {TARGETS.map((t) => (
                       <th key={t} colSpan={4} className="border-l border-slate-700 px-2 pt-2 text-center sm:px-3">+{t}%</th>
@@ -209,6 +246,7 @@ export default function StarredFlip() {
                     <tr key={e.symbol} onClick={() => setOnly(only === e.symbol ? '' : e.symbol)} className={`cursor-pointer border-t border-slate-800/70 hover:bg-slate-900/50 ${only === e.symbol ? 'bg-slate-900/70' : ''}`}>
                       <td className="px-2 py-1.5 font-medium text-emerald-300 sm:px-3"><span className="mr-1 text-amber-400">★</span>{e.symbol}</td>
                       <td className="px-2 py-1.5 text-slate-400 sm:px-3">{sectors?.get(e.symbol)?.sector ?? '–'}</td>
+                      {smart && <td className="px-2 py-1.5 sm:px-3">{clsCell(e.symbol)}</td>}
                       <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{e.signals}</td>
                       {TARGETS.map((t) => {
                         const st = e.stats[t];
@@ -235,6 +273,7 @@ export default function StarredFlip() {
                   </th>
                   <th className="px-2 py-2 sm:px-3">ETF</th>
                   <th className="px-2 py-2 sm:px-3">Sector</th>
+                  {smart && <th className="px-2 py-2 sm:px-3">Class</th>}
                   <th className="px-2 py-2 text-right sm:px-3">Close</th>
                   <th className="px-2 py-2 text-right sm:px-3">RSI</th>
                   {TARGETS.map((t) => (
@@ -248,6 +287,7 @@ export default function StarredFlip() {
                     <td className="px-2 py-1.5 text-slate-100 sm:px-3">{r.date}</td>
                     <td className="px-2 py-1.5 font-medium text-emerald-300 sm:px-3"><span className="mr-1 text-amber-400">★</span>{r.symbol}</td>
                     <td className="px-2 py-1.5 text-slate-400 sm:px-3">{sectors?.get(r.symbol)?.sector ?? '–'}</td>
+                    {smart && <td className="px-2 py-1.5 sm:px-3">{clsCell(r.symbol)}</td>}
                     <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{inr(r.price)}</td>
                     <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{r.rsi.toFixed(1)}</td>
                     {TARGETS.map((t) => (
