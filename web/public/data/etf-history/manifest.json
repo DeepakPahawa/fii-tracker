@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-11T19:43:32.169Z",
+  "fetchedAt": "2026-12-11T20:05:02.668Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
@@ -1398,16 +1398,16 @@
     "MONIFTY500": {
       "scheme": "Motilal Oswal Nifty 500 ETF",
       "schemeCode": 152106,
-      "dailyRows": 770,
-      "weeklyRows": 165,
+      "dailyRows": 779,
+      "weeklyRows": 167,
       "from": "2023-10-06",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 778,
-      "navDays": 776
+      "yahooDays": 787,
+      "navDays": 785
     },
     "HEALTHY": {
       "scheme": "Aditya Birla Sun Life Nifty Healthcare ETF",
@@ -2396,10 +2396,10 @@
     "QUAL30IETF": {
       "scheme": "ICICI Prudential Nifty 200 Quality 30 ETF",
       "schemeCode": 151907,
-      "dailyRows": 805,
-      "weeklyRows": 173,
+      "dailyRows": 814,
+      "weeklyRows": 175,
       "from": "2023-08-10",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -2409,36 +2409,36 @@
           }
         ]
       },
-      "yahooDays": 808,
-      "navDays": 816
+      "yahooDays": 818,
+      "navDays": 825
     },
     "ALPHAETF": {
       "scheme": "Mirae Asset Nifty 200 Alpha 30 ETF",
       "schemeCode": 152134,
-      "dailyRows": 423,
-      "weeklyRows": 91,
+      "dailyRows": 432,
+      "weeklyRows": 93,
       "from": "2025-03-03",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 426,
-      "navDays": 765
+      "yahooDays": 435,
+      "navDays": 774
     },
     "COMMOIETF": {
       "scheme": "ICICI Prudential Nifty Commodities ETF",
       "schemeCode": 151207,
-      "dailyRows": 723,
-      "weeklyRows": 155,
+      "dailyRows": 732,
+      "weeklyRows": 157,
       "from": "2023-12-12",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 726,
-      "navDays": 975
+      "yahooDays": 736,
+      "navDays": 984
     },
     "MOMOMENTUM": {
       "scheme": "Motilal Oswal Nifty 200 Momentum 30 ETF",
