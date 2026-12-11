@@ -454,7 +454,7 @@ export default function PoolSim({ source, smart = false }: { source?: PoolSource
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
               <div className="h-72 w-full">
                 <ResponsiveContainer>
-                  <ComposedChart data={res.years.map((y) => ({ year: String(y.year), end: y.end, growth: y.growth, cagr: y.cagr }))} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+                  <ComposedChart data={res.years.map((y) => ({ year: String(y.year), end: y.end, cagr: y.cagr }))} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
                     <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="year" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} />
                     <YAxis yAxisId="pool" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickFormatter={(v: number) => `₹${compact(v)}`} width={70} />
@@ -467,12 +467,11 @@ export default function PoolSim({ source, smart = false }: { source?: PoolSource
                     />
                     <Legend wrapperStyle={{ fontSize: 12, color: 'var(--ink-2)' }} />
                     <Line yAxisId="pool" type="linear" dataKey="end" name="End-of-year pool" stroke="var(--g-500)" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={false} />
-                    <Line yAxisId="pct" type="linear" dataKey="growth" name="Growth" stroke="var(--a-500)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
                     <Line yAxisId="pct" type="linear" dataKey="cagr" name="CAGR so far" stroke="var(--s-500)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
-              <p className="mt-1 text-xs text-slate-500">Solid green line: pool at year end (left axis). Other lines: that year’s growth and CAGR so far (right axis).</p>
+              <p className="mt-1 text-xs text-slate-500">Solid green line: pool at year end (left axis). Dashed line: CAGR so far (right axis).</p>
             </div>
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
               <div className="mb-2 text-xs font-medium text-slate-300">Month-end pool</div>

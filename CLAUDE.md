@@ -43,7 +43,7 @@ On every screen, targets are listed in descending order: **+5%, +4%, +3%, +2%, +
 4. **Selected-rule card** with its stat tiles.
 5. **<Instruments> traded**: Symbol · Sector · Trades taken · Closed at target · Other exits · Still open · Signals skipped · Money invested (total) · Avg days held · Profit / loss.
 6. **Exit conditions**: Exit · Condition · Trades · Avg days held · Avg return · Profit / loss.
-7. **Year-end pool and growth**: the yearly chart (end-of-year pool as a line; Growth and CAGR-so-far lines), the **Month-end pool** line chart (pool at every month end, open trades at cost, dashed line at the starting pool), then the table: Year · Signals · Trades taken · Skipped · Closed at target · Other exits · Start of year · End of year · Profit / loss · Growth · CAGR so far.
+7. **Year-end pool and growth**: the yearly chart (end-of-year pool as a line and a CAGR-so-far line; no Growth line, growth stays in the table), the **Month-end pool** line chart (pool at every month end, open trades at cost, dashed line at the starting pool), then the table: Year · Signals · Trades taken · Skipped · Closed at target · Other exits · Start of year · End of year · Profit / loss · Growth · CAGR so far.
 8. **Trade ledger** with a Buy-year filter: # · Buy date ↓/↑ · Symbol · Buy price · Pool before · Invested · % of pool · Outcome · Sell date · Exit condition · Days held · Return · Sell value · Profit / loss.
 
 ### 6. Data structures (reuse them, don't redefine them)
