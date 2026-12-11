@@ -19,9 +19,10 @@ A pill toggle (`role="group"`), opening on **Signals**. Results is mounted the f
 
 ### 3. Signals tab
 1. **Instrument picker**: "All N <group>" plus one option per symbol, then the text `{signals} signals on {dates} dates` and any symbols that failed to load.
-2. **Target summary cards**, one per target: `+X% target`, `hit/total reached (rate%)`, `avg Nd · median Nd`.
+2. **Target summary cards**, one per target: `+X% target`, `hit/total reached (rate%)`, `avg Nd · median Nd`, `min Nd · max Nd`.
 3. The note: “not reached” means the daily high never got that far before the data ends.
-4. **Signal table**, one row per (date, symbol): `Signal date ↓/↑` (sortable) · symbol · `Sector` · `Close` · indicator column(s) (e.g. `RSI`) · `Days to +X%` for every target, shown as `Nd (M cal)` or `not reached`. Put a heavier border between date groups.
+4. **Days to target by <instrument>**: one row per symbol over all its signals: symbol · `Sector` · `Signals`, then for every target a `+X%` group of `Hit` (`hit/total (rate%)`) · `Min` · `Avg` · `Max` trading days (over signals that reached it, `–` if none). Sortable by any of those columns; clicking a symbol filters the signal table to it.
+5. **Signal table**, one row per (date, symbol): `Signal date ↓/↑` (sortable) · symbol · `Sector` · `Close` · indicator column(s) (e.g. `RSI`) · `Days to +X%` for every target, shown as `Nd (M cal)` or `not reached`. Put a heavier border between date groups.
 
 ### 4. Targets: +1% to +5%
 The target set is exactly `[1, 2, 3, 4, 5]` (%) for both the Signals summary cards and the "Days to" columns, and for the Results target picker. A target counts as hit on the first day after the signal whose **daily high** reaches entry × (1 + X%).
