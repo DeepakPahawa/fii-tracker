@@ -2,7 +2,6 @@
 // current pool. Proceeds go back into the pool, so later trades compound. Exit rules are interchangeable.
 import type { HRow } from '../analysis/history';
 import { ema, runStRsiFlip } from './stRsiFlip';
-import { VO_DEFAULT_LIMIT, volumeOscillator } from './volumeOsc';
 
 export type RuleId = 'hold' | 'holdExcl' | 'time15' | 'sl2' | 'ema' | 'targetEma';
 
@@ -33,8 +32,6 @@ export interface Trade {
   pnl?: number;
   /** Why the trade sold (or why it has not). */
   condition?: string;
-  /** Volume Oscillator (5/10, %) on the buy day. */
-  vo: number | null;
 }
 
 export interface YearRow {
@@ -87,8 +84,6 @@ export interface Sig {
   adx: number | null;
   /** Signal-day volume ÷ the average of the 20 days before it; null when volume is missing (zero) around the signal. */
   relVol: number | null;
-  /** Volume Oscillator (5/10, %) on the signal day; null with no volume. */
-  vo: number | null;
 }
 
 export const STOP = 0.02;
@@ -126,8 +121,6 @@ export interface Filters {
   adx: boolean;
   /** Signal-day volume is at least VOL_MIN × its 20-day average. */
   volume: boolean;
-  /** Volume Oscillator on the signal day is above +limit (a volume surge). */
-  vo: boolean;
 }
 
 export const MARKET = 'NIFTYBEES';
@@ -137,10 +130,10 @@ export const ADX_MIN = 20;
 export const VOL_DAYS = 20;
 export const VOL_MIN = 1.5;
 
-export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false, volume: false, vo: false };
+export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false, volume: false };
 
 export const filterLabel = (f: Filters): string => {
-  const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX', f.volume && 'Volume', f.vo && 'VO surge'].filter(Boolean);
+  const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX', f.volume && 'Volume'].filter(Boolean);
   return parts.length ? parts.join(' + ') : 'EMA + RSI only (no filter)';
 };
 
@@ -148,17 +141,14 @@ export const filterLabel = (f: Filters): string => {
 const bits = (m: number) => [m & 1, m & 2, m & 4, m & 8].filter(Boolean).length;
 export const FILTER_COMBOS: Filters[] = Array.from({ length: 16 }, (_, m) => m)
   .sort((a, b) => bits(a) - bits(b) || a - b)
-  .map((m) => ({ regime: !!(m & 1), trend: !!(m & 2), adx: !!(m & 4), volume: !!(m & 8), vo: false }))
-  // The Volume Oscillator filter on its own and on top of each single filter (a full 32-row grid would be unreadable).
-  .concat([{ ...NO_FILTERS, vo: true }, { ...NO_FILTERS, regime: true, vo: true }, { ...NO_FILTERS, trend: true, vo: true }, { ...NO_FILTERS, adx: true, vo: true }]);
+  .map((m) => ({ regime: !!(m & 1), trend: !!(m & 2), adx: !!(m & 4), volume: !!(m & 8) }));
 
-export const sameFilters = (a: Filters, b: Filters) => a.regime === b.regime && a.trend === b.trend && a.adx === b.adx && a.volume === b.volume && a.vo === b.vo;
+export const sameFilters = (a: Filters, b: Filters) => a.regime === b.regime && a.trend === b.trend && a.adx === b.adx && a.volume === b.volume;
 
-export const passes = (s: Sig, f: Filters, volMin = VOL_MIN, voLimit = VO_DEFAULT_LIMIT) =>
-  (!f.vo || (s.vo != null && s.vo > voLimit)) &&
+export const passes = (s: Sig, f: Filters, volMin = VOL_MIN) =>
   (!f.regime || s.regimeOk === true) && (!f.trend || s.trendOk === true) && (!f.adx || (s.adx != null && s.adx > ADX_MIN)) && (!f.volume || (s.relVol != null && s.relVol >= volMin));
 
-export const applyFilters = (sigs: Sig[], f: Filters, volMin = VOL_MIN, voLimit = VO_DEFAULT_LIMIT) => sigs.filter((s) => passes(s, f, volMin, voLimit));
+export const applyFilters = (sigs: Sig[], f: Filters, volMin = VOL_MIN) => sigs.filter((s) => passes(s, f, volMin));
 
 /** Signal-day volume relative to the previous 20 days; null when the day or most of the window has no volume. */
 export function relVolume(rows: HRow[], i: number): number | null {
@@ -251,7 +241,6 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data): Si
     const slow = ema(rows, 26);
     const own = sma(rows, TREND_DAYS);
     const dmi = adx(rows, ADX_DAYS);
-    const vos = volumeOscillator(rows);
     for (const sg of runStRsiFlip(rows).signals) {
       const i = at.get(sg.date);
       if (i == null) continue;
@@ -262,7 +251,6 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data): Si
         trendOk: own[i] != null ? rows[i].c > own[i]! : null,
         adx: dmi[i],
         relVol: relVolume(rows, i),
-        vo: vos[i],
       });
     }
   }
@@ -312,7 +300,7 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
     for (const { s, x } of day) {
       const each = alloc > 0 ? (cash + 0.005 >= slice && slice >= 1 ? Math.min(slice, cash) : 0) : split;
       const price = s.rows[s.i].c;
-      const base = { date: s.date, symbol: s.symbol, price, poolBefore, vo: s.vo };
+      const base = { date: s.date, symbol: s.symbol, price, poolBefore };
       if (!each) {
         trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped', condition: exitCondition('skipped', target) });
         continue;

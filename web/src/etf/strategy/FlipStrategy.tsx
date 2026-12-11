@@ -4,7 +4,6 @@ import { inr } from '../format';
 import { RSI_MIN, runStRsiFlip, TARGETS, type FlipOutcome, type Reach } from './stRsiFlip';
 import EtfSelect from './EtfSelect';
 import type { HRow } from '../analysis/history';
-import { VoBadge, VoBucketTable, VoReactionPanel } from './VoPanels';
 
 type Run = { state: 'idle' } | { state: 'running' } | { state: 'error'; message: string } | { state: 'done'; symbol: string; from: string; to: string; out: FlipOutcome; rows: HRow[] };
 
@@ -84,7 +83,6 @@ export default function FlipStrategy() {
                       <th className="px-2 py-2 text-right sm:px-3">EMA 9</th>
                       <th className="px-2 py-2 text-right sm:px-3">EMA 26</th>
                       <th className="px-2 py-2 text-right sm:px-3">RSI</th>
-                      <th className="px-2 py-2 text-right sm:px-3">VO (5/10)</th>
                       {TARGETS.map((t) => (
                         <th key={t} className="px-2 py-2 text-right sm:px-3">Days to +{t}%</th>
                       ))}
@@ -98,7 +96,6 @@ export default function FlipStrategy() {
                         <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{inr(s.ema9)}</td>
                         <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{inr(s.ema26)}</td>
                         <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{s.rsi.toFixed(1)}</td>
-                        <td className="px-2 py-1.5 text-right sm:px-3"><VoBadge vo={s.vo} /></td>
                         {TARGETS.map((t) => (
                           <td key={t} className="px-2 py-1.5 text-right sm:px-3">{cell(s.reach[t])}</td>
                         ))}
@@ -107,16 +104,8 @@ export default function FlipStrategy() {
                   </tbody>
                 </table>
               </div>
-              <VoBucketTable
-                title={<>Signals by Volume Oscillator <span className="font-normal text-slate-500">· {run.symbol}</span></>}
-                items={run.out.signals.map((x) => ({ vo: x.vo, ret: x.fwd10, hit: x.reach[2] != null }))}
-                retLabel="10-day return"
-                hitLabel="Reached +2%"
-                note="“10-day return” is close-to-close, 10 trading days after the signal."
-              />
             </>
           )}
-          <VoReactionPanel rows={run.rows} symbol={run.symbol} />
         </>
       )}
     </div>

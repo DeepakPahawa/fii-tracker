@@ -6,7 +6,6 @@ import { hitCell, HoverTip, navTitle, RsiBadge, stGap, tone } from './cells';
 import { multiSort, promote, type SortLevel } from './sortLevels';
 import { useSectors } from './sector';
 import { starred } from './etfList';
-import { VoBadge, VoLimitPicker } from './VoPanels';
 
 interface Loaded {
   symbol: string;
@@ -14,7 +13,7 @@ interface Loaded {
   out: StrategyOutcome;
 }
 type State = { phase: 'loading'; done: number; total: number } | { phase: 'error'; message: string } | { phase: 'ready'; etfs: Loaded[]; failed: number };
-type SortKey = 'ret' | 'sym' | 'sec' | 'st' | 'rsi' | 'vo';
+type SortKey = 'ret' | 'sym' | 'sec' | 'st' | 'rsi';
 
 const CONCURRENCY = 8;
 
@@ -79,7 +78,7 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
       if (q && (!sectorFilter || sectors?.get(etf.symbol)?.sector === sectorFilter)) r.push({ etf, q });
     }
     return multiSort(r, [{ key: 'ret', desc: true }, ...levels], (x, k) =>
-      k === 'ret' ? x.q.pct : k === 'st' ? stGap(x.q.exit, x.q.trend) : k === 'rsi' ? x.q.rsi : k === 'vo' ? x.q.vo : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
+      k === 'ret' ? x.q.pct : k === 'st' ? stGap(x.q.exit, x.q.trend) : k === 'rsi' ? x.q.rsi : k === 'sec' ? sectors?.get(x.etf.symbol)?.sector ?? '' : x.etf.symbol,
     );
   }, [state, selected, levels, sectorFilter, sectors]);
 
@@ -154,10 +153,8 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
       </div>
       <p className="text-xs text-slate-500">
         Entry = close before the quarter starts, exit = close of its last trading day{inProgress ? ' (this quarter is still in progress, so exit is the latest close)' : ''}. Days to +X%, Supertrend and RSI (14; Bullish at 50 or above, Bearish below) are measured from the exit close, as on the single-ETF view.
-        {' '}VO is the Volume Oscillator (EMA 5 − EMA 10 of volume, as % of EMA 10) on the exit day: ▲ above the limit is a volume surge, ▼ below the negative limit a dry-up. Click an ETF to see how its price has reacted to past VO breaches.
         {state.failed > 0 && ` ${state.failed} ETF(s) skipped (no usable history).`}
       </p>
-      <VoLimitPicker />
 
       <div className="overflow-x-auto rounded-xl border border-slate-800">
         <table className="w-full whitespace-nowrap text-xs sm:text-sm">
@@ -171,7 +168,6 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
               <th className="px-2 py-2 text-right sm:px-3">{sortBtn('ret', 'Return')}</th>
               <th className="px-2 py-2 sm:px-3">{sortBtn('st', 'Supertrend (Daily)')}</th>
               <th className="px-2 py-2 sm:px-3">{sortBtn('rsi', 'RSI (Daily, 14)')}</th>
-              <th className="px-2 py-2 text-right sm:px-3">{sortBtn('vo', 'VO (5/10)')}</th>
               {TARGETS.map((t) => (
                 <th key={t} className="px-2 py-2 text-right sm:px-3">Days to +{t}%</th>
               ))}
@@ -196,7 +192,6 @@ export default function QuarterScan({ onOpenEtf }: { onOpenEtf: (symbol: string)
                   )}
                 </td>
                 <td className="px-2 py-1.5 sm:px-3"><RsiBadge rsi={q.rsi} /></td>
-                <td className="px-2 py-1.5 text-right sm:px-3"><VoBadge vo={q.vo} /></td>
                 {TARGETS.map((t) => (
                   <td key={t} className="px-2 py-1.5 text-right sm:px-3">{hitCell(q.hits[t])}</td>
                 ))}

@@ -1,7 +1,6 @@
 // ETF Momentum Strategy, step 1: profit / loss of every rolling 3-month quarter.
 // A quarter is ANY three consecutive calendar months (Sep-Oct-Nov, Aug-Sep-Oct, ...), so there are 12 per year.
 import type { HRow } from '../analysis/history';
-import { volumeOscillator } from './volumeOsc';
 
 export const TARGETS = [10, 15, 20] as const;
 export type Target = (typeof TARGETS)[number];
@@ -48,8 +47,6 @@ export interface QuarterResult {
   trend: SupertrendPoint | null;
   /** Daily RSI (14, Wilder) on the exit date; null during the warm-up. Bullish at 50 or above, bearish below. */
   rsi: number | null;
-  /** Volume Oscillator (5/10, %) on the exit date; null during the warm-up or with no volume. */
-  vo: number | null;
   /** Buying at this quarter's exit close: first day the daily high reached +10/15/20%, or null if not (yet) reached. */
   hits: Record<Target, Hit | null>;
 }
@@ -92,7 +89,6 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
 
   const st = supertrend(rows);
   const rs = rsiSeries(rows);
-  const vos = volumeOscillator(rows);
   const quarters: QuarterResult[] = [];
   for (let s = firstMonth + 1; s + 2 <= lastMonth; s++) {
     const entryRow = lastOfMonth.get(s - 1) ?? findBefore(rows, s);
@@ -113,7 +109,6 @@ export function runEtfMomentumStrategy(rows: HRow[]): StrategyOutcome | null {
       exitNav: navOf(exitRow),
       trend: st[lastIdx.get(s + 2)!],
       rsi: rs[lastIdx.get(s + 2)!],
-      vo: vos[lastIdx.get(s + 2)!],
       hits: timeToTargets(rows, lastIdx.get(s + 2)!),
     });
   }
