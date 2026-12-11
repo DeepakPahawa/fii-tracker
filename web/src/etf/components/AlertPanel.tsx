@@ -3,7 +3,7 @@ import type { AlertSettings } from '../types';
 const num = (v: string, fallback: number) => (Number.isFinite(parseFloat(v)) ? Math.max(0, parseFloat(v)) : fallback);
 
 export function AlertPanel({ settings, onChange }: { settings: AlertSettings; onChange: (s: AlertSettings) => void }) {
-  const field = 'w-16 rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-right tabular-nums text-slate-100 outline-none focus:border-emerald-500';
+  const field = 'w-16 rounded-md border border-slate-700 bg-slate-950 px-2 py-1 text-right tabular-nums text-slate-100 outline-none focus:border-accent';
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 text-sm text-slate-300">
       <label className="flex items-center gap-2 font-medium">

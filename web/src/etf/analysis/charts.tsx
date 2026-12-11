@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { histogram, regression, zoneOf, type HRow } from './history';
 import { signed } from '../format';
 
-export const C = { price: '#38bdf8', nav: '#fbbf24', up: '#34d399', down: '#fb7185', mid: '#64748b', grid: '#1e293b', text: '#94a3b8', ink: '#e2e8f0' };
+export const C = { price: 'var(--s-500)', nav: 'var(--a-500)', up: 'var(--g-500)', down: 'var(--r-500)', mid: 'var(--ink-4)', grid: 'var(--chart-grid)', text: 'var(--chart-axis)', ink: 'var(--ink)' };
 const M = { l: 56, r: 12, t: 10, b: 24 };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -54,7 +54,7 @@ function makeFrame(rows: HRow[], W: number, H: number, lo: number, hi: number, f
   const els: ReactNode[] = ticks.map((t) => (
     <g key={`y${t}`}>
       <line x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} stroke={C.grid} />
-      <text x={M.l - 8} y={y(t) + 4} textAnchor="end" fill={C.text} fontSize="11" fontFamily="ui-monospace,monospace">{fmtY ? fmtY(t) : num(t, dec)}</text>
+      <text x={M.l - 8} y={y(t) + 4} textAnchor="end" fill={C.text} fontSize="11" fontFamily="inherit">{fmtY ? fmtY(t) : num(t, dec)}</text>
     </g>
   ));
   // x ticks: years for long views, months for short ones
@@ -75,7 +75,7 @@ function makeFrame(rows: HRow[], W: number, H: number, lo: number, hi: number, f
       els.push(
         <g key={`x${i}`}>
           <line x1={xx} x2={xx} y1={M.t} y2={H - M.b} stroke={C.grid} opacity="0.6" />
-          <text x={xx} y={H - 6} textAnchor="middle" fill={C.text} fontSize="11" fontFamily="ui-monospace,monospace">{label}</text>
+          <text x={xx} y={H - 6} textAnchor="middle" fill={C.text} fontSize="11" fontFamily="inherit">{label}</text>
         </g>,
       );
     }
@@ -196,11 +196,11 @@ export function PremiumHistogram({ rows }: { rows: HRow[] }) {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} stroke={C.grid} />
-            <text x={M.l - 8} y={y(t) + 4} textAnchor="end" fill={C.text} fontSize="11" fontFamily="ui-monospace,monospace">{t}</text>
+            <text x={M.l - 8} y={y(t) + 4} textAnchor="end" fill={C.text} fontSize="11" fontFamily="inherit">{t}</text>
           </g>
         ))}
         {[-1, -0.5, 0, 0.5, 1].map((v) => (
-          <text key={v} x={M.l + ((v + h.LIM) / (2 * h.LIM)) * pw} y={H - 6} textAnchor="middle" fill={C.text} fontSize="11" fontFamily="ui-monospace,monospace">{signed(v, 1)}%</text>
+          <text key={v} x={M.l + ((v + h.LIM) / (2 * h.LIM)) * pw} y={H - 6} textAnchor="middle" fill={C.text} fontSize="11" fontFamily="inherit">{signed(v, 1)}%</text>
         ))}
         {h.counts.map((c, i) => {
           const lo = -h.LIM + i * h.B;
@@ -236,13 +236,13 @@ export function ReturnScatter({ rows }: { rows: HRow[] }) {
         {marks.map((v) => (
           <g key={v}>
             <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} stroke={C.grid} />
-            <text x={M.l - 8} y={y(v) + 4} textAnchor="end" fill={C.text} fontSize="11" fontFamily="ui-monospace,monospace">{signed(v, 0)}</text>
-            <text x={x(v)} y={H - 6} textAnchor="middle" fill={C.text} fontSize="11" fontFamily="ui-monospace,monospace">{signed(v, 0)}</text>
+            <text x={M.l - 8} y={y(v) + 4} textAnchor="end" fill={C.text} fontSize="11" fontFamily="inherit">{signed(v, 0)}</text>
+            <text x={x(v)} y={H - 6} textAnchor="middle" fill={C.text} fontSize="11" fontFamily="inherit">{signed(v, 0)}</text>
           </g>
         ))}
         <line x1={x(-ext)} y1={y(-ext)} x2={x(ext)} y2={y(ext)} stroke={C.mid} strokeDasharray="4 4" />
         <path d={dots} stroke={C.price} strokeWidth="3" strokeLinecap="round" opacity="0.28" fill="none" />
-        <text x={M.l + 8} y={M.t + 12} fill={C.text} fontSize="11" fontFamily="ui-monospace,monospace">x: NAV day %   y: price day %</text>
+        <text x={M.l + 8} y={M.t + 12} fill={C.text} fontSize="11" fontFamily="inherit">x: NAV day %   y: price day %</text>
       </svg>
       <p className="mt-1 text-xs text-slate-500">Correlation {corr.toFixed(3)}, slope {slope.toFixed(3)}. Dashed line is a perfect match. Axes clipped at ±{ext}%.</p>
     </div>

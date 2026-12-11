@@ -8,7 +8,6 @@ import { SectorChart } from './components/SectorChart';
 import { StockList } from './components/StockList';
 import { StockDetail } from './components/StockDetail';
 import { MetricChecks } from './components/MetricChecks';
-import { ThemeToggle } from './components/ThemeToggle';
 import { FlowsView } from './components/FlowsView';
 
 type Load = { state: 'loading' } | { state: 'empty' } | { state: 'error'; message: string } | { state: 'ok'; data: Summary; legacy: boolean };
@@ -169,25 +168,10 @@ export default function App() {
   const missing = activeList.filter((m) => !allRows.some((r) => metricView(r, m).pct != null));
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-[1500px] flex-col px-4 py-4 sm:px-6 lg:h-screen lg:overflow-hidden">
+    <div className="flex min-h-0 w-full flex-1 flex-col">
       <header>
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">FII Tracker</h1>
-          <div className="flex items-center gap-2">
-            <a
-              href="#/etf"
-              className="inline-flex h-9 items-center rounded-full border border-line bg-surface px-3 text-sm text-ink-2 hover:bg-surface-2"
-            >
-              ETF iNAV tracker →
-            </a>
-            <ThemeToggle />
-          </div>
-        </div>
-        <p className="mt-0.5 max-w-3xl text-sm text-ink-2">
-          Who holds Nifty 500 stocks: foreign investors, domestic institutions and promoters, from quarterly shareholding filings.
-        </p>
         {load.state === 'ok' && (
-          <p className="num mt-1 text-xs text-ink-3">
+          <p className="num -mt-2 text-xs text-ink-3">
             {fmtQuarter(load.data.latestQuarter)} vs {fmtQuarter(load.data.previousQuarter)} · {filedForFocus} of {load.data.coverage.universe}{' '}
             filed ({METRIC_LABEL[focus]}) · updated {fmtDateTime(load.data.generatedAt)}
           </p>

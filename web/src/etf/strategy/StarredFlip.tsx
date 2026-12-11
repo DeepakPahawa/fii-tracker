@@ -98,7 +98,7 @@ export default function StarredFlip() {
               if (v === 'results') setResultsOpened(true);
               setView(v);
             }}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${view === v ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}
+            className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${view === v ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`}
           >
             {label}
           </button>
@@ -119,7 +119,7 @@ export default function StarredFlip() {
         <>
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <label htmlFor="only" className="text-slate-400">ETF</label>
-            <select id="only" value={only} onChange={(e) => setOnly(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500 sm:px-3">
+            <select id="only" value={only} onChange={(e) => setOnly(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent sm:px-3">
               <option value="">All {state.etfs} starred ETFs</option>
               {[...new Set(state.rows.map((r) => r.symbol))].sort().map((s) => (
                 <option key={s} value={s}>★ {s}</option>

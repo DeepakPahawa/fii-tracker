@@ -43,5 +43,8 @@ The list is `TARGETS` in `stRsiFlip.ts`. Import it; don't retype the numbers.
 - Pool engine: `Sig`, `Filters`, `Trade`, `Outcome`, `YearRow`, `SimResult` and `simulate(sigs, rule, capital, target, alloc)` from `poolEngine.ts`. To add a new signal, make `collectSignals` (or a sibling of it) produce `Sig[]` from the new engine. Don't fork the simulator.
 - Simulation rules stay the same: buy at the signal-day close; free cash is split across that day's signals (a lone signal takes at most 50%) unless a per-trade % is set; proceeds return to the pool; no brokerage, tax or slippage; open trades are valued at cost.
 
-### 7. Not included
+### 7. Navigation
+Every page is a route in `web/src/shell/routes.ts`, shown in the sidebar under its group: Markets, ETF strategies, BTST strategies or Momentum strategies. A new strategy adds one entry there, with `name`, a `scope` line (what it runs on), `title` and `blurb`. Pages don't draw their own page title or links to other pages: the shell does that.
+
+### 8. Not included
 No Volume Oscillator anywhere: it was removed site-wide on 2026-12-11.

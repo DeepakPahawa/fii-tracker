@@ -70,7 +70,7 @@ export default function VolumePage() {
 
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
-  const numInput = 'w-28 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500';
+  const numInput = 'w-28 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent';
 
   const cells = (x: SimResult) =>
     x.taken ? (
@@ -85,18 +85,7 @@ export default function VolumePage() {
     );
 
   return (
-    <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
-      <div className="mx-auto w-full max-w-[1500px] space-y-4 px-4 py-4 sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Volume Strategy</h1>
-            <p className="mt-0.5 text-sm text-slate-400">EMA 9/26 cross + RSI &gt; 50, taken only on a high-volume day. Results at +2%, +3% and +4%.</p>
-          </div>
-          <nav className="flex gap-4 text-sm">
-            <a href="#/strategy" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← Strategy Tester</a>
-            <a href="#/etf" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">ETF Tracker</a>
-          </nav>
-        </header>
+    <div className="space-y-4 text-slate-200">
 
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-400">
@@ -112,7 +101,7 @@ export default function VolumePage() {
             <span className="text-slate-400">Volume at least</span>
             <div role="group" aria-label="Volume multiple" className="inline-flex rounded-full border border-slate-700 p-0.5">
               {[1, 1.5, 2].map((m) => (
-                <button key={m} type="button" aria-pressed={volMin === m} onClick={() => setVolMin(m)} className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${volMin === m ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}>{m}×</button>
+                <button key={m} type="button" aria-pressed={volMin === m} onClick={() => setVolMin(m)} className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${volMin === m ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`}>{m}×</button>
               ))}
             </div>
             <span className="text-slate-500">its {VOL_DAYS}-day average</span>
@@ -224,7 +213,6 @@ export default function VolumePage() {
 
           </>
         )}
-      </div>
     </div>
   );
 }

@@ -40,28 +40,12 @@ export default function EmaRsiPage() {
     return () => ctl.abort();
   }, []);
 
-  const link = 'text-emerald-400 underline-offset-2 hover:text-emerald-300 hover:underline';
   const syms = state.s === 'done' ? Object.values(state.daily.symbols) : [];
   const first = syms.length ? syms.map((x) => x.d[0]).sort()[0] : '';
   const last = syms.length ? syms.map((x) => x.d[x.d.length - 1]).sort().pop()! : '';
 
   return (
-    <div className="min-h-screen bg-slate-950 font-mono text-slate-200">
-      <div className="mx-auto w-full max-w-[1500px] space-y-4 px-4 py-4 sm:px-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-100">EMA 9/26 + RSI Strategy</h1>
-            <p className="mt-0.5 text-sm text-slate-400">
-              Buy at the close when EMA 9 crosses above EMA 26 with RSI(14) &gt; 50 — ★ ETFs, exit rules, filters and a pooled-capital simulation.
-            </p>
-          </div>
-          <nav className="flex gap-4 text-sm">
-            <a href="#/strategy" className={link}>Strategy Tester →</a>
-            <a href="#/btst" className={link}>BTST →</a>
-            <a href="#/etf" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">← ETF Tracker</a>
-            <a href="#/" className="text-slate-400 underline-offset-2 hover:text-slate-100 hover:underline">FII Tracker</a>
-          </nav>
-        </header>
+    <div className="space-y-4 text-slate-200">
 
         {state.s === 'loading' && <p className="text-sm text-slate-400">Loading Kite daily candles…</p>}
         {state.s === 'error' && <p role="alert" className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{state.message}</p>}
@@ -74,7 +58,6 @@ export default function EmaRsiPage() {
             <PoolSim source={state.source} />
           </>
         )}
-      </div>
     </div>
   );
 }

@@ -133,7 +133,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
     return newestFirst ? [...l].reverse() : l;
   }, [res, year, newestFirst]);
 
-  const numInput = 'w-28 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500';
+  const numInput = 'w-28 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent';
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
 
@@ -158,7 +158,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
 
       <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
         {TARGETS.map((t) => (
-          <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${target === t ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-100'}`}>+{t}% target</button>
+          <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${target === t ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`}>+{t}% target</button>
         ))}
       </div>
 
@@ -379,24 +379,24 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
               <div className="h-72 w-full">
                 <ResponsiveContainer>
                   <ComposedChart data={res.years.map((y) => ({ year: String(y.year), end: y.end, growth: y.growth, cagr: y.cagr }))} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-                    <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="year" tick={{ fill: '#64748b', fontSize: 11 }} />
-                    <YAxis yAxisId="pool" tick={{ fill: '#64748b', fontSize: 11 }} tickFormatter={(v: number) => `₹${compact(v)}`} width={70} />
-                    <YAxis yAxisId="pct" orientation="right" tick={{ fill: '#64748b', fontSize: 11 }} tickFormatter={(v: number) => `${v}%`} width={48} />
-                    <ReferenceLine yAxisId="pct" y={0} stroke="#475569" />
+                    <CartesianGrid stroke="var(--chart-grid)" strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="year" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} />
+                    <YAxis yAxisId="pool" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickFormatter={(v: number) => `₹${compact(v)}`} width={70} />
+                    <YAxis yAxisId="pct" orientation="right" tick={{ fill: 'var(--chart-axis)', fontSize: 11 }} tickFormatter={(v: number) => `${v}%`} width={48} />
+                    <ReferenceLine yAxisId="pct" y={0} stroke="var(--ink-4)" />
                     <Tooltip
-                      cursor={{ fill: '#1e293b', opacity: 0.4 }}
-                      contentStyle={{ background: '#0f172a', border: '1px solid #334155', fontSize: 12 }}
+                      cursor={{ fill: 'var(--surface-2)', opacity: 0.6 }}
+                      contentStyle={{ fontSize: 12 }}
                       formatter={(v, name) => (name === 'End-of-year pool' ? [rupee(Number(v)), name] : [pct(Number(v), 1), name])}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12, color: '#94a3b8' }} />
-                    <Bar yAxisId="pool" dataKey="end" name="End-of-year pool" fill="#34d399" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                    <Legend wrapperStyle={{ fontSize: 12, color: 'var(--ink-2)' }} />
+                    <Bar yAxisId="pool" dataKey="end" name="End-of-year pool" fill="var(--g-500)" radius={[3, 3, 0, 0]} isAnimationActive={false}>
                       {res.years.map((y) => (
-                        <Cell key={y.year} fill={y.growth < 0 ? '#fb7185' : '#34d399'} fillOpacity={0.55} />
+                        <Cell key={y.year} fill={y.growth < 0 ? 'var(--r-500)' : 'var(--g-500)'} fillOpacity={0.55} />
                       ))}
                     </Bar>
-                    <Line yAxisId="pct" type="linear" dataKey="growth" name="Growth" stroke="#fbbf24" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
-                    <Line yAxisId="pct" type="linear" dataKey="cagr" name="CAGR so far" stroke="#60a5fa" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />
+                    <Line yAxisId="pct" type="linear" dataKey="growth" name="Growth" stroke="var(--a-500)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
+                    <Line yAxisId="pct" type="linear" dataKey="cagr" name="CAGR so far" stroke="var(--s-500)" strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -445,7 +445,7 @@ export default function PoolSim({ source }: { source?: PoolSource } = {}) {
             <div className="flex flex-wrap items-center gap-3 text-sm">
               <h3 className="text-sm font-semibold text-slate-100">Trade ledger</h3>
               <label htmlFor="ly" className="text-slate-400">Buy year</label>
-              <select id="ly" value={year} onChange={(e) => setYear(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-emerald-500">
+              <select id="ly" value={year} onChange={(e) => setYear(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent">
                 <option value="">All years</option>
                 {res.years.map((y) => (
                   <option key={y.year} value={y.year}>{y.year}</option>
