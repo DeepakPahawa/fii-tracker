@@ -9,7 +9,7 @@ You work on the ★ Starred ETFs · EMA 9/26 cross + RSI family in `web/`. Read 
 ## Pages (routes in `web/src/shell/routes.ts`, all `page: 'strategy'`, mounted by `StrategyPage.tsx`)
 | Route | View | Component | Signal engine |
 |---|---|---|---|
-| `/etf/starred` | `starred` | `StarredFlip.tsx` + `PoolSim.tsx` | `runStRsiFlip` (`stRsiFlip.ts`) |
+| `/etf/starred` | `starred` | `tunedStrategy.tsx` (a `GroupStrategy` with EMA fast / slow, RSI period / level inputs) + `PoolSim.tsx` | `runStRsiFlip(rows, settings)` (`stRsiFlip.ts`) |
 | `/etf/starred-smart` | `smart` | `StarredFlip smart` + `PoolSim smart` | same, pool sized by class (`smartClass.ts`) |
 | `/etf/starred-mtf` | `mtf` | `mtfStrategy.tsx` (a `GroupStrategy` passed to `StarredFlip`) | `mtfEngine[mode]` (`mtfVolRsi.ts`) |
 | `/etf/starred-821` | `regime` | `regimeStrategy.tsx` (a `GroupStrategy` passed to `StarredFlip`) | `regimeEngine(market)` (`regimeCross.ts`) |
@@ -18,15 +18,16 @@ You work on the ★ Starred ETFs · EMA 9/26 cross + RSI family in `web/`. Read 
 All files are in `web/src/etf/strategy/` unless noted.
 
 ## Shared engine (you own it; other families reuse it)
-- Signal engine: `stRsiFlip.ts` — `EMA_FAST` 9, `EMA_SLOW` 26, `RSI_MIN` 50, `TARGETS`, `reachFrom`, `fwd10`, `summarize`, `FlipSignal`, `Reach`.
+- Signal engine: `stRsiFlip.ts` — `EMA_FAST` 9, `EMA_SLOW` 26, `RSI_MIN` 50, `FlipSettings` / `DEFAULT_SETTINGS` (9 / 26, RSI 14 > 50; `runStRsiFlip`'s optional second argument, so every other caller keeps the reference rule), `TARGETS`, `reachFrom`, `fwd10`, `summarize`, `FlipSignal`, `Reach`.
 - Signals tab shell: `StarredFlip.tsx`, generic over `GroupStrategy<S>` (`name`, `rule`, `controls`, `note`, `run`, extra `columns`, `pool`). A new group strategy is a new `GroupStrategy`, like `mtfStrategy.tsx`; don't fork `StarredFlip`.
 - Results tab: `PoolSim.tsx` (takes `source?: PoolSource` and a pool engine) on `poolEngine.ts` (`collectSignals`, `simulate`, `rulesFor`, `FILTER_COMBOS`, `ClassSizing`, `DEFAULT_EXCLUDED`).
-- ETF list and stars: `etfList.ts` (`STARRED`); sectors: `sector.ts`; prices: `loadHistory` in `web/src/etf/analysis/history.ts` (reads `web/public/data/etf-history/daily/<SYMBOL>.csv`, refreshed by `fetch-daily.yml` via `web/etf-proxy/fetch-history.mjs`).
+- ETF list and stars: `etfList.ts` (`STARRED`); sectors: `sector.ts`; prices: `loadHistory` in `web/src/etf/analysis/history.ts` (reads `web/public/data/etf-history/daily/<SYMBOL>.csv`, refreshed by `fetch-daily.yml` via `web/etf-proxy/fetch-history.mjs`). Prices are the official NSE bhavcopy bars from 2019-10 on (`fetch-nse-bhav.mjs`, cached in `etf-history/nse/`, old tickers mapped by `NSE_ALIASES` in `history.mjs`) and Yahoo before that; Yahoo's zero-volume bars are fillers (flat at the last price or the NAV) and are dropped, because they fake EMA crosses. STARRED uses current tickers (SBIGOLD, BNKETFAXIS).
 - `collectSignals(…, pair)`, `PoolSignal.pair` / `.target`, `rulesFor(t, pair)` and `exitCondition(…, pair)` take the EMA pair (default `DEFAULT_PAIR` 9/26), so the "EMA fast < EMA slow" exit and its wording follow the entry; `simulate` also takes a custom `ExitFn`. The `signal-research` pages rely on these.
 - `ema-cross-variants` (`EmaRsiPage`, `VolumePage`) imports `PoolSim` and `poolEngine`. Changing an exported name, type or default breaks those pages: grep for the importers and keep them compiling.
 
 ## Strategy facts
 - Entry: daily EMA 9 crosses above EMA 26 (previous day EMA 9 ≤ EMA 26) with RSI(14) > 50; buy at the signal-day close.
+- The EMA cross page's inputs (EMA fast 2–100, EMA slow 3–300 and longer than fast, RSI period 2–50, RSI above 1–99) apply on Run / Enter, recalculate both tabs and the "EMA fast < EMA slow" exit, and are kept in `localStorage` (`starred.settings`); Reset returns to the defaults. Smart, MTF, 8/21 and the one-ETF page keep the reference rule.
 - MTF + volume adds three filters — close above the 50-day average, weekly EMA 9 ≤ weekly EMA 26 (the weekly trend only starting to turn), OBV up over 20 days measured in 50-day-average volume — in mode `all` (all 3) or `two` (any 2). Weekly EMAs use completed weeks plus the current week at the signal-day close, so no later data leaks in. Every figure in the page's note is worked out from the loaded data by `mtfStats` (`mtfStats.ts`, on `scanMtf` from `mtfVolRsi.ts`): falls of `DEEP_FALL` 10% before +5% and `DIP_FALL` 5% before +3%, each filter held against failed, the halves before and from `SPLIT_DATE` 2021-01-01, and the pool at +5% with the default exclusions. A group strategy's `note` may be a function of the loaded data for this.
 - EMA 8/21 + market filter: daily EMA 8 crosses above EMA 21 with RSI(14) > 50, only while NIFTYBEES closes above its 200-day SMA (`TREND_DAYS`); Results opens on "+5% target or EMA 8 < EMA 21" (`PoolSignal.rule` / `.target` / `.pair`). Picked on the Signal research pages; its note scores it against the EMA 9/26 page with the research `score()`, live. Its signals must equal the research variant `{ fast 8, slow 21, filters ['regime'] }`.
 - Smart: ETFs graded by the most trading days any signal took to reach +5% (First ≤ 100, Second 101–200, Third 201+ or never; `CLASS_LIMITS`), default shares `DEFAULT_SHARES` 75 / 50 / 25.

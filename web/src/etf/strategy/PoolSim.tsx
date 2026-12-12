@@ -118,6 +118,33 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const toggleFilter = (k: keyof Filters) => setFilters((p) => ({ ...p, [k]: !p[k] }));
   const res = cur.res;
 
+  /** One row per month: trades sold in it, the month-end pool and its change (open trades at cost, so the change is the profit booked). */
+  const monthly = useMemo(() => {
+    const sold = new Map<string, { sold: number; targets: number }>();
+    for (const t of res.trades) {
+      if (!t.exitDate || t.outcome === 'skipped' || t.outcome === 'open') continue;
+      const k = t.exitDate.slice(0, 7);
+      const x = sold.get(k) ?? { sold: 0, targets: 0 };
+      x.sold++;
+      if (t.outcome === 'target') x.targets++;
+      sold.set(k, x);
+    }
+    let prev = cap;
+    return res.months.map((m) => {
+      const row = { month: m.month, ...(sold.get(m.month) ?? { sold: 0, targets: 0 }), start: prev, end: m.end, pnl: m.end - prev, growth: (m.end / prev - 1) * 100 };
+      prev = m.end;
+      return row;
+    });
+  }, [res, cap]);
+  const [monthYear, setMonthYear] = useState('');
+  const monthRows = useMemo(() => [...monthly].filter((m) => !monthYear || m.month.startsWith(monthYear)).reverse(), [monthly, monthYear]);
+  const monthSum = useMemo(() => {
+    const won = monthRows.filter((m) => m.pnl > 0).length;
+    const lost = monthRows.filter((m) => m.pnl < 0).length;
+    const total = monthRows.reduce((a, m) => a + m.pnl, 0);
+    return { won, lost, flat: monthRows.length - won - lost, total, avg: monthRows.length ? total / monthRows.length : 0 };
+  }, [monthRows]);
+
   const traded = useMemo(() => {
     const m = new Map<string, { symbol: string; trades: number; targets: number; other: number; open: number; invested: number; pnl: number; days: number; closed: number; skipped: number }>();
     for (const t of res.trades) {
@@ -546,6 +573,51 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
               </table>
             </div>
             <p className="text-xs text-slate-500">Profit is counted in the year a trade sells; trades still open count at cost. Closed-at-target plus other exits can differ slightly from trades taken because a trade can sell in a later year.</p>
+          </section>
+
+          <section className="space-y-2">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <h3 className="text-sm font-semibold text-slate-100">Month-by-month income</h3>
+              <label htmlFor="my" className="text-slate-400">Year</label>
+              <select id="my" value={monthYear} onChange={(e) => setMonthYear(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent">
+                <option value="">All years</option>
+                {res.years.map((y) => (
+                  <option key={y.year} value={y.year}>{y.year}</option>
+                ))}
+              </select>
+              <span className="text-xs text-slate-500">
+                {monthRows.length} months: {monthSum.won} with a profit, {monthSum.lost} with a loss, {monthSum.flat} with nothing sold · total <span className={tone(monthSum.total)}>{delta(monthSum.total)}</span> · average <span className={tone(monthSum.avg)}>{delta(monthSum.avg)}</span> a month
+              </span>
+            </div>
+            <div className="max-h-[28rem] overflow-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="sticky top-0 bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className={th}>Month</th>
+                    <th className={`${th} text-right`}>Trades sold</th>
+                    <th className={`${th} text-right`}>Closed at target</th>
+                    <th className={`${th} text-right`}>Start of month</th>
+                    <th className={`${th} text-right`}>End of month</th>
+                    <th className={`${th} text-right`}>Profit / loss</th>
+                    <th className={`${th} text-right`}>Growth</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {monthRows.map((m, i) => (
+                    <tr key={m.month} className={`border-t hover:bg-slate-900/50 ${i > 0 && monthRows[i - 1].month.slice(0, 4) !== m.month.slice(0, 4) ? 'border-slate-600' : 'border-slate-800/70'}`}>
+                      <td className={`${td} text-slate-100`}>{m.month}</td>
+                      <td className={`${td} text-right text-slate-300`}>{m.sold}</td>
+                      <td className={`${td} text-right text-emerald-400`}>{m.targets}</td>
+                      <td className={`${td} text-right text-slate-400`}>{rupee(m.start)}</td>
+                      <td className={`${td} text-right font-medium text-slate-100`}>{rupee(m.end)}</td>
+                      <td className={`${td} text-right ${tone(m.pnl)}`}>{delta(m.pnl)}</td>
+                      <td className={`${td} text-right ${tone(m.growth)}`}>{pct(m.growth, 2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-slate-500">Income is the profit or loss of the trades that sold in that month (open trades count at cost), so it is the change in the month-end pool. Newest month first.</p>
           </section>
 
           <section className="space-y-2">

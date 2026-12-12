@@ -9,6 +9,7 @@ import FlipStrategy from './FlipStrategy';
 import StarredFlip from './StarredFlip';
 import StarredMtf from './mtfStrategy';
 import StarredRegime from './regimeStrategy';
+import StarredTuned from './tunedStrategy';
 import { useSectors } from './sector';
 import EtfSelect from './EtfSelect';
 import type { HRow } from '../analysis/history';
@@ -210,7 +211,7 @@ export default function StrategyPage({ view, onOpenEtf }: { view: StrategyView; 
       )}
       {has('starred') && (
         <div hidden={view !== 'starred'}>
-          <StarredFlip />
+          <StarredTuned />
         </div>
       )}
       {has('smart') && (

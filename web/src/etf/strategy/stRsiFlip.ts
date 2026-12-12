@@ -1,7 +1,7 @@
 // EMA cross strategy: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above 50.
 // Then measure how many trading days the price takes to reach +2% / +3% / +4% / +5% above the signal-day close.
 import type { HRow } from '../analysis/history';
-import { rsiSeries } from './momentum';
+import { RSI_PERIOD, rsiSeries } from './momentum';
 
 /** Highest target first: every screen lists targets from +5% down to +1%. */
 export const TARGETS = [5, 4, 3, 2, 1] as const;
@@ -60,10 +60,20 @@ export function ema(rows: HRow[], period: number): (number | null)[] {
   return out;
 }
 
-export function runStRsiFlip(rows: HRow[]): FlipOutcome {
-  const fast = ema(rows, EMA_FAST);
-  const slow = ema(rows, EMA_SLOW);
-  const rs = rsiSeries(rows);
+/** The entry's inputs: EMA fast crosses above EMA slow while RSI (rsiPeriod) is above rsiMin. */
+export interface FlipSettings {
+  fast: number;
+  slow: number;
+  rsiPeriod: number;
+  rsiMin: number;
+}
+export const DEFAULT_SETTINGS: FlipSettings = { fast: EMA_FAST, slow: EMA_SLOW, rsiPeriod: RSI_PERIOD, rsiMin: RSI_MIN };
+
+/** Signals for `settings` (9/26, RSI 14 above 50 by default). `ema9` / `ema26` hold the fast / slow EMA of the settings. */
+export function runStRsiFlip(rows: HRow[], settings: FlipSettings = DEFAULT_SETTINGS): FlipOutcome {
+  const fast = ema(rows, settings.fast);
+  const slow = ema(rows, settings.slow);
+  const rs = rsiSeries(rows, settings.rsiPeriod);
   const signals: FlipSignal[] = [];
   for (let i = 1; i < rows.length; i++) {
     const f = fast[i];
@@ -72,7 +82,7 @@ export function runStRsiFlip(rows: HRow[]): FlipOutcome {
     const ps = slow[i - 1];
     const rsi = rs[i];
     if (f == null || sl == null || pf == null || ps == null || rsi == null) continue;
-    if (!(pf <= ps && f > sl && rsi > RSI_MIN)) continue;
+    if (!(pf <= ps && f > sl && rsi > settings.rsiMin)) continue;
     const price = rows[i].c;
     signals.push({ date: rows[i].d, price, rsi, ema9: f, ema26: sl, reach: reachFrom(rows, i), fwd10: fwd10(rows, i) });
   }
