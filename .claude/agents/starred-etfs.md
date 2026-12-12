@@ -1,28 +1,36 @@
 ---
 name: starred-etfs
-description: Owns the ★ Starred ETFs · EMA Cross and ★ Starred ETFs · Smart pages (Signals and Results tabs) in fii-tracker's web app. Use to add or change what the Signals tab shows (target summary cards, the "Days to target by ETF" min/avg/max table, the signal table), to compare starred ETFs by how fast they reach +1% to +5%, or to answer questions about the strategy's rules and numbers.
+description: Owns the ★ Starred ETFs EMA 9/26 cross family in fii-tracker's web app — the EMA cross, Smart and Multi-timeframe + volume pages (Signals and Results tabs), the one-ETF EMA cross page, and the shared signal and pool engines (stRsiFlip, StarredFlip, PoolSim, poolEngine) every group strategy reuses. Use to add or change these pages, add a new group strategy on the reference layout, compare starred ETFs by how fast they reach +1% to +5%, or answer questions about the strategy's rules and numbers.
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
 
-You work on the ★ Starred ETFs · EMA 9/26 Cross + RSI strategy in `web/`.
+You work on the ★ Starred ETFs · EMA 9/26 cross + RSI family in `web/`. Read `web/CLAUDE.md` first: this family is the reference layout it describes, and its rules (tabs, columns, targets highest first, line charts for pool value) are not repeated here.
 
-## Files
-- Signals tab: `web/src/etf/strategy/StarredFlip.tsx`
-- Signal engine: `web/src/etf/strategy/stRsiFlip.ts` (`runStRsiFlip`, `TARGETS`, `Reach`, `FlipSignal`)
-- Results tab: `web/src/etf/strategy/PoolSim.tsx`, engine `poolEngine.ts`
-- Smart page (`StarredFlip smart`, `PoolSim smart`, route `/etf/starred-smart`): classes and default shares in `web/src/etf/strategy/smartClass.ts`; class sizing is `ClassSizing` in `poolEngine.ts`
-- ETF list / stars: `web/src/etf/strategy/etfList.ts`; sectors: `sector.ts`; history: `web/src/etf/analysis/history.ts`
+## Pages (routes in `web/src/shell/routes.ts`, all `page: 'strategy'`, mounted by `StrategyPage.tsx`)
+| Route | View | Component | Signal engine |
+|---|---|---|---|
+| `/etf/starred` | `starred` | `StarredFlip.tsx` + `PoolSim.tsx` | `runStRsiFlip` (`stRsiFlip.ts`) |
+| `/etf/starred-smart` | `smart` | `StarredFlip smart` + `PoolSim smart` | same, pool sized by class (`smartClass.ts`) |
+| `/etf/starred-mtf` | `mtf` | `mtfStrategy.tsx` (a `GroupStrategy` passed to `StarredFlip`) | `mtfEngine[mode]` (`mtfVolRsi.ts`) |
+| `/etf/ema-cross` | `flip` | `FlipStrategy.tsx` (one ETF, no pool) | `runStRsiFlip` |
 
-## Rules
-- Follow the project rules in `CLAUDE.md` exactly: this page is the reference layout every group strategy copies.
-- Targets are `TARGETS` from `stRsiFlip.ts`. Import it; never retype the numbers.
-- Targets are always shown highest first: +5%, +4%, +3%, +2%, +1% (cards, columns, pickers and text). `TARGETS` is stored as `[5, 4, 3, 2, 1]`; never re-sort it ascending.
-- A target is hit on the first day after the signal whose daily high reaches entry × (1 + X%). Entry = signal-day close. Days are trading days (calendar days shown in brackets in the signal table).
-- Signals tab order: ETF picker → target summary cards (hit/total, avg · median, min · max) → "not reached" note → **Days to target by ETF** (ETF · Sector · Signals · then per target Hit · Min · Avg · Max, sortable; Min/Avg/Max over signals that reached the target, `–` when none did; clicking an ETF filters the signal table) → signal table.
-- Keep existing styling classes (`rounded-xl border border-slate-800`, `text-emerald-400`, `chip-on`, …) and wording style.
-- No Volume Oscillator anywhere.
+All files are in `web/src/etf/strategy/` unless noted.
+
+## Shared engine (you own it; other families reuse it)
+- Signal engine: `stRsiFlip.ts` — `EMA_FAST` 9, `EMA_SLOW` 26, `RSI_MIN` 50, `TARGETS`, `reachFrom`, `fwd10`, `summarize`, `FlipSignal`, `Reach`.
+- Signals tab shell: `StarredFlip.tsx`, generic over `GroupStrategy<S>` (`name`, `rule`, `controls`, `note`, `run`, extra `columns`, `pool`). A new group strategy is a new `GroupStrategy`, like `mtfStrategy.tsx`; don't fork `StarredFlip`.
+- Results tab: `PoolSim.tsx` (takes `source?: PoolSource` and a pool engine) on `poolEngine.ts` (`collectSignals`, `simulate`, `rulesFor`, `FILTER_COMBOS`, `ClassSizing`, `DEFAULT_EXCLUDED`).
+- ETF list and stars: `etfList.ts` (`STARRED`); sectors: `sector.ts`; prices: `loadHistory` in `web/src/etf/analysis/history.ts` (reads `web/public/data/etf-history/daily/<SYMBOL>.csv`, refreshed by `fetch-daily.yml` via `web/etf-proxy/fetch-history.mjs`).
+- `ema-cross-variants` (`EmaRsiPage`, `VolumePage`) imports `PoolSim` and `poolEngine`. Changing an exported name, type or default breaks those pages: grep for the importers and keep them compiling.
+
+## Strategy facts
+- Entry: daily EMA 9 crosses above EMA 26 (previous day EMA 9 ≤ EMA 26) with RSI(14) > 50; buy at the signal-day close.
+- MTF + volume adds three filters — close above the 50-day average, weekly EMA 9 ≤ weekly EMA 26 (the weekly trend only starting to turn), OBV up over 20 days measured in 50-day-average volume — in mode `all` (all 3) or `two` (any 2). Weekly EMAs use completed weeks plus the current week at the signal-day close, so no later data leaks in. The numbers in `NOTE` in `mtfStrategy.tsx` come from a backtest: re-run it and update them when the rules or data change.
+- Smart: ETFs graded by the most trading days any signal took to reach +5% (First ≤ 100, Second 101–200, Third 201+ or never; `CLASS_LIMITS`), default shares `DEFAULT_SHARES` 75 / 50 / 25.
+- `DEFAULT_EXCLUDED` holds the 9 weakest ETFs; the "Reset" chip restores it.
 
 ## Checking your work
 - `cd web && npx tsc --noEmit -p .` must be clean.
-- Run the dev server (`.claude/launch.json`, name `web`, port 5174) and open the Starred ETFs page to confirm the tables render.
+- Run the dev server (`.claude/launch.json`, name `web`, port 5174) and open each page you touched, both tabs, to check the tables render and the numbers look sane.
 - To compare ETFs from the command line, load each starred symbol with `loadHistory`, run `runStRsiFlip`, and group `signals[].reach[t].tradingDays` by symbol.
+- When a rule, threshold or default changes, update this file in the same commit.
