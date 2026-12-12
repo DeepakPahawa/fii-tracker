@@ -5,13 +5,20 @@ import { ema, runStRsiFlip } from './stRsiFlip';
 
 export type RuleId = 'hold' | 'holdExcl' | 'time15' | 'sl2' | 'ema' | 'targetEma';
 
-export const rulesFor = (t: number): { id: RuleId; label: string; desc: string }[] => [
+/** The EMA pair of the entry and of the "EMA fast < EMA slow" exit. */
+export interface EmaPair {
+  fast: number;
+  slow: number;
+}
+export const DEFAULT_PAIR: EmaPair = { fast: 9, slow: 26 };
+
+export const rulesFor = (t: number, { fast, slow }: EmaPair = DEFAULT_PAIR): { id: RuleId; label: string; desc: string }[] => [
   { id: 'hold', label: `+${t}% target, hold until hit`, desc: `Sell the day the daily high reaches +${t}%. A trade that never gets there stays open at cost.` },
   { id: 'holdExcl', label: `+${t}% target, hold until hit — skip the never-hit trades`, desc: `Same, but the signals that never reached +${t}% are dropped as if never taken. Needs hindsight, so it cannot be followed in real time.` },
   { id: 'time15', label: `+${t}% target or sell at day 15`, desc: `Sell at +${t}%; otherwise sell at the close of trading day 15 whatever the loss.` },
   { id: 'sl2', label: `+${t}% target or −2% stop-loss`, desc: `Sell at +${t}% or at −2%, whichever the daily high / low reaches first. If both fall on one day the stop counts first.` },
-  { id: 'ema', label: 'Sell when EMA 9 < EMA 26 (no target)', desc: 'Sell at the close of the first day EMA 9 closes below EMA 26. The target does not apply.' },
-  { id: 'targetEma', label: `+${t}% target or EMA 9 < EMA 26`, desc: `Sell at +${t}%, or at the close of the first day EMA 9 closes below EMA 26, whichever comes first.` },
+  { id: 'ema', label: `Sell when EMA ${fast} < EMA ${slow} (no target)`, desc: `Sell at the close of the first day EMA ${fast} closes below EMA ${slow}. The target does not apply.` },
+  { id: 'targetEma', label: `+${t}% target or EMA ${fast} < EMA ${slow}`, desc: `Sell at +${t}%, or at the close of the first day EMA ${fast} closes below EMA ${slow}, whichever comes first.` },
 ];
 
 export type Outcome = 'target' | 'stop' | 'time' | 'ema' | 'open' | 'skipped';
@@ -87,6 +94,8 @@ export interface Sig {
   fast: (number | null)[];
   slow: (number | null)[];
   /** Entry-filter readings on the signal day; null when there is not enough history to compute them. */
+  /** The EMA pair in `fast` / `slow`, for the exit wording; 9/26 when left out. */
+  pair?: EmaPair;
   regimeOk: boolean | null;
   trendOk: boolean | null;
   adx: number | null;
@@ -97,13 +106,17 @@ export interface Sig {
 export const STOP = 0.02;
 export const TIME_DAYS = 15;
 
-interface Exit {
+export interface Exit {
   j: number;
   price: number;
   kind: Exclude<Outcome, 'open' | 'skipped'>;
 }
 
-function exitFor(rule: RuleId, s: Sig, target: number): Exit | null {
+/** A custom exit: for a signal, the bar it is sold on (or null: still open). Used by the research pages. */
+export type ExitFn = (s: Sig, target: number) => Exit | null;
+
+export function exitFor(rule: RuleId | ExitFn, s: Sig, target: number): Exit | null {
+  if (typeof rule === 'function') return rule(s, target);
   const { rows, i, fast, slow } = s;
   const p = rows[i].c;
   const goal = p * (1 + target / 100);
@@ -168,7 +181,7 @@ export function relVolume(rows: HRow[], i: number): number | null {
   return n >= VOL_DAYS * 0.75 ? rows[i].v / (sum / n) : null;
 }
 
-function sma(rows: HRow[], period: number): (number | null)[] {
+export function sma(rows: HRow[], period: number): (number | null)[] {
   const out: (number | null)[] = new Array(rows.length).fill(null);
   let sum = 0;
   for (let i = 0; i < rows.length; i++) {
@@ -180,7 +193,7 @@ function sma(rows: HRow[], period: number): (number | null)[] {
 }
 
 /** Wilder's ADX; the first value appears after 2 × period − 1 bars. */
-function adx(rows: HRow[], period: number): (number | null)[] {
+export function adx(rows: HRow[], period: number): (number | null)[] {
   const out: (number | null)[] = new Array(rows.length).fill(null);
   if (rows.length < 2 * period) return out;
   const tr: number[] = [0];
@@ -229,7 +242,7 @@ function adx(rows: HRow[], period: number): (number | null)[] {
 export type SignalEngine = (rows: HRow[]) => { signals: { date: string }[] };
 
 /** Every signal of every ★ ETF, oldest first, tagged with the three filter readings. `all` is the full ETF set so the benchmark is available even when it is excluded from trading. */
-export function collectSignals(data: SymbolData[], all: SymbolData[] = data, engine: SignalEngine = runStRsiFlip): Sig[] {
+export function collectSignals(data: SymbolData[], all: SymbolData[] = data, engine: SignalEngine = runStRsiFlip, pair: EmaPair = DEFAULT_PAIR): Sig[] {
   const out: Sig[] = [];
   const mRows = all.find((d) => d.symbol === MARKET)?.rows ?? [];
   const mSma = sma(mRows, TREND_DAYS);
@@ -249,8 +262,9 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
   };
   for (const { symbol, rows } of data) {
     const at = new Map(rows.map((r, i) => [r.d, i]));
-    const fast = ema(rows, 9);
-    const slow = ema(rows, 26);
+    // The EMA exit ("EMA fast < EMA slow") uses the same pair as the entry.
+    const fast = ema(rows, pair.fast);
+    const slow = ema(rows, pair.slow);
     const own = sma(rows, TREND_DAYS);
     const dmi = adx(rows, ADX_DAYS);
     for (const sg of engine(rows).signals) {
@@ -258,7 +272,7 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
       if (i == null) continue;
       const m = mAt(sg.date);
       out.push({
-        symbol, date: sg.date, rows, i, fast, slow,
+        symbol, date: sg.date, rows, i, fast, slow, pair,
         regimeOk: m >= 0 && mSma[m] != null ? mRows[m].c > mSma[m]! : null,
         trendOk: own[i] != null ? rows[i].c > own[i]! : null,
         adx: dmi[i],
@@ -272,12 +286,12 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
 /** Largest share of the free cash one signal may take when it is the only signal that day. */
 export const SOLO_MAX = 0.5;
 
-export function exitCondition(kind: Outcome, target: number, exitPrice?: number): string {
+export function exitCondition(kind: Outcome, target: number, exitPrice?: number, pair: EmaPair = DEFAULT_PAIR): string {
   switch (kind) {
     case 'target': return `Daily high reached +${target}% above the buy close ${exitPrice == null ? '' : ` (sell at ${exitPrice.toFixed(2)})`}`;
     case 'stop': return `Daily low fell to −${STOP * 100}% below the buy close ${exitPrice == null ? '' : ` (stop at ${exitPrice.toFixed(2)})`}`;
     case 'time': return `+${target}% not hit within ${TIME_DAYS} trading days — sold at day-${TIME_DAYS} close`;
-    case 'ema': return 'EMA 9 closed below EMA 26 — sold at that close';
+    case 'ema': return `EMA ${pair.fast} closed below EMA ${pair.slow} — sold at that close`;
     case 'open': return `Still open: +${target}% not reached (no other exit rule applies)`;
     default: return 'Not enough free cash for a full slice on the signal day';
   }
@@ -295,7 +309,7 @@ export interface ClassSizing {
  * cannot cover a full slice. With `alloc` 0 all free cash goes into the day's signals, split equally (a lone signal takes at most SOLO_MAX),
  * or, when `classes` is given, split by class share (see ClassSizing).
  */
-export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: number, alloc = 0, classes?: ClassSizing): SimResult {
+export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, target: number, alloc = 0, classes?: ClassSizing): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s, target) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
   const open: { exitDate: string | null; invested: number; sell: number }[] = [];
@@ -333,7 +347,7 @@ export function simulate(sigs: Sig[], rule: RuleId, capital: number, target: num
         const sell = (each * x.price) / price;
         const exitDate = s.rows[x.j].d;
         open.push({ exitDate, invested: each, sell });
-        trades.push({ ...base, n, invested: each, outcome: x.kind, exitDate, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue: sell, pnl: sell - each, condition: exitCondition(x.kind, target, x.price) });
+        trades.push({ ...base, n, invested: each, outcome: x.kind, exitDate, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue: sell, pnl: sell - each, condition: exitCondition(x.kind, target, x.price, s.pair) });
       } else {
         open.push({ exitDate: null, invested: each, sell: each });
         trades.push({ ...base, n, invested: each, outcome: 'open', condition: exitCondition('open', target) });

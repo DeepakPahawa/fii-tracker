@@ -5,7 +5,7 @@ import { GROUPS, ROUTES, href, type GroupId, type Route } from './routes';
 const OPEN_KEY = 'nav-groups';
 
 function readOpen(): Record<GroupId, boolean> {
-  const all = { markets: true, etf: true, btst: true, momentum: true };
+  const all: Record<GroupId, boolean> = { markets: true, etf: true, btst: true, momentum: true, research: true };
   try {
     return { ...all, ...(JSON.parse(localStorage.getItem(OPEN_KEY) ?? 'null') as Partial<Record<GroupId, boolean>> | null) };
   } catch {
@@ -13,7 +13,7 @@ function readOpen(): Record<GroupId, boolean> {
   }
 }
 
-/** One glyph per group: a pulse for live markets, stacked units for ETFs, a moon for overnight (BTST) holds, a rising arrow for momentum. */
+/** One glyph per group: a pulse for live markets, stacked units for ETFs, a moon for overnight (BTST) holds, a rising arrow for momentum, a lens for research. */
 export function GroupIcon({ id, size = 18 }: { id: GroupId; size?: number }) {
   const p = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
   if (id === 'markets')
@@ -28,6 +28,13 @@ export function GroupIcon({ id, size = 18 }: { id: GroupId; size?: number }) {
         <path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z" />
         <path d="m3 12 9 4.5 9-4.5" />
         <path d="m3 16.5 9 4.5 9-4.5" />
+      </svg>
+    );
+  if (id === 'research')
+    return (
+      <svg {...p}>
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m20 20-4.4-4.4" />
       </svg>
     );
   if (id === 'btst')

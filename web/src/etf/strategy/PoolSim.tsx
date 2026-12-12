@@ -3,7 +3,7 @@ import { loadHistory, type HRow } from '../analysis/history';
 import { CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type Filters, type SignalEngine, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type Filters, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { CLASSES, CLASS_TARGET, DEFAULT_SHARES, classify, type SmartClass } from './smartClass';
 import { tone } from './cells';
 import { TARGETS } from './stRsiFlip';
@@ -16,7 +16,7 @@ const OUTCOME: Record<Outcome, { label: string; cls: string }> = {
   target: { label: 'Target hit', cls: 'text-emerald-400' },
   stop: { label: 'Stop −2%', cls: 'text-rose-400' },
   time: { label: 'Day-15 exit', cls: 'text-amber-300' },
-  ema: { label: 'EMA 9<26 exit', cls: 'text-amber-300' },
+  ema: { label: 'EMA cross-down exit', cls: 'text-amber-300' },
   open: { label: 'Open', cls: 'text-slate-400' },
   skipped: { label: 'Skipped (no free cash)', cls: 'text-slate-600' },
 };
@@ -43,6 +43,10 @@ export interface PoolSignal {
   name: string;
   /** Strategy name in the card title, e.g. "Multi-timeframe + volume". */
   title?: string;
+  /** EMA pair of the entry, also used by the "EMA fast < EMA slow" exit; 9/26 when left out. */
+  pair?: EmaPair;
+  /** Profit target the tab opens on; +1% when left out. */
+  target?: number;
 }
 
 /** `smart`: the Smart page — ETFs are graded First / Second / Third Class and "All cash, split" sizes trades by class share. */
@@ -54,7 +58,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
   const [rule, setRule] = useState<RuleId>('hold');
   const [capital, setCapital] = useState(1_000_000);
-  const [target, setTarget] = useState(1);
+  const [target, setTarget] = useState(signal?.target ?? 1);
   const [excluded, setExcluded] = useState<Set<string>>(new Set(source?.excluded ?? DEFAULT_EXCLUDED));
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [samePeriod, setSamePeriod] = useState(true);
@@ -92,7 +96,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const allSigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data, signal?.engine) : []), [state, excluded, signal]);
+  const allSigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data, signal?.engine, signal?.pair) : []), [state, excluded, signal]);
   // The benchmark average only exists from this day, so for a fair comparison every filter set can be run from it.
   const commonStart = useMemo(() => allSigs.find((s) => s.regimeOk != null)?.date ?? '', [allSigs]);
   const baseSigs = allSigs;
@@ -103,7 +107,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
   const clsOf = (sym: string): SmartClass => grades?.get(sym)?.cls ?? 3;
   const sizing = useMemo<ClassSizing | undefined>(() => (grades && !alloc ? { classOf: (sym) => grades.get(sym)?.cls ?? 3, share: shares } : undefined), [grades, alloc, shares]);
-  const results = useMemo(() => rulesFor(target).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc, sizing) })), [sigs, cap, target, alloc, sizing]);
+  const results = useMemo(() => rulesFor(target, signal?.pair).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc, sizing) })), [sigs, cap, target, alloc, sizing]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const filterRows = useMemo(
     () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f, VOL_MIN); return { f, res: simulate(kept, rule, cap, target, alloc, sizing), kept: kept.length }; }),
@@ -449,7 +453,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
                   {conditions.map((c) => (
                     <tr key={c.kind} className="border-t border-slate-800/70 hover:bg-slate-900/50">
                       <td className={`${td} ${OUTCOME[c.kind].cls}`}>{OUTCOME[c.kind].label}</td>
-                      <td className={`${td} text-slate-300`}>{exitCondition(c.kind, target)}</td>
+                      <td className={`${td} text-slate-300`}>{exitCondition(c.kind, target, undefined, signal?.pair)}</td>
                       <td className={`${td} text-right text-slate-300`}>{c.n}</td>
                       <td className={`${td} text-right text-slate-400`}>{c.kind === 'open' ? '–' : (c.days / c.n).toFixed(1)}</td>
                       <td className={`${td} text-right ${c.kind === 'open' ? 'text-slate-600' : tone(c.ret)}`}>{c.kind === 'open' ? '–' : pct(c.ret / c.n, 2)}</td>

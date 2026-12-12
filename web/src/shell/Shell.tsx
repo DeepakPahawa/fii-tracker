@@ -5,6 +5,7 @@ import StrategyPage, { type StrategyView } from '../etf/strategy/StrategyPage';
 import VolumePage from '../etf/strategy/VolumePage';
 import BtstPage from '../etf/strategy/BtstPage';
 import EmaRsiPage from '../etf/strategy/EmaRsiPage';
+import ResearchPage, { type ResearchView } from '../research/ResearchPage';
 import type { StrategyKey } from '../etf/strategy/btstEngine';
 import { GROUPS, ROUTES, currentPath, href, routeById, routeFor, type GroupId, type PageKey, type Route } from './routes';
 import { Sidebar, GroupIcon } from './Sidebar';
@@ -83,6 +84,7 @@ export default function Shell() {
     emaRsi: () => <EmaRsiPage />,
     volume: () => <VolumePage />,
     btst: (r) => <BtstPage strategy={(r.view ?? 'C') as StrategyKey} />,
+    research: (r) => <ResearchPage view={(r.view ?? 'ema') as ResearchView} />,
   };
 
   return (

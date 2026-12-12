@@ -1,9 +1,9 @@
 /** Every page in the app, grouped the way the sidebar shows them. The hash path is the URL (#/btst/a). */
 
-export type GroupId = 'markets' | 'etf' | 'btst' | 'momentum';
+export type GroupId = 'markets' | 'etf' | 'btst' | 'momentum' | 'research';
 
 /** A page component. Routes that share one keep a single instance alive, so data loads once. */
-export type PageKey = 'fii' | 'etf' | 'strategy' | 'emaRsi' | 'volume' | 'btst';
+export type PageKey = 'fii' | 'etf' | 'strategy' | 'emaRsi' | 'volume' | 'btst' | 'research';
 
 export interface Route {
   id: string;
@@ -26,6 +26,7 @@ export const GROUPS: { id: GroupId; name: string }[] = [
   { id: 'etf', name: 'ETF strategies' },
   { id: 'btst', name: 'BTST strategies' },
   { id: 'momentum', name: 'Momentum strategies' },
+  { id: 'research', name: 'Signal research' },
 ];
 
 export const ROUTES: Route[] = [
@@ -171,6 +172,73 @@ export const ROUTES: Route[] = [
     page: 'strategy',
     view: 'scan',
   },
+
+  {
+    id: 'research-ema',
+    path: '/research/ema',
+    group: 'research',
+    name: 'EMA pairs',
+    scope: '★ ETFs · fast/slow cross grid',
+    title: 'Signal research · EMA pairs',
+    blurb: 'Which EMA fast/slow cross gives the best entries: every pair tested on the same ★ ETF history, before and from 2021.',
+    page: 'research',
+    view: 'ema',
+  },
+  {
+    id: 'research-rsi',
+    path: '/research/rsi',
+    group: 'research',
+    name: 'RSI by timeframe',
+    scope: 'Daily, weekly and monthly RSI',
+    title: 'Signal research · RSI by timeframe',
+    blurb: 'RSI length and thresholds on the daily, weekly and monthly charts, on the chosen EMA pair.',
+    page: 'research',
+    view: 'rsi',
+  },
+  {
+    id: 'research-trend',
+    path: '/research/trend-end',
+    group: 'research',
+    name: 'Trend-ending filters',
+    scope: 'Trend, stretch, strength, volume',
+    title: 'Signal research · Trend-ending filters',
+    blurb: 'Filters that try to keep out entries taken as a trend is ending, on their own and combined.',
+    page: 'research',
+    view: 'trend',
+  },
+  {
+    id: 'research-exits',
+    path: '/research/exits',
+    group: 'research',
+    name: 'Exits',
+    scope: 'Free the money sooner',
+    title: 'Signal research · Exits',
+    blurb: 'Every exit at every target on the chosen entry: which ones keep money from being locked in a dying trend.',
+    page: 'research',
+    view: 'exits',
+  },
+  {
+    id: 'research-board',
+    path: '/research/leaderboard',
+    group: 'research',
+    name: 'Leaderboard',
+    scope: 'Profit per month locked · CAGR',
+    title: 'Signal research · Leaderboard',
+    blurb: 'Every variant tested plus the best of each page combined, ranked by profit per month locked or by pool CAGR.',
+    page: 'research',
+    view: 'board',
+  },
+  {
+    id: 'research-candidate',
+    path: '/research/candidate',
+    group: 'research',
+    name: 'Candidate',
+    scope: 'One variant · signals and pool',
+    title: 'Signal research · Candidate',
+    blurb: 'One research variant in the ★ ETF layout: its signals, days to each target and the pool simulation.',
+    page: 'research',
+    view: 'candidate',
+  },
 ];
 
 /** Old links keep working. */
@@ -180,7 +248,8 @@ const ALIASES: Record<string, string> = {
 };
 
 export function currentPath(): string {
-  const hash = window.location.hash.replace(/^#/, '').replace(/\/+$/, '');
+  // A query after the path (#/research/candidate?v=…) belongs to the page, not the route.
+  const hash = window.location.hash.replace(/^#/, '').split('?')[0].replace(/\/+$/, '');
   if (hash) return ALIASES[hash] ?? hash;
   // No hash: a host with SPA fallback may serve /etf or /btst directly.
   const pathname = window.location.pathname.replace(/\/+$/, '');

@@ -21,6 +21,7 @@ All files are in `web/src/etf/strategy/` unless noted.
 - Signals tab shell: `StarredFlip.tsx`, generic over `GroupStrategy<S>` (`name`, `rule`, `controls`, `note`, `run`, extra `columns`, `pool`). A new group strategy is a new `GroupStrategy`, like `mtfStrategy.tsx`; don't fork `StarredFlip`.
 - Results tab: `PoolSim.tsx` (takes `source?: PoolSource` and a pool engine) on `poolEngine.ts` (`collectSignals`, `simulate`, `rulesFor`, `FILTER_COMBOS`, `ClassSizing`, `DEFAULT_EXCLUDED`).
 - ETF list and stars: `etfList.ts` (`STARRED`); sectors: `sector.ts`; prices: `loadHistory` in `web/src/etf/analysis/history.ts` (reads `web/public/data/etf-history/daily/<SYMBOL>.csv`, refreshed by `fetch-daily.yml` via `web/etf-proxy/fetch-history.mjs`).
+- `collectSignals(…, pair)`, `PoolSignal.pair` / `.target`, `rulesFor(t, pair)` and `exitCondition(…, pair)` take the EMA pair (default `DEFAULT_PAIR` 9/26), so the "EMA fast < EMA slow" exit and its wording follow the entry; `simulate` also takes a custom `ExitFn`. The `signal-research` pages rely on these.
 - `ema-cross-variants` (`EmaRsiPage`, `VolumePage`) imports `PoolSim` and `poolEngine`. Changing an exported name, type or default breaks those pages: grep for the importers and keep them compiling.
 
 ## Strategy facts

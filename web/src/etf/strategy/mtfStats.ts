@@ -51,7 +51,7 @@ export interface MtfStats {
 }
 
 /** Deepest fall below entry (as a positive %) from the day after the signal up to the day `target`% is reached (or the data ends). */
-function fallBefore(rows: HRow[], i: number, target: number): number {
+export function fallBefore(rows: HRow[], i: number, target: number): number {
   const entry = rows[i].c;
   const goal = entry * (1 + target / 100);
   let low = entry;
