@@ -31,10 +31,6 @@ for s in uni:
     d['hh20'] = h.rolling(20).max().shift()
     d['hh52'] = h.rolling(250).max().shift()
     d['tov'] = (c * v).rolling(250).median()
-    # Volume Oscillator (5/10, %): (EMA5 - EMA10) / EMA10 of volume, zero-volume days treated as missing (as on the web page).
-    vv = v.where(v > 0)
-    e5, e10 = vv.ewm(span=5, adjust=False, ignore_na=True).mean(), vv.ewm(span=10, adjust=False, ignore_na=True).mean()
-    d['vo'] = ((e5 - e10) / e10 * 100).where(vv.notna())
     for k in ('open', 'high', 'low', 'close'): d['n_' + k] = d[k].shift(-1)
     d['n_date'] = d.date.shift(-1)
     frames.append(d)
@@ -55,12 +51,11 @@ dates = sorted(set(P.date) | set(P.n_date.dropna()))
 di = {d: i for i, d in enumerate(dates)}
 syms = sorted(P.sym.unique()); si = {s: i for i, s in enumerate(syms)}
 out = {'dates': [d.strftime('%Y-%m-%d') for d in dates], 'syms': syms, 'maxRank': MAX_RANK,
-       'cols': ['day', 'exitDay', 'sym', 'rank', 'entry', 'nOpen', 'nHigh', 'nLow', 'nClose', 'vo'], 'strategies': {}}
+       'cols': ['day', 'exitDay', 'sym', 'rank', 'entry', 'nOpen', 'nHigh', 'nLow', 'nClose'], 'strategies': {}}
 for k, m in S.items():
     x = P[m].sort_values(['date', 'rk'])
     out['strategies'][k] = [[di[r.date], di[r.n_date], si[r.sym], int(r.rk), round(r.close, 2), round(r.n_open, 2),
-                             round(r.n_high, 2), round(r.n_low, 2), round(r.n_close, 2),
-                             None if pd.isna(r.vo) else round(r.vo, 1)] for r in x.itertuples()]
+                             round(r.n_high, 2), round(r.n_low, 2), round(r.n_close, 2)] for r in x.itertuples()]
     print(k, len(x))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump(out, open(OUT, 'w'), separators=(',', ':'))
