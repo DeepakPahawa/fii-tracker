@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-11T20:09:03.790Z",
+  "fetchedAt": "2026-12-12T07:31:12.481Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
@@ -1280,16 +1280,16 @@
     "LOWVOL1": {
       "scheme": "Kotak Nifty 100 Low Volatility 30 ETF",
       "schemeCode": 150000,
-      "dailyRows": 1147,
-      "weeklyRows": 244,
+      "dailyRows": 1156,
+      "weeklyRows": 246,
       "from": "2022-03-29",
-      "to": "2026-11-27",
+      "to": "2026-12-10",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 1154,
-      "navDays": 1153
+      "yahooDays": 1163,
+      "navDays": 1162
     },
     "HDFCLOWVOL": {
       "scheme": "HDFC NIFTY100 Low Volatility 30 ETF - Growth Option",
@@ -2469,7 +2469,5 @@
       "navDays": 1510
     }
   },
-  "failed": {
-    "LOWVOL1": "The operation was aborted due to timeout"
-  }
+  "failed": {}
 }
