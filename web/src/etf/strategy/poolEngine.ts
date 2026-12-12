@@ -434,5 +434,5 @@ function classSplit(symbols: string[], cash: number, c: ClassSizing): (symbol: s
   };
 }
 
-/** The 9 ETFs dropped after the first backtest (deepest drawdowns / weakest results); excluded by default, a hindsight choice that can be switched back on. */
+/** The ETFs dropped after the first backtest (deepest drawdowns / weakest results); excluded by default, a hindsight choice that can be switched back on. */
 export const DEFAULT_EXCLUDED = ['GOLDBEES', 'MAKEINDIA', 'MID150BEES', 'MOLOWVOL', 'MOMOMENTUM', 'NV20BEES', 'PSUBNKBEES', 'SENSEXIETF', 'SILVERBEES'];

@@ -3,8 +3,7 @@
 //  1. daily trend: the close is above its 50-day average,
 //  2. weekly timeframe: the weekly EMA 9 is still at or below the weekly EMA 26 (the weekly trend is only starting to turn),
 //  3. volume history: OBV rose over the last 20 trading days (more volume on up days than on down days).
-// Chosen from the ★ ETF history (2016–2026): of the plain EMA cross signals that later fell 10% or more before +5%,
-// these three conditions drop 123 of 131, and the result held in both halves of the data (before 2021 and from 2021).
+// How well the filters work on the current data is worked out live in mtfStats.ts; no result is typed in here.
 import type { HRow } from '../analysis/history';
 import { rsiSeries } from './momentum';
 import { EMA_FAST, EMA_SLOW, RSI_MIN, ema, fwd10, reachFrom, summarize, type FlipSignal, type FlipSummary } from './stRsiFlip';
@@ -80,13 +79,13 @@ function sma(rows: HRow[], period: number): (number | null)[] {
   return out;
 }
 
-/** OBV change over the last OBV_DAYS days ÷ the average volume of the last OBV_NORM_DAYS days; null without volume. */
 /** Engines for the pool simulation, one per mode, so their identity is stable. */
 export const mtfEngine: Record<MtfMode, (rows: HRow[]) => MtfOutcome> = {
   all: (rows) => runMtfVolRsi(rows, 'all'),
   two: (rows) => runMtfVolRsi(rows, 'two'),
 };
 
+/** OBV change over the last OBV_DAYS days ÷ the average volume of the last OBV_NORM_DAYS days; null without volume. */
 export function obvChange(rows: HRow[], i: number): number | null {
   if (i < OBV_NORM_DAYS) return null;
   let net = 0;
@@ -101,6 +100,12 @@ export function obvChange(rows: HRow[], i: number): number | null {
 }
 
 export function runMtfVolRsi(rows: HRow[], mode: MtfMode = 'all'): MtfOutcome {
+  const signals = scanMtf(rows, mode === 'all' ? 3 : 2);
+  return { signals, summary: summarize(signals) };
+}
+
+/** Every EMA cross + RSI signal with its three filter readings, kept when at least `need` filters hold (0 = all signals). */
+export function scanMtf(rows: HRow[], need: 0 | 1 | 2 | 3): MtfSignal[] {
   const fast = ema(rows, EMA_FAST);
   const slow = ema(rows, EMA_SLOW);
   const rs = rsiSeries(rows);
@@ -116,8 +121,8 @@ export function runMtfVolRsi(rows: HRow[], mode: MtfMode = 'all'): MtfOutcome {
     const obv20 = obvChange(rows, i);
     const met = { above50: m != null && rows[i].c > m, weeklyTurn: a != null && b != null && a <= b, obv: obv20 != null && obv20 > 0 };
     const count = +met.above50 + +met.weeklyTurn + +met.obv;
-    if (count < (mode === 'all' ? 3 : 2)) continue;
+    if (count < need) continue;
     signals.push({ date: rows[i].d, price: rows[i].c, rsi, ema9: f, ema26: sl, sma50: m, wEma9: a, wEma26: b, obv20, met, reach: reachFrom(rows, i), fwd10: fwd10(rows, i) });
   }
-  return { signals, summary: summarize(signals) };
+  return signals;
 }

@@ -37,8 +37,9 @@ export interface GroupStrategy<S extends FlipSignal = FlipSignal> {
   name: string;
   /** The entry rule, after "Runs the strategy on every ★ ETF: ". */
   rule: ReactNode;
-  /** Extra lines under the rule (e.g. why the filters were chosen). */
-  note?: ReactNode;
+  /** Extra lines under the rule (e.g. why the filters were chosen). A function gets the loaded data, so any figure in
+   * the note is worked out from it, never typed in; it is shown once the data has loaded. */
+  note?: ReactNode | ((data: { symbol: string; rows: HRow[] }[]) => ReactNode);
   /** Strategy options shown in the header card (e.g. a mode toggle). */
   controls?: ReactNode;
   run: (rows: HRow[]) => { signals: S[] };
@@ -96,6 +97,8 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
   const signals = useMemo<Row[]>(() => (state.s === 'done' ? state.data.flatMap(({ symbol, rows: h }) => run(h).signals.map((sig) => ({ ...sig, symbol }))) : []), [state, run]);
 
   const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
+  const rawNote = strategy?.note;
+  const note = useMemo(() => (typeof rawNote === 'function' ? (state.s === 'done' ? rawNote(state.data) : null) : rawNote), [rawNote, state]);
   const clsCell = (sym: string) => {
     const c: SmartClass | undefined = grades?.get(sym)?.cls;
     return c ? <span className={c === 1 ? 'text-emerald-400' : c === 2 ? 'text-amber-300' : 'text-rose-400'}>{className(c)}</span> : '–';
@@ -155,7 +158,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
           {smart && <> Each ETF is graded by the slowest of its signals to reach +{CLASS_TARGET}%: First Class ≤ 100 trading days, Second Class 101–200, Third Class 201+ (or never reached). Results sizes each trade by its class&apos;s share of the pool.</>}
         </p>
         {strategy?.controls && <div className="mt-3">{strategy.controls}</div>}
-        {strategy?.note && <div className="mt-2 text-xs text-slate-500">{strategy.note}</div>}
+        {note && <div className="mt-2 text-xs text-slate-500">{note}</div>}
       </section>
 
       <div role="group" aria-label="Starred ETFs view" className="inline-flex rounded-full border border-slate-700 p-0.5">

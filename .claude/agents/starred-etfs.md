@@ -25,7 +25,7 @@ All files are in `web/src/etf/strategy/` unless noted.
 
 ## Strategy facts
 - Entry: daily EMA 9 crosses above EMA 26 (previous day EMA 9 ≤ EMA 26) with RSI(14) > 50; buy at the signal-day close.
-- MTF + volume adds three filters — close above the 50-day average, weekly EMA 9 ≤ weekly EMA 26 (the weekly trend only starting to turn), OBV up over 20 days measured in 50-day-average volume — in mode `all` (all 3) or `two` (any 2). Weekly EMAs use completed weeks plus the current week at the signal-day close, so no later data leaks in. The numbers in `NOTE` in `mtfStrategy.tsx` come from a backtest: re-run it and update them when the rules or data change.
+- MTF + volume adds three filters — close above the 50-day average, weekly EMA 9 ≤ weekly EMA 26 (the weekly trend only starting to turn), OBV up over 20 days measured in 50-day-average volume — in mode `all` (all 3) or `two` (any 2). Weekly EMAs use completed weeks plus the current week at the signal-day close, so no later data leaks in. Every figure in the page's note is worked out from the loaded data by `mtfStats` (`mtfStats.ts`, on `scanMtf` from `mtfVolRsi.ts`): falls of `DEEP_FALL` 10% before +5% and `DIP_FALL` 5% before +3%, each filter held against failed, the halves before and from `SPLIT_DATE` 2021-01-01, and the pool at +5% with the default exclusions. A group strategy's `note` may be a function of the loaded data for this.
 - Smart: ETFs graded by the most trading days any signal took to reach +5% (First ≤ 100, Second 101–200, Third 201+ or never; `CLASS_LIMITS`), default shares `DEFAULT_SHARES` 75 / 50 / 25.
 - `DEFAULT_EXCLUDED` holds the 9 weakest ETFs; the "Reset" chip restores it.
 
