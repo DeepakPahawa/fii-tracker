@@ -46,7 +46,7 @@ On every screen, targets are listed in descending order: **+5%, +4%, +3%, +2%, +
 5. **<Instruments> traded**: Symbol · Sector · Trades taken · Closed at target · Other exits · Still open · Signals skipped · Money invested (total) · Avg days held · Profit / loss.
 6. **Exit conditions**: Exit · Condition · Trades · Avg days held · Avg return · Profit / loss.
 7. **Year-end pool and growth**: the yearly chart (end-of-year pool as a line and a CAGR-so-far line; no Growth line, growth stays in the table), the **Month-end pool** line chart (pool at every month end, open trades at cost, dashed line at the starting pool), then the table: Year · Signals · Trades taken · Skipped · Closed at target · Other exits · Start of year · End of year · Profit / loss · Growth · CAGR so far.
-8. **Trade ledger** with a Buy-year filter: # · Buy date ↓/↑ · Symbol · Buy price · Pool before · Invested · % of pool · Outcome · Sell date · Exit condition · Days held · Return · Sell value · Profit / loss.
+8. **Trade ledger** with a Buy-year filter: # · Buy date ↓/↑ · Symbol · Buy price · Pool before · Invested · % of pool · Sell date · Days held · Return · Sell value · Profit / loss · Exit condition. Exit condition is always the last column. There is no Outcome column: each row is coloured by its outcome instead, **green** when the target was hit, **yellow** when the signal was skipped, **red** when the target was not reached (any other exit, or still open). The colour key sits above the table, outside it, never as a column or row inside it.
 
 ### 6. Data structures (reuse them, don't redefine them)
 - Per-symbol input: `SymbolData { symbol, rows: HRow[] }`, loaded through a `PoolSource { symbols, load(symbol), excluded? }`.

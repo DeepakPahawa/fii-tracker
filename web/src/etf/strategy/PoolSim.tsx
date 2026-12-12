@@ -21,6 +21,9 @@ const OUTCOME: Record<Outcome, { label: string; cls: string }> = {
   skipped: { label: 'Skipped (no free cash)', cls: 'text-slate-600' },
 };
 
+/** Ledger row colour: green when the target was hit, yellow when skipped, red when the target was not reached (other exit or still open). */
+const ROW_TONE = (o: Outcome) => (o === 'target' ? 'bg-emerald-500/10' : o === 'skipped' ? 'bg-amber-400/10' : 'bg-rose-500/10');
+
 const rupee = (n: number) => `₹${inr(n, 0)}`;
 const delta = (n: number) => `${n < 0 ? '−' : '+'}${inr(Math.abs(n), 0)}`;
 
@@ -551,6 +554,11 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
               </select>
               <span className="text-xs text-slate-500">{ledger.length} signals</span>
             </div>
+            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm border border-emerald-500/40 bg-emerald-500/20" />Target hit</span>
+              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm border border-amber-400/40 bg-amber-400/20" />Skipped (no free cash)</span>
+              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm border border-rose-500/40 bg-rose-500/20" />Target not reached (other exit or still open)</span>
+            </div>
             <div className="max-h-[70vh] overflow-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">
                 <thead className="sticky top-0 bg-slate-900 text-left text-xs text-slate-400">
@@ -564,18 +572,17 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
                     <th className={`${th} text-right`}>Pool before</th>
                     <th className={`${th} text-right`}>Invested</th>
                     <th className={`${th} text-right`}>% of pool</th>
-                    <th className={th}>Outcome</th>
                     <th className={th}>Sell date</th>
-                    <th className={th}>Exit condition</th>
                     <th className={`${th} text-right`}>Days held</th>
                     <th className={`${th} text-right`}>Return</th>
                     <th className={`${th} text-right`}>Sell value</th>
                     <th className={`${th} text-right`}>Profit / loss</th>
+                    <th className={th}>Exit condition</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ledger.map((t) => (
-                    <tr key={`${t.date}-${t.symbol}`} className="border-t border-slate-800/70 hover:bg-slate-900/50">
+                    <tr key={`${t.date}-${t.symbol}`} className={`border-t border-slate-800/70 ${ROW_TONE(t.outcome)} hover:brightness-125`}>
                       <td className={`${td} text-slate-500`}>{t.n || '–'}</td>
                       <td className={`${td} text-slate-100`}>{t.date}</td>
                       <td className={`${td} font-medium text-emerald-300`}><span className="mr-1 text-amber-400">★</span>{t.symbol}</td>
@@ -583,13 +590,12 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
                       <td className={`${td} text-right text-slate-400`}>{inr(t.poolBefore, 0)}</td>
                       <td className={`${td} text-right text-slate-300`}>{t.invested ? inr(t.invested, 0) : '–'}</td>
                       <td className={`${td} text-right text-slate-400`}>{t.invested ? `${((t.invested / t.poolBefore) * 100).toFixed(1)}%` : '–'}</td>
-                      <td className={`${td} ${OUTCOME[t.outcome].cls}`}>{OUTCOME[t.outcome].label}</td>
                       <td className={`${td} text-slate-400`}>{t.exitDate ?? '–'}</td>
-                      <td className={`${td} text-slate-400`}>{t.condition ?? '–'}</td>
                       <td className={`${td} text-right text-slate-400`}>{t.days ?? '–'}</td>
                       <td className={`${td} text-right ${t.retPct == null ? 'text-slate-600' : tone(t.retPct)}`}>{t.retPct == null ? '–' : pct(t.retPct, 1)}</td>
                       <td className={`${td} text-right text-slate-300`}>{t.sellValue == null ? '–' : inr(t.sellValue, 0)}</td>
                       <td className={`${td} text-right ${t.pnl == null ? 'text-slate-600' : tone(t.pnl)}`}>{t.pnl == null ? '–' : delta(t.pnl)}</td>
+                      <td className={`${td} text-slate-400`}>{t.condition ?? '–'}</td>
                     </tr>
                   ))}
                 </tbody>
