@@ -3,7 +3,7 @@ import { loadHistory, type HRow } from '../analysis/history';
 import { CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type Filters, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type Filters, type SignalEngine, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { CLASSES, CLASS_TARGET, DEFAULT_SHARES, classify, type SmartClass } from './smartClass';
 import { tone } from './cells';
 import { TARGETS } from './stRsiFlip';
@@ -33,8 +33,19 @@ export interface PoolSource {
   excluded?: string[];
 }
 
+/** The entry signal the pool trades; defaults to the EMA 9/26 cross + RSI. */
+export interface PoolSignal {
+  engine: SignalEngine;
+  /** Short name, e.g. "EMA 9/26 + RSI". */
+  name: string;
+  /** Strategy name in the card title, e.g. "Multi-timeframe + volume". */
+  title?: string;
+}
+
 /** `smart`: the Smart page — ETFs are graded First / Second / Third Class and "All cash, split" sizes trades by class share. */
-export default function PoolSim({ source, smart = false }: { source?: PoolSource; smart?: boolean } = {}) {
+export default function PoolSim({ source, smart = false, signal }: { source?: PoolSource; smart?: boolean; signal?: PoolSignal } = {}) {
+  const sigName = signal?.name ?? 'EMA 9/26 + RSI';
+  const baseLabel = signal?.name ?? 'EMA + RSI';
   const etfs = useEtfList();
   const sectors = useSectors();
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
@@ -78,7 +89,7 @@ export default function PoolSim({ source, smart = false }: { source?: PoolSource
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const allSigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data) : []), [state, excluded]);
+  const allSigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data, signal?.engine) : []), [state, excluded, signal]);
   // The benchmark average only exists from this day, so for a fair comparison every filter set can be run from it.
   const commonStart = useMemo(() => allSigs.find((s) => s.regimeOk != null)?.date ?? '', [allSigs]);
   const baseSigs = allSigs;
@@ -166,9 +177,9 @@ export default function PoolSim({ source, smart = false }: { source?: PoolSource
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · {smart ? 'Smart · ' : ''}pool simulation</h2>
+        <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · {smart ? 'Smart · ' : ''}{signal?.title ? `${signal.title} · ` : ''}pool simulation</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
-          <li>Every EMA 9/26 + RSI signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
+          <li>Every {sigName} signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
           <li>{smart && !alloc ? <>On a signal day, each class with a signal takes its share of the free cash (First {shares[1]}% · Second {shares[2]}% · Third {shares[3]}%), split equally across that class&apos;s signals. If those shares add up to more than 100%, they are scaled down to fit; the share of a class with no signal stays in cash. If no cash is free, the signal is skipped.</> : alloc > 0 ? <>Each trade invests {alloc}% of the pool (free cash + open trades at cost) on the signal day. If the free cash cannot cover a full {alloc}% slice, the signal is skipped.</> : <>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</>}</li>
           <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
@@ -275,13 +286,13 @@ export default function PoolSim({ source, smart = false }: { source?: PoolSource
                 <input type="checkbox" checked={samePeriod} onChange={(e) => setSamePeriod(e.target.checked)} />
                 Same period for every row{commonStart ? ` (from ${commonStart})` : ''}
               </label>
-              <span className="text-xs text-slate-500">Active: {filterLabel(filters)} · {sigs.length} of {baseSigs.length} signals pass (tables below use full history)</span>
+              <span className="text-xs text-slate-500">Active: {filterLabel(filters, baseLabel)} · {sigs.length} of {baseSigs.length} signals pass (tables below use full history)</span>
             </div>
             <div className="overflow-x-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">
                 <thead className="bg-slate-900 text-left text-xs text-slate-400">
                   <tr>
-                    <th className={th}>Filters on top of EMA 9/26 + RSI</th>
+                    <th className={th}>Filters on top of {sigName}</th>
                     <th className={`${th} text-right`}>Signals passing</th>
                     <th className={`${th} text-right`}>Final pool</th>
                     <th className={`${th} text-right`}>CAGR</th>
@@ -298,8 +309,8 @@ export default function PoolSim({ source, smart = false }: { source?: PoolSource
                   {filterRows.map(({ f, res: x, kept }) => {
                     const on = sameFilters(f, filters);
                     return (
-                      <tr key={filterLabel(f)} onClick={() => setFilters(f)} className={`cursor-pointer border-t border-slate-800/70 hover:bg-slate-900/50 ${on ? 'bg-emerald-500/10' : ''}`}>
-                        <td className={`${td} text-slate-100`}>{on ? '▶ ' : ''}{filterLabel(f)}</td>
+                      <tr key={filterLabel(f, baseLabel)} onClick={() => setFilters(f)} className={`cursor-pointer border-t border-slate-800/70 hover:bg-slate-900/50 ${on ? 'bg-emerald-500/10' : ''}`}>
+                        <td className={`${td} text-slate-100`}>{on ? '▶ ' : ''}{filterLabel(f, baseLabel)}</td>
                         <td className={`${td} text-right text-slate-300`}>{kept}</td>
                         <td className={`${td} text-right font-medium text-slate-100`}>{rupee(x.final)}</td>
                         <td className={`${td} text-right font-medium ${tone(x.cagr)}`}>{pct(x.cagr, 1)}</td>
@@ -322,7 +333,7 @@ export default function PoolSim({ source, smart = false }: { source?: PoolSource
           </section>
 
           <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}{(filters.regime || filters.trend || filters.adx || filters.volume) && <span className="font-normal text-slate-400"> · filters: {filterLabel(filters)}</span>}</h3>
+            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}{(filters.regime || filters.trend || filters.adx || filters.volume) && <span className="font-normal text-slate-400"> · filters: {filterLabel(filters, baseLabel)}</span>}</h3>
             <p className="mt-1 text-sm text-slate-400">{cur.rule.desc}</p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {[

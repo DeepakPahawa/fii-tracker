@@ -140,9 +140,10 @@ export const VOL_MIN = 1.5;
 
 export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false, volume: false };
 
-export const filterLabel = (f: Filters): string => {
+/** `base`: the signal the filters sit on, for the no-filter row. */
+export const filterLabel = (f: Filters, base = 'EMA + RSI'): string => {
   const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX', f.volume && 'Volume'].filter(Boolean);
-  return parts.length ? parts.join(' + ') : 'EMA + RSI only (no filter)';
+  return parts.length ? parts.join(' + ') : `${base} only (no filter)`;
 };
 
 /** Every on/off combination of the three filters, none first. */
@@ -224,8 +225,11 @@ function adx(rows: HRow[], period: number): (number | null)[] {
   return out;
 }
 
+/** A signal engine: one ETF's daily rows in, its signal dates out (e.g. `runStRsiFlip`, `runMtfVolRsi`). */
+export type SignalEngine = (rows: HRow[]) => { signals: { date: string }[] };
+
 /** Every signal of every ★ ETF, oldest first, tagged with the three filter readings. `all` is the full ETF set so the benchmark is available even when it is excluded from trading. */
-export function collectSignals(data: SymbolData[], all: SymbolData[] = data): Sig[] {
+export function collectSignals(data: SymbolData[], all: SymbolData[] = data, engine: SignalEngine = runStRsiFlip): Sig[] {
   const out: Sig[] = [];
   const mRows = all.find((d) => d.symbol === MARKET)?.rows ?? [];
   const mSma = sma(mRows, TREND_DAYS);
@@ -249,7 +253,7 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data): Si
     const slow = ema(rows, 26);
     const own = sma(rows, TREND_DAYS);
     const dmi = adx(rows, ADX_DAYS);
-    for (const sg of runStRsiFlip(rows).signals) {
+    for (const sg of engine(rows).signals) {
       const i = at.get(sg.date);
       if (i == null) continue;
       const m = mAt(sg.date);

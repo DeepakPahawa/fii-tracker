@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadHistory, type HRow } from '../analysis/history';
 import { inr } from '../format';
 import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach, type Target } from './stRsiFlip';
 import { STARRED, useEtfList } from './etfList';
 import { useSectors } from './sector';
-import PoolSim from './PoolSim';
+import PoolSim, { type PoolSignal } from './PoolSim';
 import { CLASSES, CLASS_TARGET, classify, className, type SmartClass } from './smartClass';
 
 interface Row extends FlipSignal {
@@ -31,9 +31,25 @@ const cell = (r: Reach | null) =>
     <span className="text-slate-600">not reached</span>
   );
 
+/** A different entry signal on the same page: its engine, header wording, extra signal-table columns and Results signal. */
+export interface GroupStrategy<S extends FlipSignal = FlipSignal> {
+  /** Strategy name in the header, after "Starred ETFs · ". */
+  name: string;
+  /** The entry rule, after "Runs the strategy on every ★ ETF: ". */
+  rule: ReactNode;
+  /** Extra lines under the rule (e.g. why the filters were chosen). */
+  note?: ReactNode;
+  run: (rows: HRow[]) => { signals: S[] };
+  /** Indicator columns after RSI in the signal table. */
+  columns: { head: string; title?: string; cell: (s: S) => ReactNode }[];
+  pool: PoolSignal;
+}
+
 /** EMA 9/26 cross + RSI strategy run over every starred ETF; one row per (date, ETF) signal.
- * `smart`: the Smart page — also grades each ETF First / Second / Third Class by its max days to +5%. */
-export default function StarredFlip({ smart = false }: { smart?: boolean } = {}) {
+ * `smart`: the Smart page — also grades each ETF First / Second / Third Class by its max days to +5%.
+ * `strategy`: another entry signal shown with the same tabs, tables and Results (see GroupStrategy). */
+export default function StarredFlip({ smart = false, strategy: strat }: { smart?: boolean; strategy?: GroupStrategy<any> } = {}) {
+  const strategy = strat as GroupStrategy | undefined;
   const etfs = useEtfList();
   const sectors = useSectors();
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
@@ -60,7 +76,7 @@ export default function StarredFlip({ smart = false }: { smart?: boolean } = {})
           try {
             const h = await loadHistory(symbol);
             data.push({ symbol, rows: h });
-            for (const sig of runStRsiFlip(h).signals) rows.push({ ...sig, symbol });
+            for (const sig of (strategy?.run ?? runStRsiFlip)(h).signals) rows.push({ ...sig, symbol });
           } catch {
             failed.push(symbol);
           }
@@ -129,11 +145,12 @@ export default function StarredFlip({ smart = false }: { smart?: boolean } = {})
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-        <h2 className="text-lg font-semibold text-slate-100">Starred ETFs · {smart ? 'Smart' : 'EMA 9/26 Cross + RSI'}</h2>
+        <h2 className="text-lg font-semibold text-slate-100">Starred ETFs · {strategy?.name ?? (smart ? 'Smart' : 'EMA 9/26 Cross + RSI')}</h2>
         <p className="mt-2 text-sm text-slate-400">
-          Runs the strategy on every ★ ETF: daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}. Entry is that day&apos;s close; then days until a daily high reaches +5%, +4%, +3%, +2% and +1%.
+          Runs the strategy on every ★ ETF: {strategy?.rule ?? <>daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}.</>} Entry is that day&apos;s close; then days until a daily high reaches +5%, +4%, +3%, +2% and +1%.
           {smart && <> Each ETF is graded by the slowest of its signals to reach +{CLASS_TARGET}%: First Class ≤ 100 trading days, Second Class 101–200, Third Class 201+ (or never reached). Results sizes each trade by its class&apos;s share of the pool.</>}
         </p>
+        {strategy?.note && <div className="mt-2 text-xs text-slate-500">{strategy.note}</div>}
       </section>
 
       <div role="group" aria-label="Starred ETFs view" className="inline-flex rounded-full border border-slate-700 p-0.5">
@@ -155,7 +172,7 @@ export default function StarredFlip({ smart = false }: { smart?: boolean } = {})
 
       {resultsOpened && (
         <div hidden={view !== 'results'}>
-          <PoolSim smart={smart} />
+          <PoolSim smart={smart} signal={strategy?.pool} />
         </div>
       )}
 
@@ -276,6 +293,9 @@ export default function StarredFlip({ smart = false }: { smart?: boolean } = {})
                   {smart && <th className="px-2 py-2 sm:px-3">Class</th>}
                   <th className="px-2 py-2 text-right sm:px-3">Close</th>
                   <th className="px-2 py-2 text-right sm:px-3">RSI</th>
+                  {strategy?.columns.map((c) => (
+                    <th key={c.head} title={c.title} className="px-2 py-2 text-right sm:px-3">{c.head}</th>
+                  ))}
                   {TARGETS.map((t) => (
                     <th key={t} className="px-2 py-2 text-right sm:px-3">Days to +{t}%</th>
                   ))}
@@ -290,6 +310,9 @@ export default function StarredFlip({ smart = false }: { smart?: boolean } = {})
                     {smart && <td className="px-2 py-1.5 sm:px-3">{clsCell(r.symbol)}</td>}
                     <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{inr(r.price)}</td>
                     <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{r.rsi.toFixed(1)}</td>
+                    {strategy?.columns.map((c) => (
+                      <td key={c.head} className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{c.cell(r)}</td>
+                    ))}
                     {TARGETS.map((t) => (
                       <td key={t} className="px-2 py-1.5 text-right sm:px-3">{cell(r.reach[t])}</td>
                     ))}

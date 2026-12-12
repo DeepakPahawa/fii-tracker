@@ -74,21 +74,35 @@ export function runStRsiFlip(rows: HRow[]): FlipOutcome {
     if (f == null || sl == null || pf == null || ps == null || rsi == null) continue;
     if (!(pf <= ps && f > sl && rsi > RSI_MIN)) continue;
     const price = rows[i].c;
-    const reach = {} as Record<Target, Reach | null>;
-    for (const t of TARGETS) {
-      const goal = price * (1 + t / 100);
-      let hit: Reach | null = null;
-      for (let j = i + 1; j < rows.length; j++) {
-        if (rows[j].h >= goal) {
-          hit = { date: rows[j].d, tradingDays: j - i, calendarDays: Math.round((rows[j].t - rows[i].t) / 864e5) };
-          break;
-        }
-      }
-      reach[t] = hit;
-    }
-    signals.push({ date: rows[i].d, price, rsi, ema9: f, ema26: sl, reach, fwd10: i + 10 < rows.length ? (rows[i + 10].c / price - 1) * 100 : null });
+    signals.push({ date: rows[i].d, price, rsi, ema9: f, ema26: sl, reach: reachFrom(rows, i), fwd10: fwd10(rows, i) });
   }
-  const summary = TARGETS.map((target): FlipSummary => {
+  return { signals, summary: summarize(signals) };
+}
+
+/** For each target, the first day after `i` whose daily high reaches the signal close × (1 + target%). */
+export function reachFrom(rows: HRow[], i: number): Record<Target, Reach | null> {
+  const price = rows[i].c;
+  const reach = {} as Record<Target, Reach | null>;
+  for (const t of TARGETS) {
+    const goal = price * (1 + t / 100);
+    let hit: Reach | null = null;
+    for (let j = i + 1; j < rows.length; j++) {
+      if (rows[j].h >= goal) {
+        hit = { date: rows[j].d, tradingDays: j - i, calendarDays: Math.round((rows[j].t - rows[i].t) / 864e5) };
+        break;
+      }
+    }
+    reach[t] = hit;
+  }
+  return reach;
+}
+
+/** Close-to-close return 10 trading days after `i`, %; null near the end of the data. */
+export const fwd10 = (rows: HRow[], i: number): number | null => (i + 10 < rows.length ? (rows[i + 10].c / rows[i].c - 1) * 100 : null);
+
+/** Hit count, hit rate and days to each target over a list of signals. */
+export function summarize(signals: FlipSignal[]): FlipSummary[] {
+  return TARGETS.map((target): FlipSummary => {
     const d = signals.map((s) => s.reach[target]?.tradingDays).filter((x): x is number => x != null).sort((x, y) => x - y);
     const n = d.length;
     return {
@@ -102,5 +116,4 @@ export function runStRsiFlip(rows: HRow[]): FlipOutcome {
       slowest: n ? d[n - 1] : 0,
     };
   });
-  return { signals, summary };
 }
