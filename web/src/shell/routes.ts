@@ -79,7 +79,7 @@ export const ROUTES: Route[] = [
     name: '★ Starred ETFs · MTF + volume',
     scope: '★ ETFs · weekly turn + OBV',
     title: '★ Starred ETFs · Multi-timeframe + volume',
-    blurb: 'The ★ ETF EMA cross with RSI above 50, taken only above the 50-day average, while the weekly trend is just turning, and after 20 days of rising OBV. Built to skip the signals that fell 10% or more.',
+    blurb: 'The ★ ETF EMA cross with RSI above 50, filtered by the 50-day average, a weekly trend that is just turning, and 20 days of rising OBV. Require all three to skip most signals that fell 10% or more, or any two for a steadier pool.',
     page: 'strategy',
     view: 'mtf',
   },

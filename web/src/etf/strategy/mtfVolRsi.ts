@@ -1,4 +1,5 @@
 // Multi-timeframe + volume version of the EMA cross: the daily EMA 9 / 26 cross with RSI(14) above 50, taken only when
+// all three (mode 'all') or any two (mode 'two') of these hold:
 //  1. daily trend: the close is above its 50-day average,
 //  2. weekly timeframe: the weekly EMA 9 is still at or below the weekly EMA 26 (the weekly trend is only starting to turn),
 //  3. volume history: OBV rose over the last 20 trading days (more volume on up days than on down days).
@@ -13,13 +14,19 @@ export const OBV_DAYS = 20;
 /** Days of volume the OBV change is measured in (its 50-day average), so the number reads the same on every ETF. */
 export const OBV_NORM_DAYS = 50;
 
+/** 'all': every filter must hold. 'two': any two of the three. */
+export type MtfMode = 'all' | 'two';
+
 export interface MtfSignal extends FlipSignal {
-  sma50: number;
+  /** Null when there is not enough history; the filter then counts as not met. */
+  sma50: number | null;
   /** Weekly EMA 9 / 26 as of the signal day (the current week counts with the signal-day close). */
-  wEma9: number;
-  wEma26: number;
+  wEma9: number | null;
+  wEma26: number | null;
   /** Net OBV change over the last 20 days, in days of average (50-day) volume. Above 0 = accumulation. */
-  obv20: number;
+  obv20: number | null;
+  /** Which of the three filters held on the signal day. */
+  met: { above50: boolean; weeklyTurn: boolean; obv: boolean };
 }
 
 export interface MtfOutcome {
@@ -74,6 +81,12 @@ function sma(rows: HRow[], period: number): (number | null)[] {
 }
 
 /** OBV change over the last OBV_DAYS days ÷ the average volume of the last OBV_NORM_DAYS days; null without volume. */
+/** Engines for the pool simulation, one per mode, so their identity is stable. */
+export const mtfEngine: Record<MtfMode, (rows: HRow[]) => MtfOutcome> = {
+  all: (rows) => runMtfVolRsi(rows, 'all'),
+  two: (rows) => runMtfVolRsi(rows, 'two'),
+};
+
 export function obvChange(rows: HRow[], i: number): number | null {
   if (i < OBV_NORM_DAYS) return null;
   let net = 0;
@@ -87,7 +100,7 @@ export function obvChange(rows: HRow[], i: number): number | null {
   return n >= OBV_NORM_DAYS * 0.75 ? net / (sum / n) : null;
 }
 
-export function runMtfVolRsi(rows: HRow[]): MtfOutcome {
+export function runMtfVolRsi(rows: HRow[], mode: MtfMode = 'all'): MtfOutcome {
   const fast = ema(rows, EMA_FAST);
   const slow = ema(rows, EMA_SLOW);
   const rs = rsiSeries(rows);
@@ -100,10 +113,11 @@ export function runMtfVolRsi(rows: HRow[]): MtfOutcome {
     if (f == null || sl == null || pf == null || ps == null || rsi == null) continue;
     if (!(pf <= ps && f > sl && rsi > RSI_MIN)) continue;
     const m = s50[i], a = w9[i], b = w26[i];
-    if (m == null || a == null || b == null) continue;
     const obv20 = obvChange(rows, i);
-    if (!(rows[i].c > m && a <= b && obv20 != null && obv20 > 0)) continue;
-    signals.push({ date: rows[i].d, price: rows[i].c, rsi, ema9: f, ema26: sl, sma50: m, wEma9: a, wEma26: b, obv20, reach: reachFrom(rows, i), fwd10: fwd10(rows, i) });
+    const met = { above50: m != null && rows[i].c > m, weeklyTurn: a != null && b != null && a <= b, obv: obv20 != null && obv20 > 0 };
+    const count = +met.above50 + +met.weeklyTurn + +met.obv;
+    if (count < (mode === 'all' ? 3 : 2)) continue;
+    signals.push({ date: rows[i].d, price: rows[i].c, rsi, ema9: f, ema26: sl, sma50: m, wEma9: a, wEma26: b, obv20, met, reach: reachFrom(rows, i), fwd10: fwd10(rows, i) });
   }
   return { signals, summary: summarize(signals) };
 }

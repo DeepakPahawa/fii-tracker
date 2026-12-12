@@ -7,7 +7,7 @@ import { multiSort, promote, type SortLevel } from './sortLevels';
 import QuarterScan from './QuarterScan';
 import FlipStrategy from './FlipStrategy';
 import StarredFlip from './StarredFlip';
-import { MTF_STRATEGY } from './mtfStrategy';
+import StarredMtf from './mtfStrategy';
 import { useSectors } from './sector';
 import EtfSelect from './EtfSelect';
 import type { HRow } from '../analysis/history';
@@ -219,7 +219,7 @@ export default function StrategyPage({ view, onOpenEtf }: { view: StrategyView; 
       )}
       {has('mtf') && (
         <div hidden={view !== 'mtf'}>
-          <StarredFlip strategy={MTF_STRATEGY} />
+          <StarredMtf />
         </div>
       )}
     </div>

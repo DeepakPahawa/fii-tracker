@@ -20,7 +20,7 @@ function daysStat(rows: FlipSignal[], t: Target): Stat {
   return { n, rate: rows.length ? (n / rows.length) * 100 : 0, min: n ? Math.min(...d) : 0, avg: n ? d.reduce((a, b) => a + b, 0) / n : 0, max: n ? Math.max(...d) : 0 };
 }
 
-type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; rows: Row[]; etfs: number; failed: string[]; data: { symbol: string; rows: HRow[] }[] };
+type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; etfs: number; failed: string[]; data: { symbol: string; rows: HRow[] }[] };
 
 const cell = (r: Reach | null) =>
   r ? (
@@ -39,6 +39,8 @@ export interface GroupStrategy<S extends FlipSignal = FlipSignal> {
   rule: ReactNode;
   /** Extra lines under the rule (e.g. why the filters were chosen). */
   note?: ReactNode;
+  /** Strategy options shown in the header card (e.g. a mode toggle). */
+  controls?: ReactNode;
   run: (rows: HRow[]) => { signals: S[] };
   /** Indicator columns after RSI in the signal table. */
   columns: { head: string; title?: string; cell: (s: S) => ReactNode }[];
@@ -67,7 +69,6 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
     let live = true;
     setState({ s: 'loading', done: 0, total: starred.length });
     (async () => {
-      const rows: Row[] = [];
       const data: { symbol: string; rows: HRow[] }[] = [];
       const failed: string[] = [];
       let done = 0;
@@ -76,20 +77,23 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
           try {
             const h = await loadHistory(symbol);
             data.push({ symbol, rows: h });
-            for (const sig of (strategy?.run ?? runStRsiFlip)(h).signals) rows.push({ ...sig, symbol });
           } catch {
             failed.push(symbol);
           }
           if (live) setState({ s: 'loading', done: ++done, total: starred.length });
         }),
       );
-      if (live) setState({ s: 'done', rows, etfs: starred.length - failed.length, failed, data });
+      if (live) setState({ s: 'done', etfs: starred.length - failed.length, failed, data });
     })().catch((e) => live && setState({ s: 'error', message: e instanceof Error ? e.message : String(e) }));
     return () => {
       live = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  // Signals come from the loaded data, so a new strategy (e.g. a mode toggle) recomputes them without reloading.
+  const run = strategy?.run ?? runStRsiFlip;
+  const signals = useMemo<Row[]>(() => (state.s === 'done' ? state.data.flatMap(({ symbol, rows: h }) => run(h).signals.map((sig) => ({ ...sig, symbol }))) : []), [state, run]);
 
   const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
   const clsCell = (sym: string) => {
@@ -99,10 +103,10 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
 
   const rows = useMemo(() => {
     if (state.s !== 'done') return [];
-    const r = state.rows.filter((x) => !only || x.symbol === only);
+    const r = signals.filter((x) => !only || x.symbol === only);
     r.sort((a, b) => (a.date === b.date ? a.symbol.localeCompare(b.symbol) : newestFirst ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
     return r;
-  }, [state, newestFirst, only]);
+  }, [state, signals, newestFirst, only]);
 
   const summary = useMemo(
     () =>
@@ -118,7 +122,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
   const byEtf = useMemo(() => {
     if (state.s !== 'done') return [];
     const groups = new Map<string, Row[]>();
-    for (const r of state.rows) groups.set(r.symbol, [...(groups.get(r.symbol) ?? []), r]);
+    for (const r of signals) groups.set(r.symbol, [...(groups.get(r.symbol) ?? []), r]);
     const list = [...groups].map(([symbol, rs]) => ({ symbol, signals: rs.length, stats: Object.fromEntries(TARGETS.map((t) => [t, daysStat(rs, t)])) as Record<Target, Stat> }));
     list.sort((a, b) => {
       if (!sortBy) return a.symbol.localeCompare(b.symbol);
@@ -129,7 +133,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
       return x[sortBy.f] - y[sortBy.f] || a.symbol.localeCompare(b.symbol);
     });
     return list;
-  }, [state, sortBy]);
+  }, [state, signals, sortBy]);
 
   const sortHead = (t: Target, f: 'rate' | 'min' | 'avg' | 'max', label: string) => {
     const on = sortBy?.t === t && sortBy.f === f;
@@ -150,6 +154,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
           Runs the strategy on every ★ ETF: {strategy?.rule ?? <>daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}.</>} Entry is that day&apos;s close; then days until a daily high reaches +5%, +4%, +3%, +2% and +1%.
           {smart && <> Each ETF is graded by the slowest of its signals to reach +{CLASS_TARGET}%: First Class ≤ 100 trading days, Second Class 101–200, Third Class 201+ (or never reached). Results sizes each trade by its class&apos;s share of the pool.</>}
         </p>
+        {strategy?.controls && <div className="mt-3">{strategy.controls}</div>}
         {strategy?.note && <div className="mt-2 text-xs text-slate-500">{strategy.note}</div>}
       </section>
 
@@ -186,7 +191,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
             <label htmlFor="only" className="text-slate-400">ETF</label>
             <select id="only" value={only} onChange={(e) => setOnly(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent sm:px-3">
               <option value="">All {state.etfs} starred ETFs</option>
-              {[...new Set(state.rows.map((r) => r.symbol))].sort().map((s) => (
+              {[...new Set(signals.map((r) => r.symbol))].sort().map((s) => (
                 <option key={s} value={s}>★ {s}</option>
               ))}
             </select>
