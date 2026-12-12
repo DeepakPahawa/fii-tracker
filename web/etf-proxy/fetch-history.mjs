@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Download the full daily history of every tracked ETF — exchange price (Yahoo Finance) joined
+// Download the full daily history of every tracked ETF — exchange price (NSE bhavcopy cache from
+// fetch-nse-bhav.mjs, Yahoo Finance for older days, zero-volume filler bars dropped) joined
 // with the official end-of-day NAV (AMFI via mfapi.in) — and write analysis-ready CSVs.
 //
 //   node web/etf-proxy/fetch-history.mjs                 # every ETF in SCHEME_CODES, whole history
@@ -21,6 +22,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SCHEME_CODES } from './history.mjs';
+import { loadNseBars } from './fetch-nse-bhav.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -99,10 +101,14 @@ async function buildDaily(symbol) {
   if (!res?.timestamp) throw new Error('No price history from Yahoo Finance');
   const q = res.indicators.quote[0];
   const bars = new Map();
+  // A zero-volume Yahoo bar is a filler (flat OHLC at the last price or the NAV), not a traded day: drop it.
   res.timestamp.forEach((t, i) => {
-    if (!Number.isFinite(q.close[i])) return;
+    if (!Number.isFinite(q.close[i]) || !(q.volume[i] > 0)) return;
     bars.set(istDate(t), { open: q.open[i], high: q.high[i], low: q.low[i], close: q.close[i], volume: q.volume[i] });
   });
+  // The official NSE bhavcopy bar wins wherever it exists (fetch-nse-bhav.mjs, from 2019-10 on).
+  const nse = await loadNseBars(symbol);
+  for (const [d, b] of nse) bars.set(d, b);
   const navs = new Map();
   for (const { date, nav } of fund.data ?? []) {
     const n = Number.parseFloat(nav);
@@ -138,7 +144,7 @@ async function buildDaily(symbol) {
     });
     prev = { date, close, nav };
   });
-  return { rows, adjustments: { price: px.events, nav: nv.events }, name: fund.meta?.scheme_name ?? '', priceDays: bars.size, navDays: navs.size };
+  return { rows, adjustments: { price: px.events, nav: nv.events }, name: fund.meta?.scheme_name ?? '', priceDays: bars.size, nseDays: nse.size, navDays: navs.size };
 }
 
 function toWeekly(daily) {
@@ -175,11 +181,11 @@ const allWeekly = [];
 // A partial run (named symbols) must not drop the other ETFs, so start from the existing manifest.
 let previous = { etfs: {} };
 try { previous = JSON.parse(await readFile(path.join(outDir, 'manifest.json'), 'utf8')); } catch { /* first run */ }
-const manifest = { fetchedAt: new Date().toISOString(), source: 'Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)', etfs: { ...previous.etfs }, failed: {} };
+const manifest = { fetchedAt: new Date().toISOString(), source: 'NSE bhavcopy from 2019-10, Yahoo Finance before (price) + AMFI via mfapi.in (end-of-day NAV)', etfs: { ...previous.etfs }, failed: {} };
 
 for (const symbol of symbols) {
   try {
-    const { rows, name, priceDays, navDays, adjustments } = await buildDaily(symbol);
+    const { rows, name, priceDays, nseDays, navDays, adjustments } = await buildDaily(symbol);
     if (!rows.length) throw new Error('No overlapping dates between price and NAV');
     const weekly = toWeekly(rows);
     await writeFile(path.join(outDir, 'daily', `${symbol}.csv`), csv(DAILY_COLS, rows));
@@ -194,10 +200,11 @@ for (const symbol of symbols) {
       from: rows[0].date,
       to: rows.at(-1).date,
       splitAdjustments: adjustments,
-      yahooDays: priceDays,
+      priceDays,
+      nseDays,
       navDays,
     };
-    console.log(`✓ ${symbol.padEnd(11)} ${String(rows.length).padStart(5)} days  ${rows[0].date} → ${rows.at(-1).date}  (yahoo ${priceDays}, nav ${navDays})`);
+    console.log(`✓ ${symbol.padEnd(11)} ${String(rows.length).padStart(5)} days  ${rows[0].date} → ${rows.at(-1).date}  (price ${priceDays}, nse ${nseDays}, nav ${navDays})`);
   } catch (e) {
     manifest.failed[symbol] = e instanceof Error ? e.message : String(e);
     console.error(`✗ ${symbol.padEnd(11)} ${manifest.failed[symbol]}`);

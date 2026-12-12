@@ -83,6 +83,11 @@ jobs:
         with:
           node-version: "20"
 
+      - name: NSE bhavcopy bars for ETF history
+        id: nsebhav
+        continue-on-error: true
+        run: node web/etf-proxy/fetch-nse-bhav.mjs
+
       - name: ETF price and NAV history
         id: etfhist
         continue-on-error: true
@@ -100,7 +105,7 @@ jobs:
             web/public/data/flows.json web/public/data/deals web/public/data/delivery web/public/data/sast web/public/data/etf-volume web/public/data/etf-universe.json web/public/data/etf-history
 
       - name: Report failed feeds
-        if: steps.flows.outcome == 'failure' || steps.deals.outcome == 'failure' || steps.delivery.outcome == 'failure' || steps.sast.outcome == 'failure' || steps.etfvol.outcome == 'failure' || steps.etfhist.outcome == 'failure'
+        if: steps.flows.outcome == 'failure' || steps.deals.outcome == 'failure' || steps.delivery.outcome == 'failure' || steps.sast.outcome == 'failure' || steps.etfvol.outcome == 'failure' || steps.etfhist.outcome == 'failure' || steps.nsebhav.outcome == 'failure'
         run: |
-          echo "flows=${{ steps.flows.outcome }} deals=${{ steps.deals.outcome }} delivery=${{ steps.delivery.outcome }} sast=${{ steps.sast.outcome }} etfvol=${{ steps.etfvol.outcome }} etfhist=${{ steps.etfhist.outcome }}"
+          echo "flows=${{ steps.flows.outcome }} deals=${{ steps.deals.outcome }} delivery=${{ steps.delivery.outcome }} sast=${{ steps.sast.outcome }} etfvol=${{ steps.etfvol.outcome }} etfhist=${{ steps.etfhist.outcome }} nsebhav=${{ steps.nsebhav.outcome }}"
           exit 1
