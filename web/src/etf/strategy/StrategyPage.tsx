@@ -8,6 +8,7 @@ import QuarterScan from './QuarterScan';
 import FlipStrategy from './FlipStrategy';
 import StarredFlip from './StarredFlip';
 import StarredMtf from './mtfStrategy';
+import StarredRegime from './regimeStrategy';
 import { useSectors } from './sector';
 import EtfSelect from './EtfSelect';
 import type { HRow } from '../analysis/history';
@@ -170,7 +171,7 @@ function SingleEtf({ symbol, setSymbol, runRequest }: { symbol: string; setSymbo
   );
 }
 
-export type StrategyView = 'single' | 'scan' | 'flip' | 'starred' | 'smart' | 'mtf';
+export type StrategyView = 'single' | 'scan' | 'flip' | 'starred' | 'smart' | 'mtf' | 'regime';
 
 /**
  * The ETF strategy views. The sidebar picks the view; each one is mounted the first time it is shown and stays
@@ -220,6 +221,11 @@ export default function StrategyPage({ view, onOpenEtf }: { view: StrategyView; 
       {has('mtf') && (
         <div hidden={view !== 'mtf'}>
           <StarredMtf />
+        </div>
+      )}
+      {has('regime') && (
+        <div hidden={view !== 'regime'}>
+          <StarredRegime />
         </div>
       )}
     </div>

@@ -85,6 +85,17 @@ export const ROUTES: Route[] = [
     view: 'mtf',
   },
   {
+    id: 'starred-regime',
+    path: '/etf/starred-821',
+    group: 'etf',
+    name: '★ Starred ETFs · EMA 8/21 + market',
+    scope: '★ ETFs · only while Nifty is above its 200-day',
+    title: '★ Starred ETFs · EMA 8/21 + market filter',
+    blurb: 'Every ★ ETF where daily EMA 8 crosses above EMA 21 with RSI(14) above 50, taken only while NIFTYBEES is above its 200-day average.',
+    page: 'strategy',
+    view: 'regime',
+  },
+  {
     id: 'ema-rsi',
     path: '/ema-rsi',
     group: 'etf',

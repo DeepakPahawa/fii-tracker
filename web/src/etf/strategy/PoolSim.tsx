@@ -47,6 +47,8 @@ export interface PoolSignal {
   pair?: EmaPair;
   /** Profit target the tab opens on; +1% when left out. */
   target?: number;
+  /** Exit rule the tab opens on; "hold until hit" when left out. */
+  rule?: RuleId;
 }
 
 /** `smart`: the Smart page — ETFs are graded First / Second / Third Class and "All cash, split" sizes trades by class share. */
@@ -56,7 +58,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const etfs = useEtfList();
   const sectors = useSectors();
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
-  const [rule, setRule] = useState<RuleId>('hold');
+  const [rule, setRule] = useState<RuleId>(signal?.rule ?? 'hold');
   const [capital, setCapital] = useState(1_000_000);
   const [target, setTarget] = useState(signal?.target ?? 1);
   const [excluded, setExcluded] = useState<Set<string>>(new Set(source?.excluded ?? DEFAULT_EXCLUDED));
