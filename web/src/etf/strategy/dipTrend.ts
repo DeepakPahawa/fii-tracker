@@ -34,13 +34,13 @@ export interface DipSummary {
   medianDays: number;
 }
 
-/** First day after `i` whose high reaches the close × (1 + t%), for every target in DIP_TARGETS. */
-export function dipReach(rows: HRow[], i: number): Record<number, Reach | null> {
+/** First day after `i` whose high reaches the close × (1 + t%), for every target in `targets` (DIP_TARGETS by default). */
+export function dipReach(rows: HRow[], i: number, targets: readonly number[] = DIP_TARGETS): Record<number, Reach | null> {
   const price = rows[i].c;
   const reach: Record<number, Reach | null> = {};
   // Targets are checked from the lowest up, so each search starts where the lower target was hit.
   let from = i + 1;
-  for (const t of [...DIP_TARGETS].reverse()) {
+  for (const t of [...targets].reverse()) {
     const goal = price * (1 + t / 100);
     let hit: Reach | null = null;
     for (let j = from; j < rows.length; j++) {

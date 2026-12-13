@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadHistory, type HRow } from '../analysis/history';
 import { CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type Filters, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type DayPick, type Filters, type Sig, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { CLASSES, CLASS_TARGET, DEFAULT_SHARES, classify, type SmartClass } from './smartClass';
 import { tone } from './cells';
 import { TARGETS } from './stRsiFlip';
@@ -51,6 +51,10 @@ export interface PoolSignal {
   targets?: readonly number[];
   /** Exit rule the tab opens on; "hold until hit" when left out. */
   rule?: RuleId;
+  /** ETFs excluded at the start; DEFAULT_EXCLUDED when left out. */
+  excluded?: string[];
+  /** Pick rules on each signal day: at most `perDay` buys, best `rank` first, and with `byCategory` no buy in a sector already held. */
+  pick?: { perDay?: number; byCategory?: boolean; rank?: (s: Sig) => number; rule: ReactNode };
 }
 
 /** `smart`: the Smart page — ETFs are graded First / Second / Third Class and "All cash, split" sizes trades by class share. */
@@ -63,7 +67,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const [rule, setRule] = useState<RuleId>(signal?.rule ?? 'hold');
   const [capital, setCapital] = useState(1_000_000);
   const [target, setTarget] = useState(signal?.target ?? 1);
-  const [excluded, setExcluded] = useState<Set<string>>(new Set(source?.excluded ?? DEFAULT_EXCLUDED));
+  const [excluded, setExcluded] = useState<Set<string>>(new Set(source?.excluded ?? signal?.excluded ?? DEFAULT_EXCLUDED));
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [samePeriod, setSamePeriod] = useState(true);
   const [alloc, setAlloc] = useState(0);
@@ -111,11 +115,14 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
   const clsOf = (sym: string): SmartClass => grades?.get(sym)?.cls ?? 3;
   const sizing = useMemo<ClassSizing | undefined>(() => (grades && !alloc ? { classOf: (sym) => grades.get(sym)?.cls ?? 3, share: shares } : undefined), [grades, alloc, shares]);
-  const results = useMemo(() => rulesFor(target, signal?.pair).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc, sizing) })), [sigs, cap, target, alloc, sizing]);
+  const sp = signal?.pick;
+  // A sector not yet loaded counts as its own symbol, so the category rule never lets two buys of one ETF through.
+  const pick = useMemo<DayPick | undefined>(() => (sp ? { perDay: sp.perDay, rank: sp.rank, groupOf: sp.byCategory ? (sym) => sectors?.get(sym)?.sector ?? sym : undefined } : undefined), [sp, sectors]);
+  const results = useMemo(() => rulesFor(target, signal?.pair).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc, sizing, pick) })), [sigs, cap, target, alloc, sizing, pick]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const filterRows = useMemo(
-    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f, VOL_MIN); return { f, res: simulate(kept, rule, cap, target, alloc, sizing), kept: kept.length }; }),
-    [tableSigs, rule, cap, target, alloc, sizing],
+    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f, VOL_MIN); return { f, res: simulate(kept, rule, cap, target, alloc, sizing, pick), kept: kept.length }; }),
+    [tableSigs, rule, cap, target, alloc, sizing, pick],
   );
   const toggleFilter = (k: keyof Filters) => setFilters((p) => ({ ...p, [k]: !p[k] }));
   const res = cur.res;
@@ -219,6 +226,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Every {sigName} signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
           <li>{smart && !alloc ? <>On a signal day, each class with a signal takes its share of the free cash (First {shares[1]}% · Second {shares[2]}% · Third {shares[3]}%), split equally across that class&apos;s signals. If those shares add up to more than 100%, they are scaled down to fit; the share of a class with no signal stays in cash. If no cash is free, the signal is skipped.</> : alloc > 0 ? <>Each trade invests {alloc}% of the pool (free cash + open trades at cost) on the signal day. If the free cash cannot cover a full {alloc}% slice, the signal is skipped.</> : <>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</>}</li>
+          {sp && <li>{sp.rule}</li>}
           <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
         </ol>

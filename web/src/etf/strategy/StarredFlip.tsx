@@ -329,7 +329,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
                     <td className="px-2 py-1.5 text-slate-400 sm:px-3">{sectors?.get(r.symbol)?.sector ?? '–'}</td>
                     {smart && <td className="px-2 py-1.5 sm:px-3">{clsCell(r.symbol)}</td>}
                     <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{inr(r.price)}</td>
-                    <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{r.rsi.toFixed(1)}</td>
+                    <td className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{Number.isFinite(r.rsi) ? r.rsi.toFixed(1) : "–"}</td>
                     {strategy?.columns.map((c) => (
                       <td key={c.head} className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{c.cell(r)}</td>
                     ))}

@@ -304,15 +304,25 @@ export interface ClassSizing {
   share: Record<number, number>;
 }
 
+/** Portfolio pick rules applied on each signal day before sizing. Signals passed over are logged as skipped with the reason. */
+export interface DayPick {
+  /** Most buys on one day; the best-ranked signals are bought first. */
+  perDay?: number;
+  /** Category of a symbol: a signal is passed over while a trade in the same category is open (or was bought earlier that day). */
+  groupOf?: (symbol: string) => string;
+  /** Lower first: the order the day's signals are considered in. */
+  rank?: (s: Sig) => number;
+}
+
 /**
  * `alloc` is the share of the pool (free cash + open trades at cost) each trade takes, in percent. A signal is skipped when the free cash
  * cannot cover a full slice. With `alloc` 0 all free cash goes into the day's signals, split equally (a lone signal takes at most SOLO_MAX),
  * or, when `classes` is given, split by class share (see ClassSizing).
  */
-export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, target: number, alloc = 0, classes?: ClassSizing): SimResult {
+export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, target: number, alloc = 0, classes?: ClassSizing, pick?: DayPick): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s, target) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
-  const open: { exitDate: string | null; invested: number; sell: number }[] = [];
+  const open: { exitDate: string | null; invested: number; sell: number; group?: string }[] = [];
   const trades: Trade[] = [];
   let n = 0;
   const settle = (upTo: string) => {
@@ -325,10 +335,29 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
   for (let g = 0; g < planned.length; ) {
     let h = g;
     while (h < planned.length && planned[h].s.date === planned[g].s.date) h++;
-    const day = planned.slice(g, h);
+    let day = planned.slice(g, h);
     g = h;
     settle(day[0].s.date);
     const poolBefore = cash + open.reduce((a, o) => a + o.invested, 0);
+    if (pick) {
+      // Pick rules: best-ranked first; a signal is passed over when its category is held or the day's buys are used up.
+      const rank = pick.rank;
+      if (rank) day = [...day].sort((a, b) => rank(a.s) - rank(b.s) || a.s.symbol.localeCompare(b.s.symbol));
+      const held = new Set(open.map((o) => o.group).filter(Boolean));
+      const kept: typeof day = [];
+      for (const p of day) {
+        const grp = pick.groupOf?.(p.s.symbol);
+        const why = grp && held.has(grp) ? `A ${grp} ETF is already held` : pick.perDay && kept.length >= pick.perDay ? `Only ${pick.perDay} buy${pick.perDay > 1 ? 's' : ''} a day: another ETF ranked first` : '';
+        if (why) {
+          trades.push({ date: p.s.date, symbol: p.s.symbol, price: p.s.rows[p.s.i].c, poolBefore, n: 0, invested: 0, outcome: 'skipped', condition: why });
+          continue;
+        }
+        if (grp) held.add(grp);
+        kept.push(p);
+      }
+      day = kept;
+      if (!day.length) continue;
+    }
     const split = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
     const slice = Math.round(poolBefore * (alloc / 100) * 100) / 100;
     const byClass = classes && !alloc ? classSplit(day.map((p) => p.s.symbol), cash, classes) : null;
@@ -346,10 +375,10 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
       if (x) {
         const sell = (each * x.price) / price;
         const exitDate = s.rows[x.j].d;
-        open.push({ exitDate, invested: each, sell });
+        open.push({ exitDate, invested: each, sell, group: pick?.groupOf?.(s.symbol) });
         trades.push({ ...base, n, invested: each, outcome: x.kind, exitDate, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue: sell, pnl: sell - each, condition: exitCondition(x.kind, target, x.price, s.pair) });
       } else {
-        open.push({ exitDate: null, invested: each, sell: each });
+        open.push({ exitDate: null, invested: each, sell: each, group: pick?.groupOf?.(s.symbol) });
         trades.push({ ...base, n, invested: each, outcome: 'open', condition: exitCondition('open', target) });
       }
     }
