@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { inr, pct } from '../format';
 import StarredFlip, { type GroupStrategy } from './StarredFlip';
-import { BUY_TIME, DAY_DIP_TARGETS, DAY_FALL, MONTH_DAYS, MONTH_MIN, PER_DAY, VOL_UNITS, dayFall, runDayDip, type DayDipSignal } from './dayDip';
+import { BUY_TIME, SLOTS, DAY_DIP_TARGETS, DAY_FALL, MONTH_DAYS, MONTH_MIN, PER_DAY, VOL_UNITS, dayFall, runDayDip, type DayDipSignal } from './dayDip';
 
 const lowest = DAY_DIP_TARGETS[DAY_DIP_TARGETS.length - 1];
 
@@ -34,6 +34,7 @@ export default function StarredDayDip() {
         perDay: PER_DAY,
         byCategory: true,
         rank: dayFall,
+        slots: SLOTS,
         rule: <>Only {PER_DAY} ETF is bought a day: the one with the deepest one-day fall. A signal is skipped while an ETF of the same category (sector) is still held; the reason is written in the ledger.</>,
       },
     },

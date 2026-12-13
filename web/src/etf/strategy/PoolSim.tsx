@@ -21,6 +21,26 @@ const OUTCOME: Record<Outcome, { label: string; cls: string }> = {
   skipped: { label: 'Skipped (no free cash)', cls: 'text-slate-600' },
 };
 
+/** Equal slots offered when a strategy uses slot sizing: 50% (2 trades) down to 10% (10 trades). */
+const SLOT_CHOICES = [2, 3, 4, 5, 10];
+
+function SlotPicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const chip = (on: boolean) => `rounded-full px-3 py-1 text-sm font-medium transition-colors ${on ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`;
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <span className="text-slate-400">Invest per trade</span>
+      <div role="group" aria-label="Slots" className="inline-flex flex-wrap rounded-full border border-slate-700 p-0.5">
+        {SLOT_CHOICES.map((n) => (
+          <button key={n} type="button" aria-pressed={value === n} onClick={() => onChange(n)} className={chip(value === n)}>
+            {(100 / n).toFixed(n === 3 ? 1 : 0)}% · {n} trades
+          </button>
+        ))}
+      </div>
+      <span className="text-xs text-slate-500">One slot per trade; a slot is used again only after its trade sells.</span>
+    </div>
+  );
+}
+
 /** Ledger row colour: green when the target was hit, yellow when skipped, red when the target was not reached (other exit or still open). */
 const ROW_TONE = (o: Outcome) => (o === 'target' ? 'bg-emerald-500/10' : o === 'skipped' ? 'bg-amber-400/10' : 'bg-rose-500/10');
 
@@ -54,7 +74,7 @@ export interface PoolSignal {
   /** ETFs excluded at the start; DEFAULT_EXCLUDED when left out. */
   excluded?: string[];
   /** Pick rules on each signal day: at most `perDay` buys, best `rank` first, and with `byCategory` no buy in a sector already held. */
-  pick?: { perDay?: number; byCategory?: boolean; rank?: (s: Sig) => number; rule: ReactNode };
+  pick?: { perDay?: number; byCategory?: boolean; rank?: (s: Sig) => number; rule: ReactNode; slots?: number };
 }
 
 /** `smart`: the Smart page — ETFs are graded First / Second / Third Class and "All cash, split" sizes trades by class share. */
@@ -71,6 +91,8 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [samePeriod, setSamePeriod] = useState(true);
   const [alloc, setAlloc] = useState(0);
+  // Slot sizing (a strategy that sets pick.slots): the % picker is replaced by a choice of equal slots.
+  const [slots, setSlots] = useState(signal?.pick?.slots ?? 0);
   const [year, setYear] = useState('');
   const [newestFirst, setNewestFirst] = useState(false);
   const [shares, setShares] = useState<Record<SmartClass, number>>(DEFAULT_SHARES);
@@ -117,7 +139,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const sizing = useMemo<ClassSizing | undefined>(() => (grades && !alloc ? { classOf: (sym) => grades.get(sym)?.cls ?? 3, share: shares } : undefined), [grades, alloc, shares]);
   const sp = signal?.pick;
   // A sector not yet loaded counts as its own symbol, so the category rule never lets two buys of one ETF through.
-  const pick = useMemo<DayPick | undefined>(() => (sp ? { perDay: sp.perDay, rank: sp.rank, groupOf: sp.byCategory ? (sym) => sectors?.get(sym)?.sector ?? sym : undefined } : undefined), [sp, sectors]);
+  const pick = useMemo<DayPick | undefined>(() => (sp ? { perDay: sp.perDay, rank: sp.rank, groupOf: sp.byCategory ? (sym) => sectors?.get(sym)?.sector ?? sym : undefined, slots: slots || undefined } : undefined), [sp, sectors, slots]);
   const results = useMemo(() => rulesFor(target, signal?.pair).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, alloc, sizing, pick) })), [sigs, cap, target, alloc, sizing, pick]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const filterRows = useMemo(
@@ -225,7 +247,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
         <h2 className="text-lg font-semibold text-slate-100">★ Starred ETFs · {smart ? 'Smart · ' : ''}{signal?.title ? `${signal.title} · ` : ''}pool simulation</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-400">
           <li>Every {sigName} signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
-          <li>{smart && !alloc ? <>On a signal day, each class with a signal takes its share of the free cash (First {shares[1]}% · Second {shares[2]}% · Third {shares[3]}%), split equally across that class&apos;s signals. If those shares add up to more than 100%, they are scaled down to fit; the share of a class with no signal stays in cash. If no cash is free, the signal is skipped.</> : alloc > 0 ? <>Each trade invests {alloc}% of the pool (free cash + open trades at cost) on the signal day. If the free cash cannot cover a full {alloc}% slice, the signal is skipped.</> : <>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</>}</li>
+          <li>{slots ? <>The starting pool is split into {slots} equal slots of {(100 / slots).toFixed(slots === 3 ? 1 : 0)}% ({rupee(Math.floor(cap / slots))} each). A trade takes one free slot&apos;s whole money; when it sells, the proceeds go back to that same slot, which is then free for the next trade. At most {slots} trades are open at once: a signal that comes while every slot is in a trade is skipped.</> : smart && !alloc ? <>On a signal day, each class with a signal takes its share of the free cash (First {shares[1]}% · Second {shares[2]}% · Third {shares[3]}%), split equally across that class&apos;s signals. If those shares add up to more than 100%, they are scaled down to fit; the share of a class with no signal stays in cash. If no cash is free, the signal is skipped.</> : alloc > 0 ? <>Each trade invests {alloc}% of the pool (free cash + open trades at cost) on the signal day. If the free cash cannot cover a full {alloc}% slice, the signal is skipped.</> : <>All free cash is invested on a signal day, split equally across that day&apos;s signals. A lone signal takes at most 50% of the free cash. If no cash is free (everything is in open trades), the signal is skipped.</>}</li>
           {sp && <li>{sp.rule}</li>}
           <li>When a trade sells, the proceeds go back into the pool, so later trades are bigger.</li>
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
@@ -235,7 +257,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
           <input id="cap" type="number" min={1000} step={100000} value={capital} onChange={(e) => setCapital(Number(e.target.value))} className={numInput} />
         </div>
         <div className="mt-3">
-          <AllocPicker value={alloc} onChange={setAlloc} />
+          {slots ? <SlotPicker value={slots} onChange={setSlots} /> : <AllocPicker value={alloc} onChange={setAlloc} />}
         </div>
         {smart && (
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
@@ -659,7 +681,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
                     <th className={`${th} text-right`}>Buy price</th>
                     <th className={`${th} text-right`}>Pool before</th>
                     <th className={`${th} text-right`}>Invested</th>
-                    <th className={`${th} text-right`}>% of pool</th>
+                    <th className={`${th} text-right`} title={slots ? 'Invested ÷ pool before. With slots each trade takes its own slot’s money, so this drifts from the slot share as slots win or lose by different amounts.' : undefined}>% of pool</th>
                     <th className={th}>Sell date</th>
                     <th className={`${th} text-right`}>Days held</th>
                     <th className={`${th} text-right`}>Return</th>

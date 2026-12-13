@@ -312,6 +312,10 @@ export interface DayPick {
   groupOf?: (symbol: string) => string;
   /** Lower first: the order the day's signals are considered in. */
   rank?: (s: Sig) => number;
+  /** Slot sizing: the starting pool is split into this many equal slots. A trade takes one free slot's whole money and
+   * its sale returns to that slot, so at most `slots` trades are open at once and a signal waits for a slot to free up.
+   * Replaces `alloc` and "All cash, split". */
+  slots?: number;
 }
 
 /**
@@ -322,12 +326,15 @@ export interface DayPick {
 export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, target: number, alloc = 0, classes?: ClassSizing, pick?: DayPick): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s, target) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
-  const open: { exitDate: string | null; invested: number; sell: number; group?: string }[] = [];
+  const open: { exitDate: string | null; invested: number; sell: number; group?: string; slot?: number }[] = [];
+  const k = pick?.slots && pick.slots > 0 ? Math.floor(pick.slots) : 0;
+  const slotCash: number[] = Array.from({ length: k }, () => Math.floor((capital / k) * 100) / 100);
   const trades: Trade[] = [];
   let n = 0;
   const settle = (upTo: string) => {
     for (const o of open.filter((q) => q.exitDate && q.exitDate <= upTo)) {
       cash += o.sell;
+      if (o.slot != null) slotCash[o.slot] += o.sell;
       open.splice(open.indexOf(o), 1);
     }
   };
@@ -361,8 +368,14 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
     const split = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
     const slice = Math.round(poolBefore * (alloc / 100) * 100) / 100;
     const byClass = classes && !alloc ? classSplit(day.map((p) => p.s.symbol), cash, classes) : null;
+    const busy = new Set(open.map((o) => o.slot));
     for (const { s, x } of day) {
-      const each = alloc > 0 ? (cash + 0.005 >= slice && slice >= 1 ? Math.min(slice, cash) : 0) : byClass ? byClass(s.symbol) : split;
+      const slot = k ? slotCash.findIndex((c, j) => !busy.has(j) && c >= 1) : -1;
+      if (k && slot < 0) {
+        trades.push({ date: s.date, symbol: s.symbol, price: s.rows[s.i].c, poolBefore, n: 0, invested: 0, outcome: 'skipped', condition: `All ${k} slots are in open trades` });
+        continue;
+      }
+      const each = k ? slotCash[slot] : alloc > 0 ? (cash + 0.005 >= slice && slice >= 1 ? Math.min(slice, cash) : 0) : byClass ? byClass(s.symbol) : split;
       const price = s.rows[s.i].c;
       const base = { date: s.date, symbol: s.symbol, price, poolBefore };
       if (!each) {
@@ -372,13 +385,18 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
       }
       cash -= each;
       n++;
+      const at = k ? slot : undefined;
+      if (k) {
+        slotCash[slot] = 0;
+        busy.add(slot);
+      }
       if (x) {
         const sell = (each * x.price) / price;
         const exitDate = s.rows[x.j].d;
-        open.push({ exitDate, invested: each, sell, group: pick?.groupOf?.(s.symbol) });
+        open.push({ exitDate, invested: each, sell, group: pick?.groupOf?.(s.symbol), slot: at });
         trades.push({ ...base, n, invested: each, outcome: x.kind, exitDate, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue: sell, pnl: sell - each, condition: exitCondition(x.kind, target, x.price, s.pair) });
       } else {
-        open.push({ exitDate: null, invested: each, sell: each, group: pick?.groupOf?.(s.symbol) });
+        open.push({ exitDate: null, invested: each, sell: each, group: pick?.groupOf?.(s.symbol), slot: at });
         trades.push({ ...base, n, invested: each, outcome: 'open', condition: exitCondition('open', target) });
       }
     }

@@ -16,6 +16,8 @@ export const MONTH_MIN = -2.5;
 export const VOL_UNITS = 500_000;
 /** The buy time the close stands in for. */
 export const BUY_TIME = '3:15 PM';
+/** Equal slots the pool opens with (20% each); a trade uses one free slot. */
+export const SLOTS = 5;
 /** Buys a day in the pool. */
 export const PER_DAY = 1;
 /** Sell targets, highest first; the lowest is the 7% floor of the rules. */
