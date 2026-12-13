@@ -113,7 +113,7 @@ export const ROUTES: Route[] = [
     name: '★ Starred ETFs · 1% dip · +7% target',
     scope: '★ ETFs · one buy a day, one per category',
     title: '★ Starred ETFs · 1% dip · +7% target',
-    blurb: 'Buy a ★ ETF near the close on a day it is down 1% or more, when its 30-day change is above −2.5% and volume is above 5,00,000; one ETF a day, never two of one category, sold at +10% down to +7%.',
+    blurb: 'Buy a ★ ETF near the close on a day it is down 1% or more, when its 30-day change is −2.5% or lower and volume is above 5,00,000; one ETF a day, never two of one category, sold at +10% down to +7%.',
     page: 'strategy',
     view: 'daydip',
   },
