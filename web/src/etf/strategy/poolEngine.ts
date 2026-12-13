@@ -479,5 +479,10 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
   };
 }
 
-/** The ETFs dropped after the first backtest (deepest drawdowns / weakest results); excluded by default, a hindsight choice that can be switched back on. */
-export const DEFAULT_EXCLUDED = ['GOLDBEES', 'MAKEINDIA', 'MID150BEES', 'MOLOWVOL', 'MOMOMENTUM', 'NV20BEES', 'PSUBNKBEES', 'SENSEXIETF', 'SILVERBEES'];
+/** The ETFs excluded by default (a hand-picked, hindsight choice that can be switched back on). */
+export const DEFAULT_EXCLUDED = ['ALPHAETF', 'AUTOBEES', 'BANKBEES', 'FMCGIETF', 'GOLDBEES', 'ITBEES', 'MAKEINDIA', 'MID150BEES', 'MOMOMENTUM', 'NV20BEES', 'PSUBNKBEES', 'SBIGOLD', 'SENSEXIETF', 'SILVERBEES'];
+
+/** True when the excluded set is exactly the default list. */
+export function isDefaultExcluded(excluded: ReadonlySet<string>): boolean {
+  return excluded.size === DEFAULT_EXCLUDED.length && DEFAULT_EXCLUDED.every((s) => excluded.has(s));
+}

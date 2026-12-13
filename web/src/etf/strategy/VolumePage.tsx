@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, DEFAULT_SLOTS, slotPct, NO_FILTERS, VOL_DAYS, applyFilters, collectSignals, simulate, type SimResult, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, isDefaultExcluded, DEFAULT_SLOTS, slotPct, NO_FILTERS, VOL_DAYS, applyFilters, collectSignals, simulate, type SimResult, type SymbolData } from './poolEngine';
 import { tone } from './cells';
 import SlotPicker from './SlotPicker';
 
@@ -116,8 +116,8 @@ export default function VolumePage() {
           <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-slate-400">Exclude ETFs</span>
-              <button type="button" onClick={() => setExcluded(new Set(DEFAULT_EXCLUDED))} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Reset: drop the {DEFAULT_EXCLUDED.length} weakest ETFs</button>
-              <button type="button" onClick={() => setExcluded(new Set())} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Include all ETFs</button>
+              <button type="button" aria-pressed={isDefaultExcluded(excluded)} onClick={() => setExcluded(new Set(DEFAULT_EXCLUDED))} className={`rounded-full border px-3 py-1 transition-colors ${isDefaultExcluded(excluded) ? 'chip-on border-transparent' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>Reset: drop the {DEFAULT_EXCLUDED.length} default ETFs</button>
+              <button type="button" aria-pressed={excluded.size === 0} onClick={() => setExcluded(new Set())} className={`rounded-full border px-3 py-1 transition-colors ${excluded.size === 0 ? 'chip-on border-transparent' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>Include all ETFs</button>
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {state.data.map((d) => d.symbol).sort().map((s) => (

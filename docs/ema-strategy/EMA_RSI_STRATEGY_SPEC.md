@@ -99,7 +99,7 @@ Signals of every loaded ETF (before exclusions): CONSUMBEES 57, GOLDBEES 49, INF
 
 ### 3.3 Default exclusions
 
-`DEFAULT_EXCLUDED` = `GOLDBEES, MAKEINDIA, MID150BEES, MOLOWVOL, MOMOMENTUM, NV20BEES, PSUBNKBEES, SENSEXIETF, SILVERBEES`
+`DEFAULT_EXCLUDED` = `ALPHAETF, AUTOBEES, BANKBEES, FMCGIETF, GOLDBEES, ITBEES, MAKEINDIA, MID150BEES, MOMOMENTUM, NV20BEES, PSUBNKBEES, SBIGOLD, SENSEXIETF, SILVERBEES`
 (9 ETFs, leaving 18 traded). They were dropped after a first backtest because of deep drawdowns / weak results —
 **a hindsight choice**. The benchmark `NIFTYBEES` stays loaded for the market-regime filter even if excluded from trading.
 

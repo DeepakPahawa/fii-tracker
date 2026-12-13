@@ -3,7 +3,7 @@ import { loadHistory, type HRow } from '../analysis/history';
 import { CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type DayPick, type Filters, DEFAULT_SLOTS, slotPct, type Sig, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, isDefaultExcluded, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type DayPick, type Filters, DEFAULT_SLOTS, slotPct, type Sig, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { CLASSES, CLASS_TARGET, DEFAULT_CLASS_SLOTS, classify, type SmartClass } from './smartClass';
 import { tone } from './cells';
 import { TARGETS } from './stRsiFlip';
@@ -265,8 +265,8 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="text-slate-400">Exclude ETFs from the simulation</span>
-            <button type="button" onClick={() => setExcluded(new Set(DEFAULT_EXCLUDED))} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Reset: drop the {DEFAULT_EXCLUDED.length} weakest ETFs</button>
-            <button type="button" onClick={() => setExcluded(new Set())} className="rounded-full border border-slate-700 px-3 py-1 text-slate-300 hover:text-slate-100">Include all ETFs</button>
+            <button type="button" aria-pressed={isDefaultExcluded(excluded)} onClick={() => setExcluded(new Set(DEFAULT_EXCLUDED))} className={`rounded-full border px-3 py-1 transition-colors ${isDefaultExcluded(excluded) ? 'chip-on border-transparent' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>Reset: drop the {DEFAULT_EXCLUDED.length} default ETFs</button>
+            <button type="button" aria-pressed={excluded.size === 0} onClick={() => setExcluded(new Set())} className={`rounded-full border px-3 py-1 transition-colors ${excluded.size === 0 ? 'chip-on border-transparent' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>Include all ETFs</button>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {state.data.map((d) => d.symbol).sort().map((s) => (
