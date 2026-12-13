@@ -29,7 +29,6 @@ export default function StarredDayDip() {
       name: `${DAY_FALL}% dip`,
       title: `${DAY_FALL}% dip · +${lowest}% target`,
       target: lowest,
-      excluded: [],
       slots: SLOTS,
       pick: {
         perDay: PER_DAY,

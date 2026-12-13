@@ -25,7 +25,6 @@ export default function EmaRsiPage() {
         const cache = new Map<string, HRow[]>();
         const source: PoolSource = {
           symbols: Object.keys(daily.symbols),
-          excluded: [],
           load: async (symbol) => {
             const hit = cache.get(symbol);
             if (hit) return hit;
