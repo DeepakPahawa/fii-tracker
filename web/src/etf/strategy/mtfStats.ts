@@ -1,9 +1,8 @@
 // Figures for the Multi-timeframe + volume note, worked out from the loaded data every time, never typed in:
 // which signals of the plain EMA cross fall hardest, how many of them the filters drop, and the pool with and without them.
 import type { HRow } from '../analysis/history';
-import { runStRsiFlip } from './stRsiFlip';
 import { mtfEngine, scanMtf, type MtfMode, type MtfSignal } from './mtfVolRsi';
-import { DEFAULT_EXCLUDED, VOL_MIN, collectSignals, relVolume, simulate, type SignalEngine, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, VOL_MIN, collectSignals, defaultEngine, relVolume, simulate, type SignalEngine, type SymbolData } from './poolEngine';
 
 /** A signal "fell hard" when its low went DEEP_FALL% below entry before it reached +DEEP_TARGET%. */
 export const DEEP_FALL = 10;
@@ -113,6 +112,6 @@ export function mtfStats(data: SymbolData[], mode: MtfMode): MtfStats {
     byFilter,
     highVolDay,
     halves,
-    pool: { plain: poolStats(data, runStRsiFlip), filtered: poolStats(data, mtfEngine[mode]) },
+    pool: { plain: poolStats(data, defaultEngine), filtered: poolStats(data, mtfEngine[mode]) },
   };
 }

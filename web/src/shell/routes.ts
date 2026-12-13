@@ -58,7 +58,7 @@ export const ROUTES: Route[] = [
     name: '★ Starred ETFs · EMA cross',
     scope: '★ ETFs · signals and pool',
     title: '★ Starred ETFs · EMA cross',
-    blurb: 'Every ★ ETF where daily EMA 9 crosses above EMA 26 with RSI(14) above 50 (EMA fast / slow, RSI period and level can be changed on the page), then how fast each signal reached +5% down to +1%.',
+    blurb: 'Every ★ ETF where daily EMA 9 crosses above EMA 26 with RSI(14) above 50 and its sector condition holds (banking: Nifty above its short average; index, factor, gold and silver: a trending ADX), then how fast each signal reached +5% down to +1%. EMA, RSI and the conditions can be changed on the page.',
     page: 'strategy',
     view: 'starred',
   },

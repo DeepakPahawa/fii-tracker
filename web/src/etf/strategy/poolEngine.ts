@@ -265,11 +265,19 @@ export function adx(rows: HRow[], period: number): (number | null)[] {
   return out;
 }
 
+/** The reference entry (EMA 9/26 cross + RSI 14 above 50); `ctx` is not used. */
+export const defaultEngine: SignalEngine = (rows) => runStRsiFlip(rows);
+
+/** What an engine may also read: the ETF's symbol and every loaded ETF (e.g. the NIFTYBEES benchmark). */
+export interface EngineContext {
+  symbol: string;
+  all: SymbolData[];
+}
 /** A signal engine: one ETF's daily rows in, its signal dates out (e.g. `runStRsiFlip`, `runMtfVolRsi`). */
-export type SignalEngine = (rows: HRow[]) => { signals: { date: string }[] };
+export type SignalEngine = (rows: HRow[], ctx?: EngineContext) => { signals: { date: string }[] };
 
 /** Every signal of every ★ ETF, oldest first, tagged with the three filter readings. `all` is the full ETF set so the benchmark is available even when it is excluded from trading. */
-export function collectSignals(data: SymbolData[], all: SymbolData[] = data, engine: SignalEngine = runStRsiFlip, pair: EmaPair = DEFAULT_PAIR): Sig[] {
+export function collectSignals(data: SymbolData[], all: SymbolData[] = data, engine: SignalEngine = defaultEngine, pair: EmaPair = DEFAULT_PAIR): Sig[] {
   const out: Sig[] = [];
   const mRows = all.find((d) => d.symbol === MARKET)?.rows ?? [];
   const mSma = sma(mRows, TREND_DAYS);
@@ -295,7 +303,7 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
     const slow = ema(rows, pair.slow);
     const own = sma(rows, TREND_DAYS);
     const dmi = adx(rows, ADX_DAYS);
-    for (const sg of engine(rows).signals) {
+    for (const sg of engine(rows, { symbol, all }).signals) {
       const i = at.get(sg.date);
       if (i == null) continue;
       const m = mAt(sg.date);

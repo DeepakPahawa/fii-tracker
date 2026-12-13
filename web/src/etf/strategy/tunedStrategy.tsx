@@ -3,7 +3,16 @@
 // the chosen inputs; the defaults (9 / 26, RSI 14 above 50) give exactly the reference page.
 import { useMemo, useState, type FormEvent } from 'react';
 import StarredFlip, { type GroupStrategy } from './StarredFlip';
-import { DEFAULT_SETTINGS, runStRsiFlip, type FlipSettings } from './stRsiFlip';
+import { DEFAULT_SETTINGS, runStRsiFlip, type FlipSettings, type FlipSignal } from './stRsiFlip';
+import { CONDITION_SECTORS, CONDITION_TEXT, conditionFor, conditionTest, type ConditionId } from './entryConditions';
+import { useSectors } from './sector';
+import type { EngineContext, SymbolData } from './poolEngine';
+import type { HRow } from '../analysis/history';
+
+/** A signal with the sector condition it passed (set only while the conditions are on). */
+type CondSignal = FlipSignal & { condition?: ConditionId };
+const CONDITION_ORDER: ConditionId[] = ['market', 'adx', 'none'];
+const COND_STORE = 'starred.conditions';
 
 /** Allowed range of each input; the EMA slow must also be longer than the EMA fast. */
 const FIELDS: { key: keyof FlipSettings; label: string; min: number; max: number; hint: string }[] = [
@@ -40,6 +49,21 @@ const toDraft = (s: FlipSettings) => Object.fromEntries(FIELDS.map((f) => [f.key
 /** ★ Starred ETFs · EMA cross + RSI, with EMA fast / slow and RSI period / level chosen on the page. */
 export default function StarredTuned() {
   const [settings, setSettings] = useState<FlipSettings>(stored);
+  const sectors = useSectors();
+  const [conditionsOn, setConditionsOn] = useState(() => {
+    try {
+      return localStorage.getItem(COND_STORE) !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const toggleConditions = (on: boolean) => {
+    setConditionsOn(on);
+    try {
+      if (on) localStorage.removeItem(COND_STORE);
+      else localStorage.setItem(COND_STORE, 'off');
+    } catch { /* storage unavailable */ }
+  };
   const [draft, setDraft] = useState(() => toDraft(settings));
   const error = invalid(draft);
 
@@ -59,20 +83,60 @@ export default function StarredTuned() {
   const isDefault = same(settings, DEFAULT_SETTINGS);
 
   // The engine and the Results signal change only when the inputs are applied, so typing doesn't recalculate the tabs.
+  // With the sector conditions on, a signal is kept only when its sector group's condition holds that day (none until the
+  // sector list has loaded, since the condition depends on it).
   const core = useMemo(() => {
     const { fast, slow, rsiPeriod, rsiMin } = settings;
-    const run = (rows: Parameters<typeof runStRsiFlip>[0]) => runStRsiFlip(rows, settings);
-    return { run, pool: { engine: run, name: `EMA ${fast}/${slow} + RSI ${rsiPeriod} > ${rsiMin}`, pair: { fast, slow } } };
-  }, [settings]);
+    const filtered = (rows: HRow[], ctx?: EngineContext): { signals: CondSignal[] } => {
+      const out = runStRsiFlip(rows, settings);
+      if (!conditionsOn) return out;
+      if (!ctx || !sectors) return { signals: [] };
+      const id = conditionFor(sectors.get(ctx.symbol)?.sector);
+      const test = conditionTest(id, rows, ctx.all);
+      const at = new Map(rows.map((r, i) => [r.d, i]));
+      return { signals: out.signals.filter((sg) => test(at.get(sg.date)!)).map((sg) => ({ ...sg, condition: id })) };
+    };
+    const name = `EMA ${fast}/${slow} + RSI ${rsiPeriod} > ${rsiMin}${conditionsOn ? ' + sector conditions' : ''}`;
+    return { run: filtered, pool: { engine: filtered, name, pair: { fast, slow } } };
+  }, [settings, conditionsOn, sectors]);
 
-  const strategy = useMemo<GroupStrategy>(() => {
+  /** Signals before and after the conditions, per condition, worked out from the loaded data. */
+  const conditionCounts = useMemo(
+    () => (data: SymbolData[]) => {
+      const n = Object.fromEntries(CONDITION_ORDER.map((c) => [c, { etfs: 0, all: 0, kept: 0 }])) as Record<ConditionId, { etfs: number; all: number; kept: number }>;
+      for (const d of data) {
+        const id = conditionFor(sectors?.get(d.symbol)?.sector);
+        n[id].etfs++;
+        n[id].all += runStRsiFlip(d.rows, settings).signals.length;
+        n[id].kept += core.run(d.rows, { symbol: d.symbol, all: data }).signals.length;
+      }
+      return n;
+    },
+    [sectors, settings, core],
+  );
+
+  const strategy = useMemo<GroupStrategy<CondSignal>>(() => {
     const { fast, slow, rsiPeriod, rsiMin } = settings;
     const d = DEFAULT_SETTINGS;
     return {
-      name: `EMA ${fast}/${slow} Cross + RSI${rsiPeriod !== d.rsiPeriod || rsiMin !== d.rsiMin ? ` ${rsiPeriod} > ${rsiMin}` : ''}`,
+      name: `EMA ${fast}/${slow} Cross + RSI${rsiPeriod !== d.rsiPeriod || rsiMin !== d.rsiMin ? ` ${rsiPeriod} > ${rsiMin}` : ''}${conditionsOn ? ' · sector conditions' : ''}`,
       rule: (
         <>
-          daily EMA {fast} crosses above EMA {slow} while daily RSI ({rsiPeriod}) is above {rsiMin}.
+          daily EMA {fast} crosses above EMA {slow} while daily RSI ({rsiPeriod}) is above {rsiMin}
+          {conditionsOn ? (
+            <>
+              , and only when the ETF&apos;s sector condition also holds that day:{' '}
+              {CONDITION_ORDER.map((c, k) => (
+                <span key={c}>
+                  {k ? '; ' : ''}
+                  <span className="text-slate-300">{CONDITION_SECTORS[c]}</span>: {CONDITION_TEXT[c]}
+                </span>
+              ))}
+              .
+            </>
+          ) : (
+            '.'
+          )}
         </>
       ),
       controls: (
@@ -98,18 +162,41 @@ export default function StarredTuned() {
           <button type="button" disabled={isDefault && !FIELDS.some((f) => draft[f.key] !== String(DEFAULT_SETTINGS[f.key]))} onClick={() => apply(DEFAULT_SETTINGS)} className="rounded-full border border-slate-700 px-3.5 py-1.5 text-sm text-slate-400 hover:text-slate-100 disabled:opacity-50">
             Reset to {d.fast} / {d.slow} · RSI {d.rsiPeriod} &gt; {d.rsiMin}
           </button>
+          <label className="flex items-center gap-2 self-center text-xs text-slate-400">
+            <input type="checkbox" checked={conditionsOn} onChange={(e) => toggleConditions(e.target.checked)} className="accent-current" />
+            Sector entry conditions
+          </label>
           {error && <span role="alert" className="text-xs text-rose-300">{error}</span>}
           {!error && changed && <span className="text-xs text-slate-500">Press Run (or Enter) to recalculate both tabs.</span>}
         </form>
       ),
-      note: isDefault ? undefined : <>The “EMA {fast} &lt; EMA {slow}” exit on the Results tab follows the same pair. Your inputs are kept in this browser; Reset goes back to the reference rule.</>,
+      note: (data: SymbolData[]) => {
+        const n = conditionCounts(data);
+        return (
+          <>
+            {conditionsOn && (
+              <span className="block">
+                Signals kept by the sector conditions:{' '}
+                {CONDITION_ORDER.filter((c) => n[c].etfs).map((c, k) => (
+                  <span key={c}>
+                    {k ? ' · ' : ''}
+                    {CONDITION_SECTORS[c]} ({n[c].etfs} ETF{n[c].etfs === 1 ? '' : 's'}) {n[c].kept} of {n[c].all}
+                  </span>
+                ))}
+                . Untick “Sector entry conditions” to see every signal.
+              </span>
+            )}
+            {!isDefault && <span className="block">The “EMA {fast} &lt; EMA {slow}” exit on the Results tab follows the same pair. Your inputs are kept in this browser; Reset goes back to the reference rule.</span>}
+          </>
+        );
+      },
       run: core.run,
-      columns: [],
+      columns: conditionsOn ? [{ head: 'Condition', title: 'The sector condition this signal passed', cell: (sg) => (sg.condition ? CONDITION_TEXT[sg.condition] : '–') }] : [],
       pool: core.pool,
     };
     // `submit` reads `draft`, so the form is rebuilt as the inputs change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [core, settings, draft, error, changed, isDefault]);
+  }, [core, settings, draft, error, changed, isDefault, conditionsOn, conditionCounts]);
 
   return <StarredFlip strategy={strategy} />;
 }

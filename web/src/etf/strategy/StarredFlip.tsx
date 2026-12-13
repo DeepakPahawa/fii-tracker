@@ -5,6 +5,7 @@ import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach } from './s
 import { STARRED, useEtfList } from './etfList';
 import { useSectors } from './sector';
 import PoolSim, { type PoolSignal } from './PoolSim';
+import type { EngineContext } from './poolEngine';
 import { CLASSES, CLASS_TARGET, classify, className, type SmartClass } from './smartClass';
 
 interface Row extends FlipSignal {
@@ -22,6 +23,9 @@ function daysStat(rows: FlipSignal[], t: number): Stat {
 
 /** A signal's reach at any target: the reference signals hold +5% to +1%, a strategy with its own `targets` holds those. */
 const reachOf = (s: FlipSignal, t: number): Reach | null => (s.reach as Record<number, Reach | null>)[t] ?? null;
+
+/** The reference entry with its default settings; the engine context is not used. */
+const referenceRun = (rows: HRow[]) => runStRsiFlip(rows);
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; etfs: number; failed: string[]; data: { symbol: string; rows: HRow[] }[] };
 
@@ -45,7 +49,8 @@ export interface GroupStrategy<S extends FlipSignal = FlipSignal> {
   note?: ReactNode | ((data: { symbol: string; rows: HRow[] }[]) => ReactNode);
   /** Strategy options shown in the header card (e.g. a mode toggle). */
   controls?: ReactNode;
-  run: (rows: HRow[]) => { signals: S[] };
+  /** `ctx` gives the ETF's symbol and every loaded ETF, for entry conditions that depend on them. */
+  run: (rows: HRow[], ctx?: EngineContext) => { signals: S[] };
   /** Targets measured, highest first; TARGETS (+5% to +1%) when left out. The Results picker offers the same list. */
   targets?: readonly number[];
   /** A section of the Signals tab shown after the target cards, worked out from the loaded data. */
@@ -100,11 +105,11 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
   }, [key]);
 
   // Signals come from the loaded data, so a new strategy (e.g. a mode toggle) recomputes them without reloading.
-  const run = strategy?.run ?? runStRsiFlip;
+  const run = strategy?.run ?? referenceRun;
   const targets: readonly number[] = strategy?.targets ?? TARGETS;
   const rawExtra = strategy?.extra;
   const extra = useMemo(() => (rawExtra && state.s === 'done' ? rawExtra(state.data) : null), [rawExtra, state]);
-  const signals = useMemo<Row[]>(() => (state.s === 'done' ? state.data.flatMap(({ symbol, rows: h }) => run(h).signals.map((sig) => ({ ...sig, symbol }))) : []), [state, run]);
+  const signals = useMemo<Row[]>(() => (state.s === 'done' ? state.data.flatMap(({ symbol, rows: h }) => run(h, { symbol, all: state.data }).signals.map((sig) => ({ ...sig, symbol }))) : []), [state, run]);
 
   const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
   const rawNote = strategy?.note;
