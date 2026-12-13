@@ -67,7 +67,7 @@ export function sigsOf(ctxs: Ctx[], v: Variant, env: Env): Sig[] {
   for (const c of ctxs) {
     const fast = c.ema('D', v.fast).now;
     const slow = c.ema('D', v.slow).now;
-    for (const i of signalIdx(c, v, env)) out.push({ symbol: c.symbol, date: c.rows[i].d, rows: c.rows, i, fast, slow, regimeOk: null, trendOk: null, adx: null, relVol: null });
+    for (const i of signalIdx(c, v, env)) out.push({ symbol: c.symbol, date: c.rows[i].d, rows: c.rows, i, fast, slow, regimeOk: null, marketShortOk: null, trendOk: null, adx: null, relVol: null });
   }
   return out.sort((a, b) => (a.date === b.date ? a.symbol.localeCompare(b.symbol) : a.date.localeCompare(b.date)));
 }

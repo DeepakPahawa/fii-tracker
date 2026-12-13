@@ -112,6 +112,8 @@ export interface Sig {
   /** The EMA pair in `fast` / `slow`, for the exit wording; 9/26 when left out. */
   pair?: EmaPair;
   regimeOk: boolean | null;
+  /** The benchmark closes above its MARKET_SHORT_DAYS-day average on the signal day; null before that average exists. */
+  marketShortOk?: boolean | null;
   trendOk: boolean | null;
   adx: number | null;
   /** Signal-day volume ÷ the average of the 20 days before it; null when volume is missing (zero) around the signal. */
@@ -157,6 +159,8 @@ export interface Filters {
   adx: boolean;
   /** Signal-day volume is at least VOL_MIN × its 20-day average. */
   volume: boolean;
+  /** Banking ETFs only: the benchmark closes above its MARKET_SHORT_DAYS-day average. Other ETFs always pass. */
+  bankMarket: boolean;
 }
 
 export const MARKET = 'NIFTYBEES';
@@ -165,27 +169,35 @@ export const ADX_DAYS = 14;
 export const ADX_MIN = 20;
 export const VOL_DAYS = 20;
 export const VOL_MIN = 1.5;
+/** The shorter benchmark average used by the banking filter (`Filters.bankMarket`). */
+export const MARKET_SHORT_DAYS = 50;
 
-export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false, volume: false };
+export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false, volume: false, bankMarket: false };
 
 /** `base`: the signal the filters sit on, for the no-filter row. */
 export const filterLabel = (f: Filters, base = 'EMA + RSI'): string => {
-  const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX', f.volume && 'Volume'].filter(Boolean);
+  const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX', f.volume && 'Volume', f.bankMarket && `Banking: market ${MARKET_SHORT_DAYS}-day`].filter(Boolean);
   return parts.length ? parts.join(' + ') : `${base} only (no filter)`;
 };
 
-/** Every on/off combination of the three filters, none first. */
-const bits = (m: number) => [m & 1, m & 2, m & 4, m & 8].filter(Boolean).length;
-export const FILTER_COMBOS: Filters[] = Array.from({ length: 16 }, (_, m) => m)
+const FILTER_KEYS = ['regime', 'trend', 'adx', 'volume', 'bankMarket'] as const;
+/** Every on/off combination of the filters, fewest filters first. */
+const bits = (m: number) => FILTER_KEYS.filter((_, k) => m & (1 << k)).length;
+export const FILTER_COMBOS: Filters[] = Array.from({ length: 1 << FILTER_KEYS.length }, (_, m) => m)
   .sort((a, b) => bits(a) - bits(b) || a - b)
-  .map((m) => ({ regime: !!(m & 1), trend: !!(m & 2), adx: !!(m & 4), volume: !!(m & 8) }));
+  .map((m) => Object.fromEntries(FILTER_KEYS.map((key, k) => [key, !!(m & (1 << k))])) as unknown as Filters);
 
-export const sameFilters = (a: Filters, b: Filters) => a.regime === b.regime && a.trend === b.trend && a.adx === b.adx && a.volume === b.volume;
+export const sameFilters = (a: Filters, b: Filters) => FILTER_KEYS.every((k) => a[k] === b[k]);
+export const anyFilter = (f: Filters) => FILTER_KEYS.some((k) => f[k]);
 
-export const passes = (s: Sig, f: Filters, volMin = VOL_MIN) =>
-  (!f.regime || s.regimeOk === true) && (!f.trend || s.trendOk === true) && (!f.adx || (s.adx != null && s.adx > ADX_MIN)) && (!f.volume || (s.relVol != null && s.relVol >= volMin));
+/** Which symbols the banking filter applies to; with none given it applies to no symbol. */
+export type IsBanking = (symbol: string) => boolean;
 
-export const applyFilters = (sigs: Sig[], f: Filters, volMin = VOL_MIN) => sigs.filter((s) => passes(s, f, volMin));
+export const passes = (s: Sig, f: Filters, volMin = VOL_MIN, isBanking?: IsBanking) =>
+  (!f.regime || s.regimeOk === true) && (!f.trend || s.trendOk === true) && (!f.adx || (s.adx != null && s.adx > ADX_MIN)) && (!f.volume || (s.relVol != null && s.relVol >= volMin)) &&
+  (!f.bankMarket || !isBanking?.(s.symbol) || s.marketShortOk === true);
+
+export const applyFilters = (sigs: Sig[], f: Filters, volMin = VOL_MIN, isBanking?: IsBanking) => sigs.filter((s) => passes(s, f, volMin, isBanking));
 
 /** Signal-day volume relative to the previous 20 days; null when the day or most of the window has no volume. */
 export function relVolume(rows: HRow[], i: number): number | null {
@@ -261,6 +273,7 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
   const out: Sig[] = [];
   const mRows = all.find((d) => d.symbol === MARKET)?.rows ?? [];
   const mSma = sma(mRows, TREND_DAYS);
+  const mShort = sma(mRows, MARKET_SHORT_DAYS);
   /** Index of the last benchmark bar on or before `date`. */
   const mAt = (date: string) => {
     let lo = 0;
@@ -289,6 +302,7 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
       out.push({
         symbol, date: sg.date, rows, i, fast, slow, pair,
         regimeOk: m >= 0 && mSma[m] != null ? mRows[m].c > mSma[m]! : null,
+        marketShortOk: m >= 0 && mShort[m] != null ? mRows[m].c > mShort[m]! : null,
         trendOk: own[i] != null ? rows[i].c > own[i]! : null,
         adx: dmi[i],
         relVol: relVolume(rows, i),

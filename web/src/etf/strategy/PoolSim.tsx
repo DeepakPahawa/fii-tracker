@@ -3,14 +3,14 @@ import { loadHistory, type HRow } from '../analysis/history';
 import { CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, isDefaultExcluded, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type DayPick, type Filters, DEFAULT_SLOTS, slotPct, type Sig, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, isDefaultExcluded, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, MARKET_SHORT_DAYS, NO_FILTERS, anyFilter, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type DayPick, type Filters, DEFAULT_SLOTS, slotPct, type Sig, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { CLASSES, CLASS_TARGET, DEFAULT_CLASS_SLOTS, classify, type SmartClass } from './smartClass';
 import { Pills, tone } from './cells';
 import { MONTH_MODES, barsOf, keepByMonth, monthModeRule, type MonthMode } from './bullishMonths';
 import { MONTH_NAMES } from './characterEngine';
 import { TARGETS } from './stRsiFlip';
 import SlotPicker from './SlotPicker';
-import { useSectors } from './sector';
+import { isBankingSector, useSectors } from './sector';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
 
@@ -117,7 +117,9 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const commonStart = useMemo(() => allSigs.find((s) => s.regimeOk != null)?.date ?? '', [allSigs]);
   const baseSigs = allSigs;
   const tableSigs = useMemo(() => (samePeriod && commonStart ? allSigs.filter((s) => s.date >= commonStart) : allSigs), [allSigs, samePeriod, commonStart]);
-  const sigs = useMemo(() => applyFilters(baseSigs, filters, VOL_MIN), [baseSigs, filters]);
+  // The banking filter applies to no ETF until the sector list has loaded.
+  const isBanking = useMemo(() => (sym: string) => isBankingSector(sectors?.get(sym)?.sector), [sectors]);
+  const sigs = useMemo(() => applyFilters(baseSigs, filters, VOL_MIN, isBanking), [baseSigs, filters, isBanking]);
   const toggle = (s: string) => setExcluded((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n; });
   const cap = capital > 0 ? capital : 1_000_000;
   const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
@@ -131,8 +133,8 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const results = useMemo(() => rulesFor(target, signal?.pair).map((r) => ({ rule: r, res: simulate(sigs, r.id, cap, target, slots, sizing, pick) })), [sigs, cap, target, slots, sizing, pick]);
   const cur = results.find((r) => r.rule.id === rule)!;
   const filterRows = useMemo(
-    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f, VOL_MIN); return { f, res: simulate(kept, rule, cap, target, slots, sizing, pick), kept: kept.length }; }),
-    [tableSigs, rule, cap, target, slots, sizing, pick],
+    () => FILTER_COMBOS.map((f) => { const kept = applyFilters(tableSigs, f, VOL_MIN, isBanking); return { f, res: simulate(kept, rule, cap, target, slots, sizing, pick), kept: kept.length }; }),
+    [tableSigs, rule, cap, target, slots, sizing, pick, isBanking],
   );
   const toggleFilter = (k: keyof Filters) => setFilters((p) => ({ ...p, [k]: !p[k] }));
   const res = cur.res;
@@ -347,7 +349,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-100">Entry filters compared <span className="font-normal text-slate-500">· exit rule “{cur.rule.label}” · click a row to apply that filter set to the tables below</span></h3>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              {([['regime', `Market regime: ${MARKET} > ${TREND_DAYS}-day avg`], ['trend', `ETF trend: close > own ${TREND_DAYS}-day avg`], ['adx', `ADX(${ADX_DAYS}) > ${ADX_MIN}`], ['volume', `Volume ≥ ${VOL_MIN}× ${VOL_DAYS}-day avg`]] as const).map(([k, label]) => (
+              {([['regime', `Market regime: ${MARKET} > ${TREND_DAYS}-day avg`], ['trend', `ETF trend: close > own ${TREND_DAYS}-day avg`], ['adx', `ADX(${ADX_DAYS}) > ${ADX_MIN}`], ['volume', `Volume ≥ ${VOL_MIN}× ${VOL_DAYS}-day avg`], ['bankMarket', `Banking ETFs: ${MARKET} > ${MARKET_SHORT_DAYS}-day avg`]] as const).map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={filters[k]} onClick={() => toggleFilter(k)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${filters[k] ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>{label}</button>
               ))}
               <label className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -396,12 +398,12 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
               </table>
             </div>
             <p className="text-xs text-slate-500">
-              Each filter is read on the signal day, using only data up to that day. A signal without enough history for a filter (under {TREND_DAYS} bars for the averages, under {2 * ADX_DAYS} for ADX, or zero / missing volume) is dropped when that filter is on. The benchmark file starts in Nov 2016, so its {TREND_DAYS}-day average exists only from {commonStart || 'mid-2017'}; “Same period” runs every row from that day so the CAGRs compare like for like. The exit rule above follows the one selected in “Exit rules compared”.
+              Each filter is read on the signal day, using only data up to that day. A signal without enough history for a filter (under {TREND_DAYS} bars for the averages, under {2 * ADX_DAYS} for ADX, or zero / missing volume) is dropped when that filter is on. The benchmark file starts in Nov 2016, so its {TREND_DAYS}-day average exists only from {commonStart || 'mid-2017'}; “Same period” runs every row from that day so the CAGRs compare like for like. “Banking: market {MARKET_SHORT_DAYS}-day” drops a Banking-sector ETF&apos;s signal when {MARKET} closes at or below its {MARKET_SHORT_DAYS}-day average that day; signals of other sectors are never dropped by it. The exit rule above follows the one selected in “Exit rules compared”.
             </p>
           </section>
 
           <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
-            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}{(filters.regime || filters.trend || filters.adx || filters.volume) && <span className="font-normal text-slate-400"> · filters: {filterLabel(filters, baseLabel)}</span>}</h3>
+            <h3 className="text-base font-semibold text-slate-100">{cur.rule.label}{anyFilter(filters) && <span className="font-normal text-slate-400"> · filters: {filterLabel(filters, baseLabel)}</span>}</h3>
             <p className="mt-1 text-sm text-slate-400">{cur.rule.desc}</p>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {[

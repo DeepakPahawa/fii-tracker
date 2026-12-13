@@ -41,6 +41,9 @@ export function classifySector(symbol: string, assets: string): string {
   return 'Other';
 }
 
+/** Banking, Banking – PSU and Banking – Private. */
+export const isBankingSector = (sector: string | undefined) => !!sector?.startsWith('Banking');
+
 let cache: Promise<Map<string, SectorInfo>> | null = null;
 
 export function loadSectors(): Promise<Map<string, SectorInfo>> {
