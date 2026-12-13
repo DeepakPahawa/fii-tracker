@@ -5,6 +5,7 @@ import { compact, inr, pct } from '../format';
 import { heat, Pills, tone } from './cells';
 import EtfSelect from './EtfSelect';
 import GreenMonths from './GreenMonths';
+import { BULLISH_MIN_YEARS, BULLISH_RATE, isBullish } from './bullishMonths';
 import { useSectors } from './sector';
 import {
   CAPITAL,
@@ -53,6 +54,7 @@ const SEASONS: { id: SeasonFilter; label: string }[] = [
   { id: 'all', label: 'Every month' },
   { id: 'noFalling', label: 'Skip Falling months' },
   { id: 'rangeOnly', label: 'Range-bound months only' },
+  { id: 'bullish', label: 'Bullish months only' },
 ];
 
 const Tile = ({ k, v, c = 'text-slate-100', sub }: { k: string; v: string; c?: string; sub?: string }) => (
@@ -115,7 +117,10 @@ function OneEtf() {
       });
   }, [symbol]);
 
-  const grid = useMemo(() => (state.s === 'done' ? runGrid(state.rows, state.ch.months.map((m) => m.cls), season, fill) : []), [state, season, fill]);
+  const grid = useMemo(
+    () => (state.s === 'done' ? runGrid(state.rows, state.ch.months.map((m) => m.cls), season, fill, state.ch.months.map((m) => isBullish({ up: m.up, n: m.years }))) : []),
+    [state, season, fill],
+  );
 
   const sorted = useMemo(() => {
     const val = (r: DipResult) => (sortKey === 'goal' ? r.goalMonths : sortKey === 'sales' ? r.salesPerMonth : sortKey === 'avg' ? r.avgMonth : sortKey === 'profit' ? r.profit : sortKey === 'maxDays' ? -r.maxDays : r.worstDip);
@@ -178,6 +183,7 @@ function OneEtf() {
               const dipMonths = [...ch.months].sort((a, b) => b.dipDaysPerYear - a.dipDaysPerYear).slice(0, 3).filter((m) => m.dipDaysPerYear > 0);
               return (
                 <ul className="list-disc space-y-1 rounded-xl border border-slate-800 bg-slate-900/60 p-4 pl-8 text-sm text-slate-300">
+                  <li><span className="text-emerald-400">Bullish months</span> (green in {BULLISH_RATE}% of years or more, at least {BULLISH_MIN_YEARS} years; the months the “Bullish months only” filters trade): {list(ch.months.filter((m) => isBullish({ up: m.up, n: m.years })).map((m) => MONTH_NAMES[m.month]))}.</li>
                   <li><span className="text-emerald-400">Rising months</span> (up in {RISING_UP_RATE}% of years or more): {list(by('Rising'))}.</li>
                   <li><span className="text-sky-300">Range-bound months</span> (moves of at most {Math.round(RANGE_REL * 100)}% of its average month, ±{(RANGE_REL * ch.overallAvgAbs).toFixed(2)}%): {list(by('Range bound'))}.</li>
                   <li><span className="text-rose-400">Falling months</span> (up in {FALLING_UP_RATE}% of years or fewer): {list(by('Falling'))}. Mixed: {list(by('Mixed'))}.</li>

@@ -3,7 +3,8 @@ import { loadHistory } from '../analysis/history';
 import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, isDefaultExcluded, DEFAULT_SLOTS, slotPct, NO_FILTERS, VOL_DAYS, applyFilters, collectSignals, simulate, type SimResult, type SymbolData } from './poolEngine';
-import { tone } from './cells';
+import { Pills, tone } from './cells';
+import { MONTH_MODES, barsOf, keepByMonth, monthModeRule, type MonthMode } from './bullishMonths';
 import SlotPicker from './SlotPicker';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
@@ -20,6 +21,7 @@ export default function VolumePage() {
   const [volMin, setVolMin] = useState(1.5);
   const [slots, setSlots] = useState(DEFAULT_SLOTS);
   const [excluded, setExcluded] = useState<Set<string>>(new Set(DEFAULT_EXCLUDED));
+  const [monthMode, setMonthMode] = useState<MonthMode>('all');
 
   const starred = useMemo(() => etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs]);
   const key = starred.join(',');
@@ -55,7 +57,7 @@ export default function VolumePage() {
 
   const model = useMemo(() => {
     if (state.s !== 'done') return null;
-    const all = collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data);
+    const all = keepByMonth(collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data), barsOf(state.data), monthMode);
     const vol = applyFilters(all, { ...NO_FILTERS, volume: true }, volMin);
     const symbols = [...new Set(all.map((x) => x.symbol))].sort();
     return {
@@ -67,7 +69,7 @@ export default function VolumePage() {
         return { symbol, signals: all.filter((x) => x.symbol === symbol).length, kept: mine.length, byTarget: TARGETS.map((t) => simulate(mine, 'hold', cap, t, slots)) };
       }),
     };
-  }, [state, excluded, volMin, cap, slots]);
+  }, [state, excluded, volMin, cap, slots, monthMode]);
 
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
@@ -94,6 +96,7 @@ export default function VolumePage() {
             <li>Volume filter: the signal day&apos;s volume must be at least {volMin}× the average of the previous {VOL_DAYS} days. A signal on a zero-volume day, or with mostly missing volume around it, is dropped.</li>
             <li>Buy at that day&apos;s close; sell the day the daily high reaches the target (+4%, +3% or +2%). A trade that never gets there stays open at cost. No stop-loss.</li>
             <li><b className="text-slate-300">All ETFs together</b> share one pool split into {slots} equal slots of {slotPct(slots)}: a trade takes one free slot&apos;s whole money and its sale (profit included) goes back to that slot, so at most {slots} trades are open at once and a signal that comes while every slot is in a trade is skipped. <b className="text-slate-300">Each ETF</b> is run alone with its own starting pool, using the same rules.</li>
+            <li>{monthModeRule(monthMode)}</li>
             <li>No brokerage, tax or slippage. A backtest, not investment advice.</li>
           </ol>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
@@ -109,6 +112,10 @@ export default function VolumePage() {
           </div>
           <div className="mt-3">
             <SlotPicker value={slots} onChange={setSlots} />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-slate-400">Months to trade</span>
+            <Pills label="Months to trade" value={monthMode} options={MONTH_MODES} onChange={setMonthMode} />
           </div>
         </section>
 

@@ -5,6 +5,7 @@ import { heat, Pills, tone } from './cells';
 import { MONTH_NAMES, monthBars, type MonthBar } from './characterEngine';
 import { STAR, STARRED, useEtfList } from './etfList';
 import { useSectors } from './sector';
+import { BULLISH_MIN_YEARS, BULLISH_RATE, isBullish, tallyMonths } from './bullishMonths';
 
 const th = 'px-2 py-2 sm:px-3';
 const td = 'px-2 py-1.5 sm:px-3';
@@ -121,6 +122,20 @@ export default function GreenMonths() {
     return out.sort((a, b) => b.up / b.n - a.up / a.n || b.n - a.n || b.avg - a.avg);
   }, [loaded, bars, m]);
 
+  /** Bullish map: each ETF's green / total years per month, most bullish months first. */
+  const bullish = useMemo(
+    () =>
+      loaded
+        .map((s) => {
+          const t = tallyMonths(bars.get(s)!);
+          return { symbol: s, t, count: t.filter(isBullish).length };
+        })
+        .sort((a, b) => b.count - a.count || a.symbol.localeCompare(b.symbol)),
+    [loaded, bars],
+  );
+  const bullishPerMonth = MONTH_NAMES.map((_, i) => bullish.filter((r) => isBullish(r.t[i])).length);
+  const withBullish = bullish.filter((r) => r.count > 0).length;
+
   const mostlyGreen = years.filter((y) => y.green.length > y.red.length).length;
   const mostlyRed = years.filter((y) => y.red.length > y.green.length).length;
   const avgShare = years.length ? years.reduce((a, y) => a + y.green.length / (y.green.length + y.red.length), 0) / years.length : 0;
@@ -148,6 +163,51 @@ export default function GreenMonths() {
 
       {grid.length > 0 && (
         <>
+          <section className="space-y-3">
+            <h3 className="text-base font-semibold text-slate-100">Bullish months map</h3>
+            <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-300">
+              A month is <b className="text-emerald-400">bullish</b> for an ETF when it closed green in {BULLISH_RATE}% of its years or more, with at least {BULLISH_MIN_YEARS} years of data. {withBullish} of {bullish.length} ETFs have at least one bullish month. The strategies&apos; “Bullish months only” filter trades a signal only when it falls in one of its ETF&apos;s bullish months.
+            </p>
+            <div className="max-h-[40rem] overflow-auto rounded-xl border border-slate-800">
+              <table className="w-full whitespace-nowrap text-xs sm:text-sm">
+                <thead className="sticky top-0 bg-slate-900 text-left text-xs text-slate-400">
+                  <tr>
+                    <th className={th}>ETF</th>
+                    <th className={th}>Sector</th>
+                    <th className={`${th} text-right`}>Bullish months</th>
+                    {MONTH_NAMES.map((n, i) => (
+                      <th key={n} className={`${th} text-right`}>
+                        <button type="button" onClick={() => setMonth(i)} className={i === m ? 'font-semibold text-emerald-300' : 'hover:text-slate-100'}>{n}</button>
+                      </th>
+                    ))}
+                  </tr>
+                  <tr className="text-slate-500">
+                    <th className={th} colSpan={3}>ETFs bullish in the month</th>
+                    {bullishPerMonth.map((c, i) => <th key={i} className={`${th} text-right text-emerald-400`}>{c}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {bullish.map((r) => (
+                    <tr key={r.symbol} className="border-t border-slate-800/70 hover:bg-slate-900/50">
+                      <td className={`${td} text-slate-100`}>{STARRED.has(r.symbol) ? `${STAR} ` : ''}{r.symbol}</td>
+                      <td className={`${td} text-slate-400`}>{sectors?.get(r.symbol)?.sector ?? '–'}</td>
+                      <td className={`${td} text-right text-slate-100`}>{r.count}</td>
+                      {r.t.map((x, i) => {
+                        const on = isBullish(x);
+                        return (
+                          <td key={i} title={x.n ? `${x.up} of ${x.n} years green` : 'no data'} className={`${td} text-right ${on ? 'bg-emerald-500/25 font-medium text-emerald-300' : 'text-slate-500'}`}>
+                            {x.n ? `${Math.round((x.up / x.n) * 100)}%` : '–'}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-slate-500">Each cell is the share of years the month closed green; highlighted cells are bullish. Counted over each ETF&apos;s whole history.</p>
+          </section>
+
           <section className="space-y-3">
             <h3 className="text-base font-semibold text-slate-100">ETFs green, every month and year</h3>
             <div className="overflow-x-auto rounded-xl border border-slate-800">

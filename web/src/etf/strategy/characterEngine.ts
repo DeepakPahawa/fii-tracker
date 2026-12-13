@@ -248,7 +248,7 @@ export const ENTRY_KINDS: { id: EntryKind; name: string; rule: (fall: number) =>
 ];
 
 /** Which months the strategy may buy in. */
-export type SeasonFilter = 'all' | 'noFalling' | 'rangeOnly';
+export type SeasonFilter = 'all' | 'noFalling' | 'rangeOnly' | 'bullish';
 
 /** What has to reach the target for a sale: the daily high (sell at the target price) or the close (sell at the close). */
 export type FillRule = 'high' | 'close';
@@ -335,7 +335,8 @@ export interface DipResult {
 
 const calDays = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
-export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipResult {
+/** `bullish`: for each month 0–11, whether it is one of the ETF's bullish months (used by the 'bullish' season). */
+export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[], bullish?: boolean[]): DipResult {
   const rows = clean(raw);
   const goal = (CAPITAL * MONTHLY_GOAL_PCT) / 100;
   let cash = CAPITAL;
@@ -358,7 +359,9 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
 
   const allowed = (d: string) => {
     if (v.season === 'all') return true;
-    const c = monthClass[Number(d.slice(5, 7)) - 1];
+    const m = Number(d.slice(5, 7)) - 1;
+    if (v.season === 'bullish') return bullish?.[m] ?? false;
+    const c = monthClass[m];
     return v.season === 'noFalling' ? c !== 'Falling' : c === 'Range bound';
   };
 
@@ -514,9 +517,9 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
 }
 
 /** Every entry × fall × target for one season filter. */
-export function runGrid(rows: HRow[], monthClass: MonthClass[], season: SeasonFilter, fill: FillRule): DipResult[] {
+export function runGrid(rows: HRow[], monthClass: MonthClass[], season: SeasonFilter, fill: FillRule, bullish?: boolean[]): DipResult[] {
   const out: DipResult[] = [];
-  for (const k of ENTRY_KINDS) for (const f of FALLS) for (const t of DIP_TARGETS) out.push(runDip(rows, { kind: k.id, fall: f, target: t, season, fill }, monthClass));
+  for (const k of ENTRY_KINDS) for (const f of FALLS) for (const t of DIP_TARGETS) out.push(runDip(rows, { kind: k.id, fall: f, target: t, season, fill }, monthClass, bullish));
   return out;
 }
 

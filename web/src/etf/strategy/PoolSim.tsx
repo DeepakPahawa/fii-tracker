@@ -5,7 +5,9 @@ import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
 import { DEFAULT_EXCLUDED, isDefaultExcluded, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, NO_FILTERS, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type DayPick, type Filters, DEFAULT_SLOTS, slotPct, type Sig, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { CLASSES, CLASS_TARGET, DEFAULT_CLASS_SLOTS, classify, type SmartClass } from './smartClass';
-import { tone } from './cells';
+import { Pills, tone } from './cells';
+import { MONTH_MODES, barsOf, keepByMonth, monthModeRule, type MonthMode } from './bullishMonths';
+import { MONTH_NAMES } from './characterEngine';
 import { TARGETS } from './stRsiFlip';
 import SlotPicker from './SlotPicker';
 import { useSectors } from './sector';
@@ -74,6 +76,8 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const [samePeriod, setSamePeriod] = useState(true);
   const [slots, setSlots] = useState(signal?.slots ?? DEFAULT_SLOTS);
   const [year, setYear] = useState('');
+  const [buyMonth, setBuyMonth] = useState('');
+  const [monthMode, setMonthMode] = useState<MonthMode>('all');
   const [newestFirst, setNewestFirst] = useState(false);
   const [classSlots, setClassSlots] = useState<Record<SmartClass, number>>(DEFAULT_CLASS_SLOTS);
 
@@ -106,7 +110,9 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const allSigs = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data, signal?.engine, signal?.pair) : []), [state, excluded, signal]);
+  const monthBarsBySymbol = useMemo(() => (state.s === 'done' ? barsOf(state.data) : new Map()), [state]);
+  const everySig = useMemo(() => (state.s === 'done' ? collectSignals(state.data.filter((d) => !excluded.has(d.symbol)), state.data, signal?.engine, signal?.pair) : []), [state, excluded, signal]);
+  const allSigs = useMemo(() => keepByMonth(everySig, monthBarsBySymbol, monthMode), [everySig, monthBarsBySymbol, monthMode]);
   // The benchmark average only exists from this day, so for a fair comparison every filter set can be run from it.
   const commonStart = useMemo(() => allSigs.find((s) => s.regimeOk != null)?.date ?? '', [allSigs]);
   const baseSigs = allSigs;
@@ -215,9 +221,9 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   }, [grades, res, excluded]);
 
   const ledger = useMemo(() => {
-    const l = res.trades.filter((t) => !year || t.date.startsWith(year));
+    const l = res.trades.filter((t) => (!year || t.date.startsWith(year)) && (!buyMonth || t.date.slice(5, 7) === buyMonth));
     return newestFirst ? [...l].reverse() : l;
-  }, [res, year, newestFirst]);
+  }, [res, year, buyMonth, newestFirst]);
 
   const numInput = 'w-28 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent';
   const th = 'px-2 py-2 sm:px-3';
@@ -231,6 +237,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
           <li>Every {sigName} signal of the ★ ETFs becomes a buy at that day&apos;s close.</li>
           <li>The starting pool is split into {totalSlots} equal slots of {totalSlots ? slotPct(totalSlots) : '–'} ({rupee(totalSlots ? Math.floor(cap / totalSlots) : 0)} each){smart && <> (First Class {classSlots[1]} · Second {classSlots[2]} · Third {classSlots[3]}; a signal can only use a slot of its own class)</>}. A trade takes one free slot&apos;s whole money; when it sells, the proceeds go back to that same slot, profit included, and the slot is free for the next trade. At most {totalSlots} trades are open at once: a signal that comes while every slot is in a trade is skipped.</li>
           {sp && <li>{sp.rule}</li>}
+          <li>{monthModeRule(monthMode)}</li>
           <li>Each slot keeps its own profit or loss, so the next trade in a slot that won is bigger.</li>
           <li>No brokerage, tax or slippage. “Target” is the daily high reaching the chosen +{target}%; stops and prices are assumed to fill exactly.</li>
         </ol>
@@ -240,6 +247,11 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
         </div>
         <div className="mt-3">
           {!smart && <SlotPicker value={slots} onChange={setSlots} />}
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-slate-400">Months to trade</span>
+          <Pills label="Months to trade" value={monthMode} options={MONTH_MODES} onChange={setMonthMode} />
+          {state.s === 'done' && <span className="text-xs text-slate-500">{allSigs.length} of {everySig.length} signals in these months</span>}
         </div>
         {smart && (
           <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
@@ -642,6 +654,13 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
                 <option value="">All years</option>
                 {res.years.map((y) => (
                   <option key={y.year} value={y.year}>{y.year}</option>
+                ))}
+              </select>
+              <label htmlFor="lm" className="text-slate-400">Buy month</label>
+              <select id="lm" value={buyMonth} onChange={(e) => setBuyMonth(e.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-sm text-slate-100 outline-none focus:border-accent">
+                <option value="">All months</option>
+                {MONTH_NAMES.map((n, i) => (
+                  <option key={n} value={String(i + 1).padStart(2, '0')}>{n}</option>
                 ))}
               </select>
               <span className="text-xs text-slate-500">{ledger.length} signals</span>
