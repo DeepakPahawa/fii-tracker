@@ -12,7 +12,7 @@ export const PER_TRADE = 50_000;
 /** Monthly income goal as a % of the starting fund. */
 export const MONTHLY_GOAL_PCT = 3;
 /** Fall sizes tested (%), largest first. */
-export const FALLS = [5, 4, 3, 2] as const;
+export const FALLS = [5, 4, 3, 2, 1.5, 1, 0.5] as const;
 /** Profit targets tested (%), highest first. */
 export const DIP_TARGETS = [3, 2.5, 2] as const;
 /** "Fall from the high" looks back this many trading days for the highest close. */
@@ -227,12 +227,14 @@ export function character(raw: HRow[], dipFall = 3): Character {
 
 // ───────────────────────────── Dip-buy, no stop-loss ─────────────────────────────
 
-export type EntryKind = 'day' | 'high' | 'ladder';
+export type EntryKind = 'day' | 'limit' | 'high' | 'ladder' | 'grid';
 
 export const ENTRY_KINDS: { id: EntryKind; name: string; rule: (fall: number) => string }[] = [
   { id: 'day', name: 'One-day fall', rule: (f) => `Buy at the close of any day that closes ${f}% or more below the day before.` },
+  { id: 'limit', name: 'Limit buy below yesterday', rule: (f) => `Keep a buy order ${f}% below the previous close every day: with “Daily high” it fills when the day's low gets there (at the open if the day opens below it); with “Close” it fills at the close only if the close is at or below it.` },
   { id: 'high', name: `Fall from ${HIGH_LOOKBACK}-day high`, rule: (f) => `Buy at the close on the day the close first drops ${f}% or more below the highest close of the last ${HIGH_LOOKBACK} days (it re-arms once the close is back above that level).` },
   { id: 'ladder', name: 'Ladder', rule: (f) => `First buy as in “Fall from ${HIGH_LOOKBACK}-day high”; while any ladder lot is open, buy another lot each time the close is ${f}% or more below the last buy.` },
+  { id: 'grid', name: 'Grid (re-buy after each sale)', rule: (f) => `Buy at the close when it is ${f}% or more below the last buy or the last sale, whichever came later. With nothing open, that level follows the highest close since, so it buys ${f}% pullbacks in a rise too.` },
 ];
 
 /** Which months the strategy may buy in. */
@@ -315,6 +317,8 @@ export interface DipResult {
   profitMonths: number;
   emptyMonths: number;
   avgMonth: number;
+  /** Average lots sold at target a month. */
+  salesPerMonth: number;
   medianMonth: number;
   finalPool: number;
 }
@@ -330,6 +334,7 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
   let signals = 0;
   let armed = true;
   let lastLadderBuy: number | null = null;
+  let gridRef = rows[0].c;
 
   const months: DipMonth[] = [];
   const years: DipYear[] = [];
@@ -363,6 +368,7 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
     }
 
     // Exits first: a lot bought before today sells at its target when the day's high reaches it.
+    let soldAt: number | null = null;
     for (let k = open.length - 1; k >= 0; k--) {
       const o = open[k];
       const tp = o.t.buyPrice * (1 + v.target / 100);
@@ -373,6 +379,7 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
         const value = o.t.units * px;
         o.t.sellDate = r.d;
         o.t.sellPrice = px;
+        soldAt = px;
         o.t.days = i - o.i;
         o.t.calDays = calDays(o.t.buyDate, r.d);
         o.t.profit = value - o.t.invested;
@@ -387,11 +394,23 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
     }
     if (!open.some((o) => o.ladder)) lastLadderBuy = null;
 
-    // Entry at the close.
+    if (soldAt !== null) gridRef = soldAt;
+    if (!open.length) gridRef = Math.max(gridRef, r.c);
+
+    // Entry at the close (a limit buy fills during the day).
     let signal = false;
     let ladderLot = false;
+    let px = r.c;
     if (i > 0) {
-      if (v.kind === 'day') {
+      if (v.kind === 'grid') {
+        signal = r.c <= gridRef * (1 - v.fall / 100);
+      } else if (v.kind === 'limit') {
+        const lim = rows[i - 1].c * (1 - v.fall / 100);
+        if (v.fill === 'high') {
+          signal = r.l <= lim;
+          px = Math.min(r.o > 0 ? r.o : lim, lim);
+        } else signal = r.c <= lim;
+      } else if (v.kind === 'day') {
         signal = (r.c / rows[i - 1].c - 1) * 100 <= -v.fall;
       } else {
         const lo = Math.max(0, i - HIGH_LOOKBACK);
@@ -412,12 +431,12 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
     }
     if (signal && allowed(r.d)) {
       signals++;
-      const units = Math.floor(PER_TRADE / r.c);
-      const t: DipTrade = { buyDate: r.d, buyPrice: r.c, units, invested: units * r.c, cashBefore: cash, sellDate: null, sellPrice: null, days: null, calDays: null, profit: 0, worstDip: 0, outcome: 'open' };
+      const units = Math.floor(PER_TRADE / px);
+      const t: DipTrade = { buyDate: r.d, buyPrice: px, units, invested: units * px, cashBefore: cash, sellDate: null, sellPrice: null, days: null, calDays: null, profit: 0, worstDip: 0, outcome: 'open' };
       if (units > 0 && cash >= t.invested) {
         cash -= t.invested;
         open.push({ t, i, ladder: ladderLot });
-        if (ladderLot) lastLadderBuy = r.c;
+        if (ladderLot) lastLadderBuy = px;
         curM.bought++;
         curY.bought++;
       } else {
@@ -426,6 +445,8 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
         t.invested = 0;
         curY.skipped++;
       }
+      // A skipped grid level still moves the grid, so it doesn't fire again every day.
+      if (v.kind === 'grid') gridRef = px;
       trades.push(t);
     }
 
@@ -471,6 +492,7 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
     profitMonths: monthProfits.filter((p) => p > 0).length,
     emptyMonths: months.filter((m) => m.sold === 0).length,
     avgMonth: months.length ? profit / months.length : 0,
+    salesPerMonth: months.length ? closed.length / months.length : 0,
     medianMonth: monthProfits.length ? median(monthProfits) : 0,
     finalPool: cash + open.reduce((s, o) => s + o.t.invested, 0),
   };

@@ -25,6 +25,7 @@ import {
   type Character,
   type DipOutcome,
   type DipResult,
+  type EntryKind,
   type MonthClass,
   type FillRule,
   type SeasonFilter,
@@ -80,7 +81,7 @@ const Tile = ({ k, v, c = 'text-slate-100', sub }: { k: string; v: string; c?: s
 
 const list = (xs: string[]) => (xs.length ? xs.join(', ') : 'none');
 
-type SortKey = 'goal' | 'avg' | 'profit' | 'maxDays' | 'dip';
+type SortKey = 'goal' | 'sales' | 'avg' | 'profit' | 'maxDays' | 'dip';
 
 export default function CharacterPage() {
   const sectors = useSectors();
@@ -88,6 +89,7 @@ export default function CharacterPage() {
   const [state, setState] = useState<State>({ s: 'idle' });
   const [season, setSeason] = useState<SeasonFilter>('all');
   const [fill, setFill] = useState<FillRule>('high');
+  const [kindFilter, setKindFilter] = useState<EntryKind | 'all'>('all');
   const [sortKey, setSortKey] = useState<SortKey>('goal');
   const [picked, setPicked] = useState<string | null>(null);
   const [incomeYear, setIncomeYear] = useState<number | 'all'>('all');
@@ -110,9 +112,9 @@ export default function CharacterPage() {
   const grid = useMemo(() => (state.s === 'done' ? runGrid(state.rows, state.ch.months.map((m) => m.cls), season, fill) : []), [state, season, fill]);
 
   const sorted = useMemo(() => {
-    const val = (r: DipResult) => (sortKey === 'goal' ? r.goalMonths : sortKey === 'avg' ? r.avgMonth : sortKey === 'profit' ? r.profit : sortKey === 'maxDays' ? -r.maxDays : r.worstDip);
-    return [...grid].sort((a, b) => val(b) - val(a) || b.avgMonth - a.avgMonth);
-  }, [grid, sortKey]);
+    const val = (r: DipResult) => (sortKey === 'goal' ? r.goalMonths : sortKey === 'sales' ? r.salesPerMonth : sortKey === 'avg' ? r.avgMonth : sortKey === 'profit' ? r.profit : sortKey === 'maxDays' ? -r.maxDays : r.worstDip);
+    return grid.filter((r) => kindFilter === 'all' || r.variant.kind === kindFilter).sort((a, b) => val(b) - val(a) || b.avgMonth - a.avgMonth);
+  }, [grid, sortKey, kindFilter]);
 
   const sel = sorted.find((r) => variantId(r.variant) === picked) ?? sorted[0];
 
@@ -133,7 +135,7 @@ export default function CharacterPage() {
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
         <h2 className="text-lg font-semibold text-slate-100">One ETF · Character and dip-buy income</h2>
         <p className="mt-2 text-sm text-slate-400">
-          How the chosen ETF behaves in each calendar month across its history (which months rise, fall or move sideways), then dip-buy strategies with no stop-loss: buy {rupee(PER_TRADE)} at the close after a fall of {FALLS.map((f) => `${f}%`).join(', ')}, and sell that lot only when a later daily high reaches +{DIP_TARGETS.join('%, +')}%, however long it takes. Run on a {rupee(CAPITAL)} fund against a goal of {MONTHLY_GOAL_PCT}% ({rupee(GOAL)}) income a month.
+          How the chosen ETF behaves in each calendar month across its history (which months rise, fall or move sideways), then dip-buy strategies with no stop-loss: buy {rupee(PER_TRADE)} after a fall of {FALLS.map((f) => `${f}%`).join(', ')} ({ENTRY_KINDS.length} ways of measuring the fall), and sell that lot only when a later day reaches +{DIP_TARGETS.join('%, +')}%, however long it takes. Run on a {rupee(CAPITAL)} fund against a goal of {MONTHLY_GOAL_PCT}% ({rupee(GOAL)}) income a month.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm text-slate-400" htmlFor="char-etf">ETF</label>
@@ -282,9 +284,13 @@ export default function CharacterPage() {
               {season !== 'all' && <span className="text-xs text-amber-300">Months are classified from the whole history, so this filter uses knowledge of later years.</span>}
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-800">
+            <div className="flex flex-wrap items-center gap-3">
+              <Pills label="Entry" value={kindFilter} options={[{ id: 'all' as const, label: `All ${ENTRY_KINDS.length} entries` }, ...ENTRY_KINDS.map((k) => ({ id: k.id, label: k.name }))]} onChange={(v) => { setKindFilter(v); setPicked(null); }} />
+              <span className="text-xs text-slate-500">{sorted.length} versions</span>
+            </div>
+            <div className="max-h-[36rem] overflow-auto rounded-xl border border-slate-800">
               <table className="w-full whitespace-nowrap text-xs sm:text-sm">
-                <thead className="bg-slate-900 text-left text-xs text-slate-400">
+                <thead className="sticky top-0 bg-slate-900 text-left text-xs text-slate-400">
                   <tr>
                     <th className={th}>Entry</th>
                     <th className={`${th} text-right`}>Fall</th>
@@ -292,6 +298,7 @@ export default function CharacterPage() {
                     <th className={`${th} text-right`}>Trades</th>
                     <th className={`${th} text-right`}>Skipped</th>
                     <th className={`${th} text-right`}>{sortBtn('goal', `Months ≥ ${rupee(GOAL)}`)}</th>
+                    <th className={`${th} text-right`}>{sortBtn('sales', 'Sales a month (needed)')}</th>
                     <th className={`${th} text-right`}>Months with no sale</th>
                     <th className={`${th} text-right`}>{sortBtn('avg', 'Avg a month')}</th>
                     <th className={`${th} text-right`}>Median month</th>
@@ -314,6 +321,7 @@ export default function CharacterPage() {
                         <td className={`${td} text-right text-slate-300`}>{r.taken}</td>
                         <td className={`${td} text-right text-slate-400`}>{r.skipped}</td>
                         <td className={`${td} text-right font-medium text-emerald-400`}>{r.goalMonths}/{r.months.length} ({r.months.length ? ((r.goalMonths / r.months.length) * 100).toFixed(0) : 0}%)</td>
+                        <td className={`${td} text-right text-slate-300`}>{r.salesPerMonth.toFixed(1)} <span className="text-slate-500">({hitsNeeded(r.variant.target)})</span></td>
                         <td className={`${td} text-right text-slate-400`}>{r.emptyMonths}</td>
                         <td className={`${td} text-right ${tone(r.avgMonth)}`}>{rupee(r.avgMonth)} <span className="text-slate-500">({((r.avgMonth / CAPITAL) * 100).toFixed(2)}%)</span></td>
                         <td className={`${td} text-right text-slate-300`}>{rupee(r.medianMonth)}</td>
