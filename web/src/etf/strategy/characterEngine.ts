@@ -102,13 +102,9 @@ function monthComplete(lastDate: string): boolean {
   return n.getUTCMonth() !== d.getUTCMonth();
 }
 
-export function character(raw: HRow[], dipFall = 3): Character {
+/** One bar per finished calendar month: close-to-close return against the month before (the current month is left out until it ends). */
+export function monthBars(raw: HRow[], dipFall = 3): MonthBar[] {
   const rows = clean(raw);
-  const first = rows[0];
-  const last = rows[rows.length - 1];
-  const years = (last.t - first.t) / (365.25 * 864e5);
-
-  // Monthly bars.
   const groups = new Map<string, HRow[]>();
   for (const r of rows) {
     const k = r.d.slice(0, 7);
@@ -136,6 +132,17 @@ export function character(raw: HRow[], dipFall = 3): Character {
     }
     prevClose = close;
   });
+
+  return bars;
+}
+
+export function character(raw: HRow[], dipFall = 3): Character {
+  const rows = clean(raw);
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  const years = (last.t - first.t) / (365.25 * 864e5);
+
+  const bars = monthBars(rows, dipFall);
 
   const overallAvgAbs = bars.length ? mean(bars.map((b) => Math.abs(b.ret))) : 0;
 

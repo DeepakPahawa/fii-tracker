@@ -144,7 +144,7 @@ export const ROUTES: Route[] = [
     name: 'ETF character · dip-buy income',
     scope: 'One ETF · seasons and no-stop dip buys',
     title: 'ETF character · dip-buy income',
-    blurb: 'Pick an ETF: which months it rises, falls or stays range bound, and how dip buys of ₹50,000 from a ₹10,00,000 fund, held with no stop-loss until +3%, +2.5% or +2%, did against a 3% income a month.',
+    blurb: 'Pick an ETF: which months it rises, falls or stays range bound, and how dip buys of ₹50,000 from a ₹10,00,000 fund, held with no stop-loss until +3%, +2.5% or +2%, did against a 3% income a month. A Green months tab lists which ETFs closed each month green, year by year.',
     page: 'strategy',
     view: 'character',
   },

@@ -2,6 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { inr } from '../format';
 import type { Hit, NavPoint } from './momentum';
 
+/** Heat colour for a monthly return. */
+export function heat(r: number) {
+  const a = Math.min(1, Math.abs(r) / 8);
+  return r >= 0 ? `rgba(16,185,129,${0.1 + a * 0.5})` : `rgba(244,63,94,${0.1 + a * 0.5})`;
+}
+
 export const tone = (n: number) => (n > 0 ? 'text-emerald-400' : n < 0 ? 'text-rose-400' : 'text-slate-400');
 
 export const hitCell = (h: Hit | null) =>
@@ -63,3 +69,16 @@ export function RsiBadge({ rsi }: { rsi: number | null }) {
 
 /** How far the exit close sits above (+) or below (−) the Supertrend line, in %. Positive = Bullish, so it orders Bullish above Bearish by strength. */
 export const stGap = (exit: number, trend: { value: number } | null) => (trend ? ((exit - trend.value) / exit) * 100 : null);
+
+/** Pill toggle group. */
+export function Pills<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex flex-wrap rounded-full border border-slate-700 p-0.5">
+      {options.map((o) => (
+        <button key={String(o.id)} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${value === o.id ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}

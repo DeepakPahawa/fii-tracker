@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { loadHistory, type HRow } from '../analysis/history';
 import { compact, inr, pct } from '../format';
-import { tone } from './cells';
+import { heat, Pills, tone } from './cells';
 import EtfSelect from './EtfSelect';
+import GreenMonths from './GreenMonths';
 import { useSectors } from './sector';
 import {
   CAPITAL,
@@ -54,24 +55,6 @@ const SEASONS: { id: SeasonFilter; label: string }[] = [
   { id: 'rangeOnly', label: 'Range-bound months only' },
 ];
 
-/** Heat colour for a monthly return. */
-function heat(r: number) {
-  const a = Math.min(1, Math.abs(r) / 8);
-  return r >= 0 ? `rgba(16,185,129,${0.1 + a * 0.5})` : `rgba(244,63,94,${0.1 + a * 0.5})`;
-}
-
-function Pills<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <div role="group" aria-label={label} className="inline-flex flex-wrap rounded-full border border-slate-700 p-0.5">
-      {options.map((o) => (
-        <button key={String(o.id)} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${value === o.id ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`}>
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 const Tile = ({ k, v, c = 'text-slate-100', sub }: { k: string; v: string; c?: string; sub?: string }) => (
   <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
     <div className="text-xs text-slate-500">{k}</div>
@@ -84,7 +67,29 @@ const list = (xs: string[]) => (xs.length ? xs.join(', ') : 'none');
 
 type SortKey = 'goal' | 'sales' | 'avg' | 'profit' | 'maxDays' | 'dip';
 
+type Tab = 'one' | 'green';
+
 export default function CharacterPage() {
+  const [tab, setTab] = useState<Tab>('one');
+  const [greenOpened, setGreenOpened] = useState(false);
+  return (
+    <div className="space-y-4">
+      <Pills
+        label="ETF character view"
+        value={tab}
+        options={[{ id: 'one' as const, label: 'One ETF' }, { id: 'green' as const, label: 'Green months' }]}
+        onChange={(t) => {
+          setTab(t);
+          if (t === 'green') setGreenOpened(true);
+        }}
+      />
+      <div hidden={tab !== 'one'}><OneEtf /></div>
+      {greenOpened && <div hidden={tab !== 'green'}><GreenMonths /></div>}
+    </div>
+  );
+}
+
+function OneEtf() {
   const sectors = useSectors();
   const [symbol, setSymbol] = useState('NIFTYBEES');
   const [state, setState] = useState<State>({ s: 'idle' });
