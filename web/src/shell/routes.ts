@@ -96,6 +96,17 @@ export const ROUTES: Route[] = [
     view: 'regime',
   },
   {
+    id: 'starred-dip',
+    path: '/etf/starred-dip',
+    group: 'etf',
+    name: '★ Starred ETFs · 3% down + EMA + RSI',
+    scope: '★ ETFs · 8–15% falls in an EMA 50/200 uptrend',
+    title: '★ Starred ETFs · 3% down + EMA + RSI',
+    blurb: 'Every ★ ETF that falls 8% to 15% from its peak while daily EMA 50 is above EMA 200 (peak with RSI(14) above 50), each fall level on its own, then how fast each signal reached +10% down to +2%.',
+    page: 'strategy',
+    view: 'dip',
+  },
+  {
     id: 'ema-rsi',
     path: '/ema-rsi',
     group: 'etf',

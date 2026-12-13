@@ -47,6 +47,8 @@ export interface PoolSignal {
   pair?: EmaPair;
   /** Profit target the tab opens on; +1% when left out. */
   target?: number;
+  /** Targets the picker offers, highest first; TARGETS (+5% to +1%) when left out. */
+  targets?: readonly number[];
   /** Exit rule the tab opens on; "hold until hit" when left out. */
   rule?: RuleId;
 }
@@ -242,7 +244,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
       </section>
 
       <div role="group" aria-label="Profit target" className="inline-flex rounded-full border border-slate-700 p-0.5">
-        {TARGETS.map((t) => (
+        {(signal?.targets ?? TARGETS).map((t) => (
           <button key={t} type="button" aria-pressed={target === t} onClick={() => setTarget(t)} className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${target === t ? 'chip-on' : 'text-slate-400 hover:text-slate-100'}`}>+{t}% target</button>
         ))}
       </div>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadHistory, type HRow } from '../analysis/history';
 import { inr } from '../format';
-import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach, type Target } from './stRsiFlip';
+import { RSI_MIN, runStRsiFlip, TARGETS, type FlipSignal, type Reach } from './stRsiFlip';
 import { STARRED, useEtfList } from './etfList';
 import { useSectors } from './sector';
 import PoolSim, { type PoolSignal } from './PoolSim';
@@ -11,14 +11,17 @@ interface Row extends FlipSignal {
   symbol: string;
 }
 type Stat = { n: number; rate: number; min: number; avg: number; max: number };
-type SortKey = { t: Target; f: 'rate' | 'min' | 'avg' | 'max' } | null;
+type SortKey = { t: number; f: 'rate' | 'min' | 'avg' | 'max' } | null;
 
 /** Hit count, hit rate and min / avg / max trading days to reach `t` over `rows`. */
-function daysStat(rows: FlipSignal[], t: Target): Stat {
-  const d = rows.map((x) => x.reach[t]?.tradingDays).filter((v): v is number => v != null);
+function daysStat(rows: FlipSignal[], t: number): Stat {
+  const d = rows.map((x) => reachOf(x, t)?.tradingDays).filter((v): v is number => v != null);
   const n = d.length;
   return { n, rate: rows.length ? (n / rows.length) * 100 : 0, min: n ? Math.min(...d) : 0, avg: n ? d.reduce((a, b) => a + b, 0) / n : 0, max: n ? Math.max(...d) : 0 };
 }
+
+/** A signal's reach at any target: the reference signals hold +5% to +1%, a strategy with its own `targets` holds those. */
+const reachOf = (s: FlipSignal, t: number): Reach | null => (s.reach as Record<number, Reach | null>)[t] ?? null;
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; etfs: number; failed: string[]; data: { symbol: string; rows: HRow[] }[] };
 
@@ -43,6 +46,10 @@ export interface GroupStrategy<S extends FlipSignal = FlipSignal> {
   /** Strategy options shown in the header card (e.g. a mode toggle). */
   controls?: ReactNode;
   run: (rows: HRow[]) => { signals: S[] };
+  /** Targets measured, highest first; TARGETS (+5% to +1%) when left out. The Results picker offers the same list. */
+  targets?: readonly number[];
+  /** A section of the Signals tab shown after the target cards, worked out from the loaded data. */
+  extra?: (data: { symbol: string; rows: HRow[] }[]) => ReactNode;
   /** Indicator columns after RSI in the signal table. */
   columns: { head: string; title?: string; cell: (s: S) => ReactNode }[];
   pool: PoolSignal;
@@ -94,6 +101,9 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
 
   // Signals come from the loaded data, so a new strategy (e.g. a mode toggle) recomputes them without reloading.
   const run = strategy?.run ?? runStRsiFlip;
+  const targets: readonly number[] = strategy?.targets ?? TARGETS;
+  const rawExtra = strategy?.extra;
+  const extra = useMemo(() => (rawExtra && state.s === 'done' ? rawExtra(state.data) : null), [rawExtra, state]);
   const signals = useMemo<Row[]>(() => (state.s === 'done' ? state.data.flatMap(({ symbol, rows: h }) => run(h).signals.map((sig) => ({ ...sig, symbol }))) : []), [state, run]);
 
   const grades = useMemo(() => (smart && state.s === 'done' ? classify(state.data) : null), [smart, state]);
@@ -113,12 +123,12 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
 
   const summary = useMemo(
     () =>
-      TARGETS.map((t) => {
-        const d = rows.map((x) => x.reach[t]?.tradingDays).filter((v): v is number => v != null).sort((a, b) => a - b);
+      targets.map((t) => {
+        const d = rows.map((x) => reachOf(x, t)?.tradingDays).filter((v): v is number => v != null).sort((a, b) => a - b);
         const n = d.length;
         return { t, n, rate: rows.length ? (n / rows.length) * 100 : 0, min: n ? d[0] : 0, max: n ? d[n - 1] : 0, avg: n ? d.reduce((a, b) => a + b, 0) / n : 0, med: n ? (n % 2 ? d[(n - 1) / 2] : (d[n / 2 - 1] + d[n / 2]) / 2) : 0 };
       }),
-    [rows],
+    [rows, targets],
   );
 
   /** One row per ETF over all its signals: min / avg / max days to every target, to compare ETFs. */
@@ -126,7 +136,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
     if (state.s !== 'done') return [];
     const groups = new Map<string, Row[]>();
     for (const r of signals) groups.set(r.symbol, [...(groups.get(r.symbol) ?? []), r]);
-    const list = [...groups].map(([symbol, rs]) => ({ symbol, signals: rs.length, stats: Object.fromEntries(TARGETS.map((t) => [t, daysStat(rs, t)])) as Record<Target, Stat> }));
+    const list = [...groups].map(([symbol, rs]) => ({ symbol, signals: rs.length, stats: Object.fromEntries(targets.map((t) => [t, daysStat(rs, t)])) as Record<number, Stat> }));
     list.sort((a, b) => {
       if (!sortBy) return a.symbol.localeCompare(b.symbol);
       const x = a.stats[sortBy.t], y = b.stats[sortBy.t];
@@ -136,9 +146,9 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
       return x[sortBy.f] - y[sortBy.f] || a.symbol.localeCompare(b.symbol);
     });
     return list;
-  }, [state, signals, sortBy]);
+  }, [state, signals, sortBy, targets]);
 
-  const sortHead = (t: Target, f: 'rate' | 'min' | 'avg' | 'max', label: string) => {
+  const sortHead = (t: number, f: 'rate' | 'min' | 'avg' | 'max', label: string) => {
     const on = sortBy?.t === t && sortBy.f === f;
     return (
       <th key={f} className={`px-2 py-1.5 text-right sm:px-3 ${f === 'rate' ? 'border-l border-slate-700' : ''}`}>
@@ -154,7 +164,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
         <h2 className="text-lg font-semibold text-slate-100">Starred ETFs · {strategy?.name ?? (smart ? 'Smart' : 'EMA 9/26 Cross + RSI')}</h2>
         <p className="mt-2 text-sm text-slate-400">
-          Runs the strategy on every ★ ETF: {strategy?.rule ?? <>daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}.</>} Entry is that day&apos;s close; then days until a daily high reaches +5%, +4%, +3%, +2% and +1%.
+          Runs the strategy on every ★ ETF: {strategy?.rule ?? <>daily EMA 9 crosses above EMA 26 while daily RSI (14) is above {RSI_MIN}.</>} Entry is that day&apos;s close; then days until a daily high reaches {targets.slice(0, -1).map((t) => `+${t}%`).join(', ')} and +{targets[targets.length - 1]}%.
           {smart && <> Each ETF is graded by the slowest of its signals to reach +{CLASS_TARGET}%: First Class ≤ 100 trading days, Second Class 101–200, Third Class 201+ (or never reached). Results sizes each trade by its class&apos;s share of the pool.</>}
         </p>
         {strategy?.controls && <div className="mt-3">{strategy.controls}</div>}
@@ -180,7 +190,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
 
       {resultsOpened && (
         <div hidden={view !== 'results'}>
-          <PoolSim smart={smart} signal={strategy?.pool} />
+          <PoolSim smart={smart} signal={strategy?.pool && strategy.targets ? { targets: strategy.targets, ...strategy.pool } : strategy?.pool} />
         </div>
       )}
 
@@ -215,6 +225,8 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
             ))}
           </div>
 
+
+          {extra}
 
           <p className="text-xs text-slate-500">“not reached” means the daily high never got that far before the data ends (recent signals may still get there).</p>
 
@@ -260,11 +272,11 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
                     <th rowSpan={2} className="px-2 py-2 sm:px-3">Sector</th>
                     {smart && <th rowSpan={2} className="px-2 py-2 sm:px-3">Class</th>}
                     <th rowSpan={2} className="px-2 py-2 text-right sm:px-3">Signals</th>
-                    {TARGETS.map((t) => (
+                    {targets.map((t) => (
                       <th key={t} colSpan={4} className="border-l border-slate-700 px-2 pt-2 text-center sm:px-3">+{t}%</th>
                     ))}
                   </tr>
-                  <tr>{TARGETS.map((t) => [sortHead(t, 'rate', 'Hit'), sortHead(t, 'min', 'Min'), sortHead(t, 'avg', 'Avg'), sortHead(t, 'max', 'Max')])}</tr>
+                  <tr>{targets.map((t) => [sortHead(t, 'rate', 'Hit'), sortHead(t, 'min', 'Min'), sortHead(t, 'avg', 'Avg'), sortHead(t, 'max', 'Max')])}</tr>
                 </thead>
                 <tbody>
                   {byEtf.map((e) => (
@@ -273,7 +285,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
                       <td className="px-2 py-1.5 text-slate-400 sm:px-3">{sectors?.get(e.symbol)?.sector ?? '–'}</td>
                       {smart && <td className="px-2 py-1.5 sm:px-3">{clsCell(e.symbol)}</td>}
                       <td className="px-2 py-1.5 text-right text-slate-300 sm:px-3">{e.signals}</td>
-                      {TARGETS.map((t) => {
+                      {targets.map((t) => {
                         const st = e.stats[t];
                         return [
                           <td key={`${t}r`} className="border-l border-slate-800 px-2 py-1.5 text-right text-slate-300 sm:px-3">{st.n}/{e.signals} <span className="text-slate-500">({st.rate.toFixed(0)}%)</span></td>,
@@ -304,7 +316,7 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
                   {strategy?.columns.map((c) => (
                     <th key={c.head} title={c.title} className="px-2 py-2 text-right sm:px-3">{c.head}</th>
                   ))}
-                  {TARGETS.map((t) => (
+                  {targets.map((t) => (
                     <th key={t} className="px-2 py-2 text-right sm:px-3">Days to +{t}%</th>
                   ))}
                 </tr>
@@ -321,8 +333,8 @@ export default function StarredFlip({ smart = false, strategy: strat }: { smart?
                     {strategy?.columns.map((c) => (
                       <td key={c.head} className="px-2 py-1.5 text-right text-slate-400 sm:px-3">{c.cell(r)}</td>
                     ))}
-                    {TARGETS.map((t) => (
-                      <td key={t} className="px-2 py-1.5 text-right sm:px-3">{cell(r.reach[t])}</td>
+                    {targets.map((t) => (
+                      <td key={t} className="px-2 py-1.5 text-right sm:px-3">{cell(reachOf(r, t))}</td>
                     ))}
                   </tr>
                 ))}
