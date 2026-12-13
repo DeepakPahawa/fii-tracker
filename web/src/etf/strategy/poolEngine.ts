@@ -39,6 +39,21 @@ export interface Trade {
   pnl?: number;
   /** Why the trade sold (or why it has not). */
   condition?: string;
+  /** Skipped signals only: the trade as it would have gone had it been taken, on an equal share of the pool that day
+   * (pool before ÷ slots), sold by the same exit rule. Not counted in the pool, the years or any total. */
+  ifTaken?: IfTaken;
+}
+
+export interface IfTaken {
+  invested: number;
+  outcome: Exclude<Outcome, 'skipped'>;
+  exitDate?: string;
+  days?: number;
+  exitPrice?: number;
+  retPct?: number;
+  sellValue?: number;
+  pnl?: number;
+  condition: string;
 }
 
 export interface YearRow {
@@ -335,6 +350,13 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
   const slotCash: number[] = slotClass.map(() => (k ? Math.floor((capital / k) * 100) / 100 : 0));
   const trades: Trade[] = [];
   let n = 0;
+  const ifTaken = (s: Sig, x: Exit | null, poolBefore: number): IfTaken => {
+    const invested = k ? poolBefore / k : 0;
+    const price = s.rows[s.i].c;
+    if (!x) return { invested, outcome: 'open', condition: exitCondition('open', target) };
+    const sellValue = (invested * x.price) / price;
+    return { invested, outcome: x.kind, exitDate: s.rows[x.j].d, days: x.j - s.i, exitPrice: x.price, retPct: (x.price / price - 1) * 100, sellValue, pnl: sellValue - invested, condition: exitCondition(x.kind, target, x.price, s.pair) };
+  };
   const settle = (upTo: string) => {
     for (const o of open.filter((q) => q.exitDate && q.exitDate <= upTo)) {
       cash += o.sell;
@@ -360,7 +382,7 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
         const grp = pick.groupOf?.(p.s.symbol);
         const why = grp && held.has(grp) ? `A ${grp} ETF is already held` : pick.perDay && kept.length >= pick.perDay ? `Only ${pick.perDay} buy${pick.perDay > 1 ? 's' : ''} a day: another ETF ranked first` : '';
         if (why) {
-          trades.push({ date: p.s.date, symbol: p.s.symbol, price: p.s.rows[p.s.i].c, poolBefore, n: 0, invested: 0, outcome: 'skipped', condition: why });
+          trades.push({ date: p.s.date, symbol: p.s.symbol, price: p.s.rows[p.s.i].c, poolBefore, n: 0, invested: 0, outcome: 'skipped', condition: why, ifTaken: ifTaken(p.s, p.x, poolBefore) });
           continue;
         }
         if (grp) held.add(grp);
@@ -378,7 +400,7 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
       const base = { date: s.date, symbol: s.symbol, price, poolBefore };
       if (slot < 0) {
         const why = classes ? (mine ? `All ${mine} of its class's slots are in open trades` : 'Its class has no slots') : `All ${k} slots are in open trades`;
-        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped', condition: why });
+        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped', condition: why, ifTaken: ifTaken(s, x, poolBefore) });
         continue;
       }
       const each = slotCash[slot];
