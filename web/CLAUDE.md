@@ -30,6 +30,16 @@ A pill toggle (`role="group"`), opening on **Signals**. Results is mounted the f
 The target set is exactly +1% to +5% for both the Signals summary cards and the "Days to" columns, and for the Results target picker. A target counts as hit on the first day after the signal whose **daily high** reaches entry × (1 + X%).
 The list is `TARGETS` in `stRsiFlip.ts`. Import it; don't retype the numbers.
 
+## Rule: every strategy sizes trades with equal slots
+
+Every strategy that simulates money (pool, fund or capital), now and in future, uses **slot sizing** and nothing else:
+
+- The starting pool is split into N equal slots: 50% = 2 slots, 33.3% = 3, 25% = 4, 20% = 5, 10% = 10. The default is `DEFAULT_SLOTS` (5 × 20%); the picker is `SlotPicker` with `SLOT_CHOICES` (both from `poolEngine.ts`).
+- A trade takes **one free slot's whole money**. At most N trades are open at once; a signal that comes while every slot is in a trade is **skipped** (logged in the ledger with the reason). The next trade is taken only when a trade sells and frees its slot.
+- When a trade sells, the proceeds go back to **that same slot, profit or loss included** (each slot compounds on its own). Slot money is never pooled and re-split.
+- Never size by % of the pool, by splitting the free cash across the day's signals, or by a "max per trade %": those give uneven sizes (e.g. 37.9%, 31.4%) and are not allowed.
+- Group strategies get this from `simulate(sigs, rule, capital, target, slots, classes?, pick?)`. A strategy with its own engine (BTST, ETF character) implements the same slots. Tiers or classes (Smart page) each own a number of the slots (`ClassSizing.slots`), and a signal can only use a free slot of its own class.
+
 ## Rule: pool value is always a line chart, by year and by month
 
 Every chart of pool value is a **line**, never bars: one line of the pool at every year end and one line chart of the pool at every month end (`SimResult.months`, `MonthRow { month, end }` from `poolEngine.ts`). This covers every strategy's Results tab and any new chart of pool or capital over time. Don't add a bar chart for pool value.
@@ -39,7 +49,7 @@ Every chart of pool value is a **line**, never bars: one line of the pool at eve
 On every screen, targets are listed in descending order: **+5%, +4%, +3%, +2%, +1%**. This covers summary cards, table column groups, "Days to" columns, target pickers, chips and any sentence that names the targets. The same applies to other target sets (momentum `+20%, +15%, +10%`; volume page `+4%, +3%, +2%`). The `TARGETS` arrays are stored in that order (`[5, 4, 3, 2, 1]`), so mapping over them gives the right order; never re-sort them ascending and never write a new target list in ascending order.
 
 ### 5. Results tab (pool simulation), in this order
-1. A rules list, `Starting pool ₹` (default ₹10,00,000), `AllocPicker` (share of the pool per trade), the profit-target picker, and Exclude/Include chips for the instruments.
+1. A rules list, `Starting pool ₹` (default ₹10,00,000), `SlotPicker` (equal slots, see the slot sizing rule), the profit-target picker, and Exclude/Include chips for the instruments.
 2. **Exit rules compared**: rows from `rulesFor(target)` (hold until hit, hold skipping never-hit trades, target or day 15, target or −2% stop, indicator-exit, target or indicator-exit). Columns: Exit rule · Final pool · Total gain · CAGR · Worst drawdown · Trades · At target · Other exits · Still open · Skipped · Avg / max days held. Clicking a row selects it.
 3. **Entry filters compared**: filter chips (market regime, own trend, ADX, volume), "Same period for every row", and the `FILTER_COMBOS` table. Columns: Filters on top of <signal> · Signals passing · Final pool · CAGR · Worst drawdown · Trades · At target · Other exits · Still open · Skipped · Avg / max days held.
 4. **Selected-rule card** with its stat tiles.
@@ -52,9 +62,9 @@ On every screen, targets are listed in descending order: **+5%, +4%, +3%, +2%, +
 ### 6. Data structures (reuse them, don't redefine them)
 - Per-symbol input: `SymbolData { symbol, rows: HRow[] }`, loaded through a `PoolSource { symbols, load(symbol), excluded? }`.
 - Signal engine output: `{ signals: FlipSignal[], summary: FlipSummary[] }`. A signal is `{ date, price, <indicators>, reach: Record<Target, Reach | null>, fwd10 }`, and `Reach` is `{ date, tradingDays, calendarDays }`.
-- Pool engine: `Sig`, `Filters`, `Trade`, `Outcome`, `YearRow`, `SimResult` and `simulate(sigs, rule, capital, target, alloc)` from `poolEngine.ts`. To add a new signal, make `collectSignals` (or a sibling of it) produce `Sig[]` from the new engine. Don't fork the simulator.
-- Class sizing (★ Starred ETFs · Smart): `simulate(…, alloc, classes?: ClassSizing)`. ETFs are graded in `smartClass.ts` by max trading days to +5% (First ≤ 100, Second 101–200, Third 201+ or never). With "All cash, split", each class with a signal that day takes its share % of the free cash (scaled down if the shares exceed 100%), split equally inside the class; a class with no signal leaves its share in cash. Reuse this for any class- or tier-sized strategy.
-- Simulation rules stay the same: buy at the signal-day close; free cash is split across that day's signals (a lone signal takes at most 50%) unless a per-trade % is set; proceeds return to the pool; no brokerage, tax or slippage; open trades are valued at cost.
+- Pool engine: `Sig`, `Filters`, `Trade`, `Outcome`, `YearRow`, `SimResult` and `simulate(sigs, rule, capital, target, slots)` from `poolEngine.ts`. To add a new signal, make `collectSignals` (or a sibling of it) produce `Sig[]` from the new engine. Don't fork the simulator.
+- Class slots (★ Starred ETFs · Smart): `simulate(…, slots, classes?: ClassSizing)`. ETFs are graded in `smartClass.ts` by max trading days to +5% (First ≤ 100, Second 101–200, Third 201+ or never). Each class owns its own number of the pool's equal slots (default `DEFAULT_CLASS_SLOTS`, First 3 · Second 2 · Third 1); a signal can only take a free slot of its own class. Reuse this for any class- or tier-sized strategy.
+- Simulation rules stay the same: buy at the signal-day close; trades are sized with equal slots (see the slot sizing rule) and a sale returns to its own slot; no brokerage, tax or slippage; open trades are valued at cost.
 
 ### 7. Navigation
 Every page is a route in `web/src/shell/routes.ts`, shown in the sidebar under its group: Markets, ETF strategies, BTST strategies, Momentum strategies or Signal research. A new strategy adds one entry there, with `name`, a `scope` line (what it runs on), `title` and `blurb`. Pages don't draw their own page title or links to other pages: the shell does that.

@@ -22,8 +22,8 @@ export interface Params {
   mode: ExitMode;
   /** Brokerage, STT, charges and slippage for the round trip, in % of the traded value. */
   costPct: number;
-  /** Largest share of the pool put into one trade, in %. */
-  maxPerTradePct: number;
+  /** Equal slots the pool is split into (slot sizing): each trade takes one slot's whole money and its result stays in that slot. */
+  slots: number;
   /** Weekdays (1 = Mon … 5 = Fri) on which a buy is allowed. */
   days: number[];
 }
@@ -86,7 +86,10 @@ export function simulate(d: BtstData, p: Params): Result {
     if (a) a.push(r); else byDay.set(r[0], [r]);
   }
   const cost = p.costPct / 100;
-  const cap = Math.min(1, p.maxPerTradePct / 100);
+  // Slot sizing: the pool starts as equal slots; each day the best-ranked signals take one slot each, and a trade's
+  // profit or loss stays in its slot. Every BTST trade has sold before the next day's buy, so all slots are free each day.
+  const k = Math.max(1, Math.floor(p.slots));
+  const slotCash = Array.from({ length: k }, () => p.capital / k);
   let pool = p.capital;
   let peak = pool;
   let maxDd = 0;
@@ -94,12 +97,12 @@ export function simulate(d: BtstData, p: Params): Result {
   const curve: { date: string; value: number }[] = [{ date: d.dates[Math.min(...rows.map((r) => r[0]), d.dates.length - 1)] ?? '', value: pool }];
   const reasons: Record<string, number> = {};
   for (const day of [...byDay.keys()].sort((a, b) => a - b)) {
-    const sigs = byDay.get(day)!;
-    const each = Math.min(pool / sigs.length, pool * cap);
+    const sigs = [...byDay.get(day)!].sort((a, b) => a[3] - b[3]).slice(0, k);
     let dayPnl = 0;
     const dayTrades: Trade[] = [];
     let lastExit = day;
-    for (const [, ex, si, rk, entry, o, h, l, c] of sigs) {
+    for (const [slot, [, ex, si, rk, entry, o, h, l, c]] of sigs.entries()) {
+      const each = slotCash[slot];
       const tg = entry * (1 + p.targetPct / 100);
       const sl = entry * (1 - p.slPct / 100);
       const qty = Math.floor(each / entry);
@@ -108,6 +111,7 @@ export function simulate(d: BtstData, p: Params): Result {
       const invested = qty * entry;
       const pnl = qty * (sell - entry) - cost * invested;
       dayPnl += pnl;
+      slotCash[slot] += pnl;
       lastExit = Math.max(lastExit, ex);
       reasons[reason] = (reasons[reason] ?? 0) + 1;
       dayTrades.push({ buyDate: d.dates[day], sellDate: d.dates[ex], symbol: d.syms[si], rank: rk, buy: entry, target: tg, sl, sell, reason, qty, invested, retPct: (sell / entry - 1) * 100, pnl, pool: 0 });

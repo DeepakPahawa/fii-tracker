@@ -17,8 +17,8 @@ export const CLASSES: { id: SmartClass; name: string; range: string }[] = [
   { id: 3, name: 'Third Class', range: `max ${CLASS_LIMITS[1] + 1}+ days` },
 ];
 
-/** Default share of the free cash each class takes on a day it has a signal: 75 / 50 / 25 %. */
-export const DEFAULT_SHARES: Record<SmartClass, number> = { 1: 75, 2: 50, 3: 25 };
+/** Pool slots each class owns by default (slot size = pool ÷ all the slots together). */
+export const DEFAULT_CLASS_SLOTS: Record<SmartClass, number> = { 1: 3, 2: 2, 3: 1 };
 
 export const className = (c: SmartClass) => CLASSES[c - 1].name;
 

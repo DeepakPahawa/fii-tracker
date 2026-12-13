@@ -7,8 +7,11 @@ import { mean, median, stdev } from '../analysis/history';
 
 /** Total fund. */
 export const CAPITAL = 1_000_000;
-/** Money put into each trade (fixed, it does not grow with the pool). */
-export const PER_TRADE = 50_000;
+/** Slot sizing: the fund is split into this many equal slots; a buy takes one free slot's money and its sale (profit
+ * included) goes back to that slot. */
+export const SLOTS = 20;
+/** Each slot's starting money. */
+export const PER_TRADE = CAPITAL / SLOTS;
 /** Monthly income goal as a % of the starting fund. */
 export const MONTHLY_GOAL_PCT = 3;
 /** Fall sizes tested (%), largest first. */
@@ -329,7 +332,8 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
   const rows = clean(raw);
   const goal = (CAPITAL * MONTHLY_GOAL_PCT) / 100;
   let cash = CAPITAL;
-  const open: { t: DipTrade; i: number; ladder: boolean }[] = [];
+  const open: { t: DipTrade; i: number; ladder: boolean; slot: number }[] = [];
+  const slotCash = Array.from({ length: SLOTS }, () => PER_TRADE);
   const trades: DipTrade[] = [];
   let signals = 0;
   let armed = true;
@@ -385,6 +389,7 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
         o.t.profit = value - o.t.invested;
         o.t.outcome = 'target';
         cash += value;
+        slotCash[o.slot] += value;
         curM.sold++;
         curM.profit += o.t.profit;
         curY.sold++;
@@ -431,11 +436,14 @@ export function runDip(raw: HRow[], v: Variant, monthClass: MonthClass[]): DipRe
     }
     if (signal && allowed(r.d)) {
       signals++;
-      const units = Math.floor(PER_TRADE / px);
+      const busy = new Set(open.map((o) => o.slot));
+      const slot = slotCash.findIndex((c, j) => !busy.has(j) && c >= px);
+      const units = slot < 0 ? 0 : Math.floor(slotCash[slot] / px);
       const t: DipTrade = { buyDate: r.d, buyPrice: px, units, invested: units * px, cashBefore: cash, sellDate: null, sellPrice: null, days: null, calDays: null, profit: 0, worstDip: 0, outcome: 'open' };
-      if (units > 0 && cash >= t.invested) {
+      if (units > 0) {
         cash -= t.invested;
-        open.push({ t, i, ladder: ladderLot });
+        slotCash[slot] -= t.invested;
+        open.push({ t, i, ladder: ladderLot, slot });
         if (ladderLot) lastLadderBuy = px;
         curM.bought++;
         curY.bought++;

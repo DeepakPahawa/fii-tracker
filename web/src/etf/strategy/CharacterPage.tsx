@@ -16,6 +16,7 @@ import {
   MONTHLY_GOAL_PCT,
   MONTH_NAMES,
   PER_TRADE,
+  SLOTS,
   RANGE_REL,
   RISING_UP_RATE,
   character,
@@ -135,7 +136,7 @@ export default function CharacterPage() {
       <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
         <h2 className="text-lg font-semibold text-slate-100">One ETF · Character and dip-buy income</h2>
         <p className="mt-2 text-sm text-slate-400">
-          How the chosen ETF behaves in each calendar month across its history (which months rise, fall or move sideways), then dip-buy strategies with no stop-loss: buy {rupee(PER_TRADE)} after a fall of {FALLS.map((f) => `${f}%`).join(', ')} ({ENTRY_KINDS.length} ways of measuring the fall), and sell that lot only when a later day reaches +{DIP_TARGETS.join('%, +')}%, however long it takes. Run on a {rupee(CAPITAL)} fund against a goal of {MONTHLY_GOAL_PCT}% ({rupee(GOAL)}) income a month.
+          How the chosen ETF behaves in each calendar month across its history (which months rise, fall or move sideways), then dip-buy strategies with no stop-loss: buy with one of {SLOTS} equal slots ({rupee(PER_TRADE)} each to start) after a fall of {FALLS.map((f) => `${f}%`).join(', ')} ({ENTRY_KINDS.length} ways of measuring the fall), and sell that lot only when a later day reaches +{DIP_TARGETS.join('%, +')}%, however long it takes. Run on a {rupee(CAPITAL)} fund against a goal of {MONTHLY_GOAL_PCT}% ({rupee(GOAL)}) income a month.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <label className="text-sm text-slate-400" htmlFor="char-etf">ETF</label>
@@ -270,12 +271,12 @@ export default function CharacterPage() {
             <h3 className="text-base font-semibold text-slate-100">{state.symbol} · {MONTHLY_GOAL_PCT}% a month from dip buys</h3>
             <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-slate-300">
               <p>
-                {MONTHLY_GOAL_PCT}% of {rupee(CAPITAL)} is <b>{rupee(GOAL)}</b> a month. With {rupee(PER_TRADE)} a trade that takes{' '}
-                {DIP_TARGETS.map((t) => `${hitsNeeded(t)} sales at +${t}%`).join(', ')} every month. Up to {Math.floor(CAPITAL / PER_TRADE)} lots can be open at once.
+                {MONTHLY_GOAL_PCT}% of {rupee(CAPITAL)} is <b>{rupee(GOAL)}</b> a month. With {rupee(PER_TRADE)} slots that takes{' '}
+                {DIP_TARGETS.map((t) => `${hitsNeeded(t)} sales at +${t}%`).join(', ')} every month. Up to {SLOTS} lots can be open at once, one per slot.
               </p>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-400">
                 {ENTRY_KINDS.map((k) => <li key={k.id}><b className="text-slate-300">{k.name}:</b> {k.rule(FALLS[0]).replace(`${FALLS[0]}%`, 'X%')}</li>)}
-                <li>No stop-loss: every lot is held until a later day reaches its target: with “Daily high” it sells at the target price the first day the high gets there; with “Close” it sells at the close the first day the close is at or above the target (thinly traded ETFs print stray highs, so the close rule skips those). A signal with less than {rupee(PER_TRADE)} free cash is skipped. Profits go back to the cash; the trade size stays {rupee(PER_TRADE)}. No brokerage, tax or slippage.</li>
+                <li>No stop-loss: every lot is held until a later day reaches its target: with “Daily high” it sells at the target price the first day the high gets there; with “Close” it sells at the close the first day the close is at or above the target (thinly traded ETFs print stray highs, so the close rule skips those). Slot sizing: the fund is {SLOTS} equal slots of {rupee(PER_TRADE)}; a buy takes one free slot&apos;s money (whole units) and its sale, profit included, goes back to that slot, so each slot compounds on its own. A signal that comes while every slot is in a lot is skipped. No brokerage, tax or slippage.</li>
               </ul>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -490,7 +491,7 @@ function Selected({ r, kindName, incomeYear, setIncomeYear, ledgerYear, setLedge
         <Pills label="Buy year" value={ledgerYear} options={yearOpts} onChange={setLedgerYear} />
         <p className="flex flex-wrap gap-3 text-xs text-slate-400">
           <span><span className="mr-1 inline-block h-3 w-3 rounded bg-emerald-500/30 align-middle" />target hit</span>
-          <span><span className="mr-1 inline-block h-3 w-3 rounded bg-amber-400/30 align-middle" />skipped (no free cash)</span>
+          <span><span className="mr-1 inline-block h-3 w-3 rounded bg-amber-400/30 align-middle" />skipped (no free slot)</span>
           <span><span className="mr-1 inline-block h-3 w-3 rounded bg-rose-500/30 align-middle" />still open</span>
         </p>
         <div className="max-h-[32rem] overflow-auto rounded-xl border border-slate-800">
@@ -521,7 +522,7 @@ function Selected({ r, kindName, incomeYear, setIncomeYear, ledgerYear, setLedge
                   <td className={`${td} text-right text-slate-300`}>{t.outcome === 'skipped' ? '–' : `${t.days}${t.calDays !== null ? ` (${t.calDays} cal)` : ''}`}</td>
                   <td className={`${td} text-right text-rose-400`}>{t.outcome === 'skipped' ? '–' : pct(t.worstDip, 1)}</td>
                   <td className={`${td} text-right ${tone(t.profit)}`}>{t.outcome === 'target' ? delta(t.profit) : '–'}</td>
-                  <td className={`${td} text-slate-400`}>{t.outcome === 'target' ? `+${v.target}% target` : t.outcome === 'open' ? 'open, held (no stop)' : 'no free cash'}</td>
+                  <td className={`${td} text-slate-400`}>{t.outcome === 'target' ? `+${v.target}% target` : t.outcome === 'open' ? 'open, held (no stop)' : 'no free slot'}</td>
                 </tr>
               ))}
             </tbody>

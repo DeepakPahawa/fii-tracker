@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { loadHistory } from '../analysis/history';
 import { inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, NO_FILTERS, VOL_DAYS, applyFilters, collectSignals, simulate, type SimResult, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, DEFAULT_SLOTS, slotPct, NO_FILTERS, VOL_DAYS, applyFilters, collectSignals, simulate, type SimResult, type SymbolData } from './poolEngine';
 import { tone } from './cells';
-import AllocPicker from './AllocPicker';
+import SlotPicker from './SlotPicker';
 
 type State = { s: 'loading'; done: number; total: number } | { s: 'error'; message: string } | { s: 'done'; data: SymbolData[]; failed: string[] };
 
@@ -18,7 +18,7 @@ export default function VolumePage() {
   const [state, setState] = useState<State>({ s: 'loading', done: 0, total: 0 });
   const [capital, setCapital] = useState(1_000_000);
   const [volMin, setVolMin] = useState(1.5);
-  const [alloc, setAlloc] = useState(0);
+  const [slots, setSlots] = useState(DEFAULT_SLOTS);
   const [excluded, setExcluded] = useState<Set<string>>(new Set(DEFAULT_EXCLUDED));
 
   const starred = useMemo(() => etfs.filter((e) => STARRED.has(e.symbol)).map((e) => e.symbol), [etfs]);
@@ -61,13 +61,13 @@ export default function VolumePage() {
     return {
       all,
       vol,
-      together: TARGETS.map((t) => ({ t, base: simulate(all, 'hold', cap, t, alloc), vol: simulate(vol, 'hold', cap, t, alloc) })),
+      together: TARGETS.map((t) => ({ t, base: simulate(all, 'hold', cap, t, slots), vol: simulate(vol, 'hold', cap, t, slots) })),
       each: symbols.map((symbol) => {
         const mine = vol.filter((x) => x.symbol === symbol);
-        return { symbol, signals: all.filter((x) => x.symbol === symbol).length, kept: mine.length, byTarget: TARGETS.map((t) => simulate(mine, 'hold', cap, t, alloc)) };
+        return { symbol, signals: all.filter((x) => x.symbol === symbol).length, kept: mine.length, byTarget: TARGETS.map((t) => simulate(mine, 'hold', cap, t, slots)) };
       }),
     };
-  }, [state, excluded, volMin, cap, alloc]);
+  }, [state, excluded, volMin, cap, slots]);
 
   const th = 'px-2 py-2 sm:px-3';
   const td = 'px-2 py-1.5 sm:px-3';
@@ -93,7 +93,7 @@ export default function VolumePage() {
             <li>Signal: daily EMA 9 crosses above EMA 26 while RSI(14) is above 50, as in the Starred ETFs tab.</li>
             <li>Volume filter: the signal day&apos;s volume must be at least {volMin}× the average of the previous {VOL_DAYS} days. A signal on a zero-volume day, or with mostly missing volume around it, is dropped.</li>
             <li>Buy at that day&apos;s close; sell the day the daily high reaches the target (+4%, +3% or +2%). A trade that never gets there stays open at cost. No stop-loss.</li>
-            <li><b className="text-slate-300">All ETFs together</b> share one pool: free cash is split equally across the day&apos;s signals, a lone signal takes at most 50%. <b className="text-slate-300">Each ETF</b> is run alone with its own starting pool, using the same rules.</li>
+            <li><b className="text-slate-300">All ETFs together</b> share one pool split into {slots} equal slots of {slotPct(slots)}: a trade takes one free slot&apos;s whole money and its sale (profit included) goes back to that slot, so at most {slots} trades are open at once and a signal that comes while every slot is in a trade is skipped. <b className="text-slate-300">Each ETF</b> is run alone with its own starting pool, using the same rules.</li>
             <li>No brokerage, tax or slippage. A backtest, not investment advice.</li>
           </ol>
           <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
@@ -108,7 +108,7 @@ export default function VolumePage() {
             <span className="text-slate-500">its {VOL_DAYS}-day average</span>
           </div>
           <div className="mt-3">
-            <AllocPicker value={alloc} onChange={setAlloc} />
+            <SlotPicker value={slots} onChange={setSlots} />
           </div>
         </section>
 

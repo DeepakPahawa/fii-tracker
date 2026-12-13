@@ -1,5 +1,5 @@
-// Pool simulation: every EMA 9/26 + RSI signal of the ★ ETFs becomes a trade sized as a fixed slice of the
-// current pool. Proceeds go back into the pool, so later trades compound. Exit rules are interchangeable.
+// Pool simulation: every signal of the ★ ETFs becomes a trade in one of the pool's equal slots (DEFAULT_SLOTS). A slot keeps
+// its own money: a sale goes back to the same slot, so later trades in it compound. Exit rules are interchangeable.
 import type { HRow } from '../analysis/history';
 import { ema, runStRsiFlip } from './stRsiFlip';
 
@@ -283,8 +283,12 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
   return out.sort((a, b) => (a.date === b.date ? a.symbol.localeCompare(b.symbol) : a.date.localeCompare(b.date)));
 }
 
-/** Largest share of the free cash one signal may take when it is the only signal that day. */
-export const SOLO_MAX = 0.5;
+/** Slot sizing (the rule for every strategy): the starting pool is split into this many equal slots by default (20% each). */
+export const DEFAULT_SLOTS = 5;
+/** Slot counts the pickers offer: 50% (2 trades) down to 10% (10 trades). */
+export const SLOT_CHOICES = [2, 3, 4, 5, 10] as const;
+/** A slot's share of the starting pool as text, e.g. 20% or 33.3%. */
+export const slotPct = (n: number) => `${Number((100 / n).toFixed(1))}%`;
 
 export function exitCondition(kind: Outcome, target: number, exitPrice?: number, pair: EmaPair = DEFAULT_PAIR): string {
   switch (kind) {
@@ -293,15 +297,15 @@ export function exitCondition(kind: Outcome, target: number, exitPrice?: number,
     case 'time': return `+${target}% not hit within ${TIME_DAYS} trading days — sold at day-${TIME_DAYS} close`;
     case 'ema': return `EMA ${pair.fast} closed below EMA ${pair.slow} — sold at that close`;
     case 'open': return `Still open: +${target}% not reached (no other exit rule applies)`;
-    default: return 'Not enough free cash for a full slice on the signal day';
+    default: return 'Every slot is in an open trade';
   }
 }
 
-/** Class-based sizing (Smart page): every class with a signal that day takes its share % of the free cash, split equally across
- * its signals. If the shares of the classes with a signal add up to more than 100%, they are scaled down to fit. */
+/** Class slots (Smart page): each class owns its own number of the pool's equal slots, and a signal can only use a free slot
+ * of its own class. The slot size is the starting pool ÷ all the classes' slots together. */
 export interface ClassSizing {
   classOf: (symbol: string) => number;
-  share: Record<number, number>;
+  slots: Record<number, number>;
 }
 
 /** Portfolio pick rules applied on each signal day before sizing. Signals passed over are logged as skipped with the reason. */
@@ -312,23 +316,23 @@ export interface DayPick {
   groupOf?: (symbol: string) => string;
   /** Lower first: the order the day's signals are considered in. */
   rank?: (s: Sig) => number;
-  /** Slot sizing: the starting pool is split into this many equal slots. A trade takes one free slot's whole money and
-   * its sale returns to that slot, so at most `slots` trades are open at once and a signal waits for a slot to free up.
-   * Replaces `alloc` and "All cash, split". */
-  slots?: number;
 }
 
 /**
- * `alloc` is the share of the pool (free cash + open trades at cost) each trade takes, in percent. A signal is skipped when the free cash
- * cannot cover a full slice. With `alloc` 0 all free cash goes into the day's signals, split equally (a lone signal takes at most SOLO_MAX),
- * or, when `classes` is given, split by class share (see ClassSizing).
+ * Slot sizing: the starting pool is split into `slots` equal slots (with `classes`, the classes' own slot counts together).
+ * A trade takes one free slot's whole money and its sale goes back to that same slot (profit included), which is then free for
+ * the next trade. So at most `slots` trades are open at once, and a signal that comes while every slot is in a trade is skipped.
  */
-export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, target: number, alloc = 0, classes?: ClassSizing, pick?: DayPick): SimResult {
+export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, target: number, slots = DEFAULT_SLOTS, classes?: ClassSizing, pick?: DayPick): SimResult {
   const planned = sigs.map((s) => ({ s, x: exitFor(rule, s, target) })).filter((p) => !(rule === 'holdExcl' && !p.x));
   let cash = capital;
   const open: { exitDate: string | null; invested: number; sell: number; group?: string; slot?: number }[] = [];
-  const k = pick?.slots && pick.slots > 0 ? Math.floor(pick.slots) : 0;
-  const slotCash: number[] = Array.from({ length: k }, () => Math.floor((capital / k) * 100) / 100);
+  // Each slot's class (Smart page) or none; slot money starts as an equal part of the pool.
+  const slotClass: (number | null)[] = classes
+    ? Object.entries(classes.slots).flatMap(([c, m]) => Array.from({ length: Math.max(0, Math.floor(m)) }, () => Number(c)))
+    : Array.from({ length: Math.max(1, Math.floor(slots)) }, () => null);
+  const k = slotClass.length;
+  const slotCash: number[] = slotClass.map(() => (k ? Math.floor((capital / k) * 100) / 100 : 0));
   const trades: Trade[] = [];
   let n = 0;
   const settle = (upTo: string) => {
@@ -338,7 +342,7 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
       open.splice(open.indexOf(o), 1);
     }
   };
-  // All free cash goes into the day's signals, split equally; a lone signal takes at most half of it.
+  // Each day's signals take free slots in order (after the pick rules, if any).
   for (let g = 0; g < planned.length; ) {
     let h = g;
     while (h < planned.length && planned[h].s.date === planned[g].s.date) h++;
@@ -365,31 +369,24 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
       day = kept;
       if (!day.length) continue;
     }
-    const split = cash >= 1 ? Math.round(cash * Math.min(1 / day.length, SOLO_MAX) * 100) / 100 : 0;
-    const slice = Math.round(poolBefore * (alloc / 100) * 100) / 100;
-    const byClass = classes && !alloc ? classSplit(day.map((p) => p.s.symbol), cash, classes) : null;
     const busy = new Set(open.map((o) => o.slot));
     for (const { s, x } of day) {
-      const slot = k ? slotCash.findIndex((c, j) => !busy.has(j) && c >= 1) : -1;
-      if (k && slot < 0) {
-        trades.push({ date: s.date, symbol: s.symbol, price: s.rows[s.i].c, poolBefore, n: 0, invested: 0, outcome: 'skipped', condition: `All ${k} slots are in open trades` });
-        continue;
-      }
-      const each = k ? slotCash[slot] : alloc > 0 ? (cash + 0.005 >= slice && slice >= 1 ? Math.min(slice, cash) : 0) : byClass ? byClass(s.symbol) : split;
+      const cls = classes ? classes.classOf(s.symbol) : null;
+      const mine = slotClass.filter((c) => c === cls).length;
+      const slot = slotClass.findIndex((c, j) => c === cls && !busy.has(j) && slotCash[j] >= 1);
       const price = s.rows[s.i].c;
       const base = { date: s.date, symbol: s.symbol, price, poolBefore };
-      if (!each) {
-        const zero = byClass && !classes!.share[classes!.classOf(s.symbol)];
-        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped', condition: zero ? 'Its class has a 0% share of the pool' : exitCondition('skipped', target) });
+      if (slot < 0) {
+        const why = classes ? (mine ? `All ${mine} of its class's slots are in open trades` : 'Its class has no slots') : `All ${k} slots are in open trades`;
+        trades.push({ ...base, n: 0, invested: 0, outcome: 'skipped', condition: why });
         continue;
       }
+      const each = slotCash[slot];
       cash -= each;
       n++;
-      const at = k ? slot : undefined;
-      if (k) {
-        slotCash[slot] = 0;
-        busy.add(slot);
-      }
+      const at = slot;
+      slotCash[slot] = 0;
+      busy.add(slot);
       if (x) {
         const sell = (each * x.price) / price;
         const exitDate = s.rows[x.j].d;
@@ -479,19 +476,6 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
     maxDays: days.length ? Math.max(...days) : 0,
     maxDrawdown,
     cagr: cagrTo(final, lastData),
-  };
-}
-
-/** Rupees per signal for one day under class sizing: each class with a signal gets share% of `cash` (scaled to fit 100%), split equally. */
-function classSplit(symbols: string[], cash: number, c: ClassSizing): (symbol: string) => number {
-  const count = new Map<number, number>();
-  for (const sym of symbols) count.set(c.classOf(sym), (count.get(c.classOf(sym)) ?? 0) + 1);
-  const want = [...count.keys()].reduce((a, k) => a + Math.max(0, c.share[k] ?? 0), 0);
-  const scale = want > 100 ? 100 / want : 1;
-  return (sym) => {
-    const k = c.classOf(sym);
-    const amt = Math.floor(((cash * Math.max(0, c.share[k] ?? 0) * scale) / 100 / count.get(k)!) * 100) / 100;
-    return cash >= 1 && amt >= 1 ? amt : 0;
   };
 }
 

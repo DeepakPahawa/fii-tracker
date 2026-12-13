@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import SlotPicker from './SlotPicker';
+import { DEFAULT_SLOTS, slotPct } from './poolEngine';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { tone } from './cells';
@@ -19,7 +21,7 @@ export default function BtstPage({ strategy }: { strategy: StrategyKey }) {
   const [targetPct, setTargetPct] = useState(1);
   const [slPct, setSlPct] = useState(1.5);
   const [costPct, setCostPct] = useState(0.35);
-  const [maxPer, setMaxPer] = useState(20);
+  const [slots, setSlots] = useState(DEFAULT_SLOTS);
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [year, setYear] = useState('all');
   const [q, setQ] = useState('');
@@ -36,8 +38,8 @@ export default function BtstPage({ strategy }: { strategy: StrategyKey }) {
 
   const cap = capital > 0 ? capital : 1_000_000;
   const res = useMemo(
-    () => (state.s === 'done' ? simulate(state.data, { strategy, topN, capital: cap, targetPct, slPct, mode, costPct, maxPerTradePct: maxPer, days }) : null),
-    [state, strategy, topN, cap, targetPct, slPct, mode, costPct, maxPer, days],
+    () => (state.s === 'done' ? simulate(state.data, { strategy, topN, capital: cap, targetPct, slPct, mode, costPct, slots, days }) : null),
+    [state, strategy, topN, cap, targetPct, slPct, mode, costPct, slots, days],
   );
   const all = useMemo(() => {
     if (!res) return [];
@@ -85,10 +87,10 @@ export default function BtstPage({ strategy }: { strategy: StrategyKey }) {
             <label className="text-slate-400">Target % <input type="number" min={0.1} step={0.1} value={targetPct} onChange={(e) => setTargetPct(Number(e.target.value))} className={num} /></label>
             <label className="text-slate-400">Stop-loss % <input type="number" min={0.1} step={0.1} value={slPct} onChange={(e) => setSlPct(Number(e.target.value))} className={num} /></label>
             <label className="text-slate-400">Costs + slippage % <input type="number" min={0} step={0.05} value={costPct} onChange={(e) => setCostPct(Number(e.target.value))} className={num} /></label>
-            <label className="text-slate-400">Max per trade % <input type="number" min={1} max={100} step={5} value={maxPer} onChange={(e) => setMaxPer(Number(e.target.value))} className={num} /></label>
           </div>
+          <SlotPicker value={slots} onChange={setSlots} />
           <ul className="list-disc space-y-1 pl-5 text-xs text-slate-500">
-            <li>The pool is split equally across the day&apos;s signals, capped at the max per trade; unused cash waits. Gains are reinvested (compounding).</li>
+            <li>The pool is split into {slots} equal slots of {slotPct(slots)}. Each day the most-traded signals (lowest Top N rank) take one slot each (at most {slots} buys a day; the rest are skipped), a trade takes its slot&apos;s whole money, and its profit or loss stays in that slot, so each slot compounds on its own.</li>
             <li><b className="text-slate-400">Sell at next open</b> is the tested BTST: the target and SL are shown as levels, and a gap past either one simply fills at the open. <b className="text-slate-400">Hold for target / SL</b> keeps the trade through the next session and exits at the target, the stop, or that day&apos;s close (if both are touched the stop is assumed first).</li>
             <li>The “Top N” list is a proxy for Nifty 50/100/200/250: the N most-traded stocks of the Nifty 500, re-ranked daily. It uses today&apos;s Nifty 500 members, so delisted stocks are missing and results lean optimistic.</li>
             <li>Costs: delivery STT 0.1% each side plus stamp and exchange fees is about 0.25%; the default adds 0.10% for slippage at the open. Fills at the exact close and open are assumed. A backtest, not investment advice.</li>

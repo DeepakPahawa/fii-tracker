@@ -24,7 +24,7 @@ You work on the BTST strategies. Read `web/CLAUDE.md` first; its page and naviga
 
 ## Simulation rules (`btstEngine.ts`)
 - Buy at the signal-day close, sell the next session. Exit mode `open`: sell at the next open. Mode `bracket`: target or stop at the open first, then the stop if the day's low touches it (**the stop is assumed to come first when both are touched**), then the target, else the close.
-- Pool is split equally across the day's signals, capped at `maxPerTradePct` of the pool; whole shares only.
+- Slot sizing (see web/CLAUDE.md): the pool is split into `slots` equal slots; each day the most-traded signals take one slot each and a trade's P&L stays in its slot; whole shares only.
 - Costs are a round-trip % of the invested value (default 0.35%). Unlike the ETF pool engine, BTST does charge costs.
 - Weekday filter: "Skip Friday" drops buys that carry the weekend.
 - Defaults: Top 250, ₹10,00,000, exit at open, target 1%, stop 1.5%, max 20% per trade.

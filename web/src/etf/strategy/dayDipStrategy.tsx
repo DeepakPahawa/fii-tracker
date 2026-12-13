@@ -30,11 +30,11 @@ export default function StarredDayDip() {
       title: `${DAY_FALL}% dip · +${lowest}% target`,
       target: lowest,
       excluded: [],
+      slots: SLOTS,
       pick: {
         perDay: PER_DAY,
         byCategory: true,
         rank: dayFall,
-        slots: SLOTS,
         rule: <>Only {PER_DAY} ETF is bought a day: the one with the deepest one-day fall. A signal is skipped while an ETF of the same category (sector) is still held; the reason is written in the ledger.</>,
       },
     },

@@ -1,6 +1,7 @@
 // Column sets for the research tables: the variant's settings, then the same metrics on every page.
 import { compact, pct } from '../etf/format';
 import { DEEP_FALL, DEEP_TARGET, SPLIT_DATE } from '../etf/strategy/mtfStats';
+import { DEFAULT_SLOTS, slotPct } from '../etf/strategy/poolEngine';
 import type { Col } from './ResearchTable';
 import { LOCK_DAYS, type Part, type Score } from './score';
 import { describe } from './variant';
@@ -65,7 +66,7 @@ export const METRIC_COLS: Col<Score>[] = [
   num(`Locked > ${LOCK_DAYS}d`, (s) => s.locked, (s) => p1(s.locked), `% of trades held more than ${LOCK_DAYS} trading days (or still open after that long) under the exit`, undefined, false),
   num('Avg days held', (s) => s.avgDays, (s) => (s.avgDays == null ? '–' : `${s.avgDays.toFixed(1)}d`), 'Trading days from buy to sell (open trades: to the last day of data)', undefined, false),
   { ...num('Per month locked', (s) => s.all.perMonth, (s) => <span className={tone(s.all.perMonth)}>{s1(s.all.perMonth)}</span>, 'Profit per month of money locked: sum of trade returns ÷ trading days held × 21'), key: 'perMonth' },
-  { ...num('Pool CAGR', (s) => s.all.cagr, (s) => <span className={tone(s.all.cagr)}>{s1(s.all.cagr)}</span>, '₹10 lakh pool, all free cash split across the day’s signals (the Results tab’s default)'), key: 'cagr' },
+  { ...num('Pool CAGR', (s) => s.all.cagr, (s) => <span className={tone(s.all.cagr)}>{s1(s.all.cagr)}</span>, `₹10 lakh pool in ${DEFAULT_SLOTS} equal slots of ${slotPct(DEFAULT_SLOTS)} (the Results tab’s default)`), key: 'cagr' },
   num('Worst drawdown', (s) => s.maxDrawdown, (s) => <span className="text-rose-400">{s1(s.maxDrawdown)}</span>, 'Worst fall of the pool from a peak, open trades at each day’s close'),
   num('CAGR ÷ drawdown', (s) => s.calmar, (s) => (s.calmar == null ? '–' : s.calmar.toFixed(2))),
   num('Final pool', (s) => s.final, (s) => `₹${compact(s.final)}`),
