@@ -1,14 +1,14 @@
 {
-  "fetchedAt": "2026-12-16T07:19:49.518Z",
+  "fetchedAt": "2026-12-16T22:33:01.963Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
       "scheme": "Nippon India ETF Nifty 50 BeES - Direct Plan",
       "schemeCode": 140084,
-      "dailyRows": 2486,
+      "dailyRows": 2487,
       "weeklyRows": 528,
       "from": "2016-11-07",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -33,10 +33,10 @@
     "BANKBEES": {
       "scheme": "Nippon India ETF Nifty Bank BeES - Direct Plan",
       "schemeCode": 140087,
-      "dailyRows": 2486,
+      "dailyRows": 2487,
       "weeklyRows": 528,
       "from": "2016-11-07",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -56,29 +56,29 @@
         ]
       },
       "yahooDays": 4424,
-      "navDays": 2495
+      "navDays": 2496
     },
     "ITBEES": {
       "scheme": "Nippon India ETF Nifty IT - Direct Plan",
       "schemeCode": 148408,
-      "dailyRows": 1592,
+      "dailyRows": 1593,
       "weeklyRows": 338,
       "from": "2020-06-30",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1600,
-      "navDays": 1599
+      "navDays": 1600
     },
     "PSUBNKBEES": {
       "scheme": "Nippon India ETF Nifty PSU Bank BeES - Direct Plan",
       "schemeCode": 140089,
-      "dailyRows": 2486,
+      "dailyRows": 2487,
       "weeklyRows": 528,
       "from": "2016-11-07",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -98,29 +98,29 @@
         ]
       },
       "yahooDays": 4424,
-      "navDays": 2495
+      "navDays": 2496
     },
     "SILVERBEES": {
       "scheme": "Nippon India Silver ETF - Direct Plan",
       "schemeCode": 149758,
-      "dailyRows": 1193,
+      "dailyRows": 1194,
       "weeklyRows": 255,
       "from": "2022-02-04",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1199,
-      "navDays": 1200
+      "navDays": 1201
     },
     "GOLDBEES": {
       "scheme": "Nippon India ETF Gold BeES - Direct Plan",
       "schemeCode": 140088,
-      "dailyRows": 2486,
+      "dailyRows": 2487,
       "weeklyRows": 528,
       "from": "2016-11-07",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -145,66 +145,66 @@
     "JUNIORBEES": {
       "scheme": "Nippon India ETF Nifty Next 50 Junior BeES - Direct Plan",
       "schemeCode": 140085,
-      "dailyRows": 2486,
+      "dailyRows": 2487,
       "weeklyRows": 528,
       "from": "2016-11-07",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 4424,
-      "navDays": 2495
+      "navDays": 2496
     },
     "CPSEETF": {
       "scheme": "CPSE ETF - Direct Plan",
       "schemeCode": 140107,
-      "dailyRows": 2486,
+      "dailyRows": 2487,
       "weeklyRows": 528,
       "from": "2016-11-07",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 3130,
-      "navDays": 2495
+      "navDays": 2496
     },
     "SBINIFTY50": {
       "scheme": "SBI Nifty 50 ETF - Regular Plan - IDCW",
       "schemeCode": 135106,
-      "dailyRows": 2789,
+      "dailyRows": 2790,
       "weeklyRows": 594,
       "from": "2015-07-23",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 2800,
-      "navDays": 2820
+      "navDays": 2821
     },
     "NIFTYIETF": {
       "scheme": "ICICI Prudential Nifty 50 ETF",
       "schemeCode": 121366,
-      "dailyRows": 37,
+      "dailyRows": 38,
       "weeklyRows": 9,
       "from": "2026-09-22",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 38,
-      "navDays": 2085
+      "navDays": 2086
     },
     "BANKNIFTY1": {
       "scheme": "Kotak Nifty Bank ETF",
       "schemeCode": 133122,
-      "dailyRows": 2954,
+      "dailyRows": 2955,
       "weeklyRows": 628,
       "from": "2014-12-10",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -220,71 +220,71 @@
         ]
       },
       "yahooDays": 2966,
-      "navDays": 2963
+      "navDays": 2964
     },
     "GOLDIETF": {
       "scheme": "ICICI Prudential Gold ETF",
       "schemeCode": 113076,
-      "dailyRows": 724,
+      "dailyRows": 725,
       "weeklyRows": 158,
       "from": "2023-12-12",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 739,
-      "navDays": 2056
+      "navDays": 2057
     },
     "SILVERIETF": {
       "scheme": "ICICI PRUDENTIAL SILVER ETF",
       "schemeCode": 149464,
-      "dailyRows": 449,
+      "dailyRows": 450,
       "weeklyRows": 98,
       "from": "2025-02-03",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 458,
-      "navDays": 1189
+      "navDays": 1190
     },
     "PHARMABEES": {
       "scheme": "Nippon India Nifty Pharma ETF - Direct Plan",
       "schemeCode": 149008,
-      "dailyRows": 1320,
+      "dailyRows": 1321,
       "weeklyRows": 285,
       "from": "2021-07-07",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1326,
-      "navDays": 1345
+      "navDays": 1346
     },
     "AUTOBEES": {
       "scheme": "Nippon India Nifty Auto ETF - Direct Plan",
       "schemeCode": 149465,
-      "dailyRows": 1201,
+      "dailyRows": 1202,
       "weeklyRows": 256,
       "from": "2022-01-24",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1205,
-      "navDays": 1208
+      "navDays": 1209
     },
     "FMCGIETF": {
       "scheme": "ICICI Prudential Nifty FMCG ETF",
       "schemeCode": 149072,
-      "dailyRows": 1313,
+      "dailyRows": 1314,
       "weeklyRows": 280,
       "from": "2021-08-10",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -295,15 +295,15 @@
         ]
       },
       "yahooDays": 1319,
-      "navDays": 1323
+      "navDays": 1324
     },
     "PVTBANIETF": {
       "scheme": "ICICI Prudential Nifty Private Bank ETF",
       "schemeCode": 147530,
-      "dailyRows": 1803,
+      "dailyRows": 1804,
       "weeklyRows": 384,
       "from": "2019-08-14",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -314,43 +314,43 @@
         ]
       },
       "yahooDays": 1811,
-      "navDays": 1812
+      "navDays": 1813
     },
     "MID150BEES": {
       "scheme": "Nippon India ETF Nifty Midcap 150 - Direct Plan",
       "schemeCode": 146271,
-      "dailyRows": 37,
+      "dailyRows": 38,
       "weeklyRows": 9,
       "from": "2026-09-22",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 38,
-      "navDays": 1941
+      "navDays": 1942
     },
     "ICICIB22": {
       "scheme": "BHARAT 22 ETF - Regular Plan",
       "schemeCode": 141957,
-      "dailyRows": 1722,
+      "dailyRows": 1723,
       "weeklyRows": 366,
       "from": "2019-12-16",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1730,
-      "navDays": 2084
+      "navDays": 2085
     },
     "MON100": {
       "scheme": "Motilal Oswal Nasdaq 100 ETF",
       "schemeCode": 114984,
-      "dailyRows": 3860,
+      "dailyRows": 3861,
       "weeklyRows": 821,
       "from": "2011-03-30",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -375,100 +375,100 @@
     "LIQUIDCASE": {
       "scheme": "Zerodha CASE Nifty 1D Rate Liquid ETF - Direct Plan - Growth Option",
       "schemeCode": 152327,
-      "dailyRows": 708,
+      "dailyRows": 709,
       "weeklyRows": 152,
       "from": "2024-01-23",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 717,
-      "navDays": 882
+      "navDays": 883
     },
     "LIQUIDBEES": {
       "scheme": "Nippon India ETF Nifty 1D Rate Liquid BeES - Direct Plan",
       "schemeCode": 140086,
-      "dailyRows": 2475,
+      "dailyRows": 2476,
       "weeklyRows": 528,
       "from": "2016-11-07",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 4424,
-      "navDays": 3079
+      "navDays": 3080
     },
     "TATSILV": {
       "scheme": "Tata Silver Exchange Traded Fund",
       "schemeCode": 152285,
-      "dailyRows": 712,
+      "dailyRows": 713,
       "weeklyRows": 153,
       "from": "2024-01-17",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 720,
-      "navDays": 717
+      "navDays": 718
     },
     "TATAGOLD": {
       "scheme": "Tata Gold Exchange Traded Fund",
       "schemeCode": 152284,
-      "dailyRows": 712,
+      "dailyRows": 713,
       "weeklyRows": 153,
       "from": "2024-01-17",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 720,
-      "navDays": 717
+      "navDays": 718
     },
     "HDFCSILVER": {
       "scheme": "HDFC Silver ETF - Growth Option",
       "schemeCode": 150556,
-      "dailyRows": 435,
+      "dailyRows": 436,
       "weeklyRows": 94,
       "from": "2025-03-03",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 439,
-      "navDays": 1057
+      "navDays": 1058
     },
     "LIQUID1": {
       "scheme": "Kotak Nifty 1D Rate Liquid ETF",
       "schemeCode": 151358,
-      "dailyRows": 234,
+      "dailyRows": 235,
       "weeklyRows": 51,
       "from": "2026-01-01",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 235,
-      "navDays": 1210
+      "navDays": 1212
     },
     "LIQUIDADD": {
       "scheme": "DSP BSE Liquid Rate ETF",
       "schemeCode": 152555,
-      "dailyRows": 518,
+      "dailyRows": 519,
       "weeklyRows": 111,
       "from": "2024-11-04",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 522,
-      "navDays": 832
+      "navDays": 833
     },
     "HDFCGOLD": {
       "scheme": "HDFC Gold ETF - Growth Option",
@@ -487,108 +487,108 @@
     "LIQUIDIETF": {
       "scheme": "ICICI Prudential BSE Liquid Rate ETF - IDCW - Regular Plan - IDCW",
       "schemeCode": 144947,
-      "dailyRows": 734,
+      "dailyRows": 735,
       "weeklyRows": 158,
       "from": "2023-12-12",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 739,
-      "navDays": 2500
+      "navDays": 2501
     },
     "GOLDETF": {
       "scheme": "Mirae Asset Gold ETF",
       "schemeCode": 151416,
-      "dailyRows": 802,
+      "dailyRows": 803,
       "weeklyRows": 173,
       "from": "2023-09-01",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 807,
-      "navDays": 940
+      "navDays": 941
     },
     "SBIGOLD": {
       "scheme": "SBI Gold ETF - Regular Plan - Growth",
       "schemeCode": 111954,
-      "dailyRows": 31,
+      "dailyRows": 32,
       "weeklyRows": 8,
       "from": "2026-10-30",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 32,
-      "navDays": 4295
+      "navDays": 4296
     },
     "MODEFENCE": {
       "scheme": "Motilal Oswal Nifty India Defence ETF",
       "schemeCode": 152846,
-      "dailyRows": 565,
+      "dailyRows": 566,
       "weeklyRows": 121,
       "from": "2024-08-27",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 571,
-      "navDays": 570
+      "navDays": 571
     },
     "SBISILVER": {
       "scheme": "SBI Silver ETF - Regular Plan - Growth",
       "schemeCode": 152725,
-      "dailyRows": 593,
+      "dailyRows": 594,
       "weeklyRows": 128,
       "from": "2024-07-08",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 601,
-      "navDays": 606
+      "navDays": 607
     },
     "MOREALTY": {
       "scheme": "Motilal Oswal Nifty Realty ETF",
       "schemeCode": 152541,
-      "dailyRows": 669,
+      "dailyRows": 670,
       "weeklyRows": 144,
       "from": "2024-03-21",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 677,
-      "navDays": 675
+      "navDays": 676
     },
     "SILVER": {
       "scheme": "Aditya Birla Sun Life Silver ETF",
       "schemeCode": 149779,
-      "dailyRows": 1194,
+      "dailyRows": 1195,
       "weeklyRows": 255,
       "from": "2022-02-03",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1201,
-      "navDays": 1200
+      "navDays": 1201
     },
     "GOLD1": {
       "scheme": "KOTAK GOLD ETF",
       "schemeCode": 106193,
-      "dailyRows": 4477,
+      "dailyRows": 4478,
       "weeklyRows": 975,
       "from": "2008-04-17",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -603,15 +603,15 @@
         ]
       },
       "yahooDays": 4567,
-      "navDays": 4689
+      "navDays": 4690
     },
     "GOLDAXIS": {
       "scheme": "Axis Gold ETF",
       "schemeCode": 113434,
-      "dailyRows": 3951,
+      "dailyRows": 3952,
       "weeklyRows": 840,
       "from": "2010-11-16",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -664,10 +664,10 @@
     "GOLDCASE": {
       "scheme": "Zerodha CASE Gold ETF - Direct Plan",
       "schemeCode": 152476,
-      "dailyRows": 670,
+      "dailyRows": 671,
       "weeklyRows": 144,
       "from": "2024-03-18",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
@@ -678,10 +678,10 @@
     "SILVERCASE": {
       "scheme": "Zerodha CASE Silver ETF - Direct Plan",
       "schemeCode": 153413,
-      "dailyRows": 418,
+      "dailyRows": 419,
       "weeklyRows": 91,
       "from": "2025-03-26",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
@@ -692,10 +692,10 @@
     "MAFANG": {
       "scheme": "Mirae Asset NYSE FANG+ ETF",
       "schemeCode": 148927,
-      "dailyRows": 1324,
+      "dailyRows": 1325,
       "weeklyRows": 293,
       "from": "2021-05-14",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
@@ -706,10 +706,10 @@
     "SILVER1": {
       "scheme": "Kotak Silver ETF",
       "schemeCode": 150948,
-      "dailyRows": 975,
+      "dailyRows": 976,
       "weeklyRows": 210,
       "from": "2022-12-13",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -725,71 +725,71 @@
         ]
       },
       "yahooDays": 988,
-      "navDays": 981
+      "navDays": 982
     },
     "HDFCSML250": {
       "scheme": "HDFC NIFTY Smallcap 250 ETF - Growth Option",
       "schemeCode": 151375,
-      "dailyRows": 932,
+      "dailyRows": 933,
       "weeklyRows": 200,
       "from": "2023-02-21",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 937,
-      "navDays": 945
+      "navDays": 946
     },
     "SILVERAXIS": {
       "scheme": "Axis Silver ETF",
       "schemeCode": 150610,
-      "dailyRows": 1033,
+      "dailyRows": 1034,
       "weeklyRows": 221,
       "from": "2022-09-27",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1044,
-      "navDays": 1046
+      "navDays": 1047
     },
     "MAKEINDIA": {
       "scheme": "Mirae Asset Nifty India Manufacturing ETF",
       "schemeCode": 149786,
-      "dailyRows": 805,
+      "dailyRows": 806,
       "weeklyRows": 173,
       "from": "2023-08-29",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 809,
-      "navDays": 1205
+      "navDays": 1206
     },
     "GROWWLIQID": {
       "scheme": "Groww Nifty 1D Rate Liquid ETF",
       "schemeCode": 152891,
-      "dailyRows": 544,
+      "dailyRows": 545,
       "weeklyRows": 117,
       "from": "2024-09-25",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 549,
-      "navDays": 685
+      "navDays": 686
     },
     "SILVERADD": {
       "scheme": "DSP Silver ETF",
       "schemeCode": 150523,
-      "dailyRows": 1056,
+      "dailyRows": 1057,
       "weeklyRows": 226,
       "from": "2022-08-25",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -800,15 +800,15 @@
         ]
       },
       "yahooDays": 1062,
-      "navDays": 1069
+      "navDays": 1070
     },
     "BANKIETF": {
       "scheme": "ICICI Prudential Nifty Bank ETF",
       "schemeCode": 147483,
-      "dailyRows": 786,
+      "dailyRows": 787,
       "weeklyRows": 170,
       "from": "2019-07-15",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -824,85 +824,85 @@
         ]
       },
       "yahooDays": 791,
-      "navDays": 1834
+      "navDays": 1835
     },
     "SILVERBETA": {
       "scheme": "UTI Silver Exchange Traded Fund - Direct Plan - Growth",
       "schemeCode": 151730,
-      "dailyRows": 879,
+      "dailyRows": 880,
       "weeklyRows": 192,
       "from": "2023-04-20",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 884,
-      "navDays": 904
+      "navDays": 905
     },
     "MOCAPITAL": {
       "scheme": "Motilal Oswal Nifty Capital Market ETF",
       "schemeCode": 153406,
-      "dailyRows": 139,
+      "dailyRows": 140,
       "weeklyRows": 30,
       "from": "2026-05-25",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 140,
-      "navDays": 433
+      "navDays": 434
     },
     "SILVERAG": {
       "scheme": "Mirae Asset Silver ETF",
       "schemeCode": 151779,
-      "dailyRows": 843,
+      "dailyRows": 844,
       "weeklyRows": 184,
       "from": "2023-06-15",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 847,
-      "navDays": 867
+      "navDays": 868
     },
     "METALIETF": {
       "scheme": "ICICI Prudential Nifty Metal ETF",
       "schemeCode": 152769,
-      "dailyRows": 571,
+      "dailyRows": 572,
       "weeklyRows": 122,
       "from": "2024-08-19",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 576,
-      "navDays": 577
+      "navDays": 578
     },
     "MIDCAPETF": {
       "scheme": "Mirae Asset Nifty Midcap 150 ETF",
       "schemeCode": 149918,
-      "dailyRows": 611,
+      "dailyRows": 612,
       "weeklyRows": 131,
       "from": "2024-06-19",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 615,
-      "navDays": 1177
+      "navDays": 1178
     },
     "GOLDBETA": {
       "scheme": "UTI - Gold Exchange Traded Fund - Direct Plan - Growth",
       "schemeCode": 105463,
-      "dailyRows": 2090,
+      "dailyRows": 2091,
       "weeklyRows": 450,
       "from": "2018-05-08",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -913,29 +913,29 @@
         ]
       },
       "yahooDays": 2100,
-      "navDays": 4841
+      "navDays": 4842
     },
     "EGOLD": {
       "scheme": "Edelweiss Gold ETF",
       "schemeCode": 152193,
-      "dailyRows": 759,
+      "dailyRows": 760,
       "weeklyRows": 163,
       "from": "2023-11-08",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 765,
-      "navDays": 766
+      "navDays": 767
     },
     "GROWWSLVR": {
       "scheme": "Groww Silver ETF",
       "schemeCode": 153524,
-      "dailyRows": 384,
+      "dailyRows": 385,
       "weeklyRows": 83,
       "from": "2025-05-22",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -951,7 +951,7 @@
         ]
       },
       "yahooDays": 387,
-      "navDays": 388
+      "navDays": 389
     },
     "NEXT50IETF": {
       "scheme": "ICICI Prudential Nifty Next 50 ETF",
@@ -970,10 +970,10 @@
     "GOLDADD": {
       "scheme": "DSP Gold ETF",
       "schemeCode": 151737,
-      "dailyRows": 889,
+      "dailyRows": 890,
       "weeklyRows": 190,
       "from": "2023-05-05",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -984,29 +984,29 @@
         ]
       },
       "yahooDays": 893,
-      "navDays": 901
+      "navDays": 902
     },
     "SMALLCAP": {
       "scheme": "Mirae Asset Nifty Smallcap 250 Momentum Quality 100 ETF",
       "schemeCode": 152455,
-      "dailyRows": 670,
+      "dailyRows": 671,
       "weeklyRows": 144,
       "from": "2024-03-18",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 675,
-      "navDays": 692
+      "navDays": 693
     },
     "GROWWGOLD": {
       "scheme": "Groww Gold ETF",
       "schemeCode": 152957,
-      "dailyRows": 525,
+      "dailyRows": 526,
       "weeklyRows": 113,
       "from": "2024-10-23",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -1022,21 +1022,21 @@
         ]
       },
       "yahooDays": 530,
-      "navDays": 530
+      "navDays": 531
     },
     "MOMENTUM50": {
       "scheme": "Motilal Oswal Nifty 500 Momentum 50 ETF",
       "schemeCode": 152874,
-      "dailyRows": 541,
+      "dailyRows": 542,
       "weeklyRows": 116,
       "from": "2024-09-30",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 545,
-      "navDays": 546
+      "navDays": 547
     },
     "LOWVOLIETF": {
       "scheme": "ICICI Prudential Nifty 100 Low Volatility 30 ETF",
@@ -1060,108 +1060,108 @@
     "GROWWRAIL": {
       "scheme": "Groww Nifty India Railways PSU ETF",
       "schemeCode": 153229,
-      "dailyRows": 450,
+      "dailyRows": 451,
       "weeklyRows": 97,
       "from": "2025-02-10",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 454,
-      "navDays": 456
+      "navDays": 457
     },
     "GROWWDEFNC": {
       "scheme": "Groww Nifty India Defence ETF",
       "schemeCode": 152845,
-      "dailyRows": 534,
+      "dailyRows": 535,
       "weeklyRows": 115,
       "from": "2024-10-10",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 539,
-      "navDays": 539
+      "navDays": 540
     },
     "LARGEMID50": {
       "scheme": "Mirae Asset BSE LargeMid (60:40) Stable Dividend 50 ETF",
       "schemeCode": 154626,
-      "dailyRows": 81,
+      "dailyRows": 82,
       "weeklyRows": 18,
       "from": "2026-08-17",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 82,
-      "navDays": 82
+      "navDays": 83
     },
     "ELMDIV": {
       "scheme": "Edelweiss BSE LargeMid (60:40) Stable dividend 50 ETF",
       "schemeCode": 154535,
-      "dailyRows": 91,
+      "dailyRows": 92,
       "weeklyRows": 20,
       "from": "2026-08-03",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 92,
-      "navDays": 92
+      "navDays": 93
     },
     "PSUBANKADD": {
       "scheme": "DSP Nifty PSU Bank ETF",
       "schemeCode": 151888,
-      "dailyRows": 821,
+      "dailyRows": 822,
       "weeklyRows": 177,
       "from": "2023-08-04",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 825,
-      "navDays": 839
+      "navDays": 840
     },
     "ALPHA": {
       "scheme": "Kotak Nifty Alpha 50 ETF",
       "schemeCode": 149397,
-      "dailyRows": 1219,
+      "dailyRows": 1220,
       "weeklyRows": 260,
       "from": "2021-12-29",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1226,
-      "navDays": 1226
+      "navDays": 1227
     },
     "BSE500IETF": {
       "scheme": "ICICI Prudential BSE 500 ETF",
       "schemeCode": 143247,
-      "dailyRows": 735,
+      "dailyRows": 736,
       "weeklyRows": 158,
       "from": "2023-12-12",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 739,
-      "navDays": 2084
+      "navDays": 2085
     },
     "ALPL30IETF": {
       "scheme": "ICICI Prudential Nifty Alpha Low- Volatility 30 ETF",
       "schemeCode": 148456,
-      "dailyRows": 1556,
+      "dailyRows": 1557,
       "weeklyRows": 331,
       "from": "2020-08-18",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -1172,57 +1172,57 @@
         ]
       },
       "yahooDays": 1563,
-      "navDays": 1567
+      "navDays": 1568
     },
     "MOMENTUM30": {
       "scheme": "Kotak Nifty 200 Momentum 30 ETF",
       "schemeCode": 153904,
-      "dailyRows": 93,
+      "dailyRows": 94,
       "weeklyRows": 21,
       "from": "2026-07-30",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 94,
-      "navDays": 287
+      "navDays": 288
     },
     "MAHKTECH": {
       "scheme": "Mirae Asset Hang Seng TECH ETF",
       "schemeCode": 149379,
-      "dailyRows": 1172,
+      "dailyRows": 1173,
       "weeklyRows": 263,
       "from": "2021-12-10",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1236,
-      "navDays": 1182
+      "navDays": 1183
     },
     "SILVER001": {
       "scheme": "quant Silver ETF - Direct Plan",
       "schemeCode": 154625,
-      "dailyRows": 75,
+      "dailyRows": 76,
       "weeklyRows": 17,
       "from": "2026-08-25",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 77,
-      "navDays": 76
+      "navDays": 77
     },
     "MIDCAPIETF": {
       "scheme": "ICICI Prudential Nifty Midcap 150 ETF",
       "schemeCode": 147921,
-      "dailyRows": 1693,
+      "dailyRows": 1694,
       "weeklyRows": 360,
       "from": "2020-01-28",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -1233,71 +1233,71 @@
         ]
       },
       "yahooDays": 1700,
-      "navDays": 1702
+      "navDays": 1703
     },
     "METAL": {
       "scheme": "Mirae Asset Nifty Metal ETF",
       "schemeCode": 152924,
-      "dailyRows": 537,
+      "dailyRows": 538,
       "weeklyRows": 115,
       "from": "2024-10-07",
-      "to": "2026-12-14",
-      "splitAdjustments": {
-        "price": [],
-        "nav": []
-      },
-      "yahooDays": 541,
-      "navDays": 543
-    },
-    "ITETF": {
-      "scheme": "Mirae Asset Nifty IT ETF",
-      "schemeCode": 152155,
-      "dailyRows": 434,
-      "weeklyRows": 94,
-      "from": "2025-03-03",
-      "to": "2026-12-14",
-      "splitAdjustments": {
-        "price": [],
-        "nav": []
-      },
-      "yahooDays": 438,
-      "navDays": 777
-    },
-    "MOM30IETF": {
-      "scheme": "ICICI Prudential Nifty 200 Momentum 30 ETF",
-      "schemeCode": 150455,
-      "dailyRows": 608,
-      "weeklyRows": 130,
-      "from": "2024-06-24",
       "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
+      "yahooDays": 541,
+      "navDays": 544
+    },
+    "ITETF": {
+      "scheme": "Mirae Asset Nifty IT ETF",
+      "schemeCode": 152155,
+      "dailyRows": 435,
+      "weeklyRows": 94,
+      "from": "2025-03-03",
+      "to": "2026-12-15",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 438,
+      "navDays": 778
+    },
+    "MOM30IETF": {
+      "scheme": "ICICI Prudential Nifty 200 Momentum 30 ETF",
+      "schemeCode": 150455,
+      "dailyRows": 609,
+      "weeklyRows": 130,
+      "from": "2024-06-24",
+      "to": "2026-12-16",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
       "yahooDays": 612,
-      "navDays": 1074
+      "navDays": 1075
     },
     "LOWVOL1": {
       "scheme": "Kotak Nifty 100 Low Volatility 30 ETF",
       "schemeCode": 150000,
-      "dailyRows": 1158,
+      "dailyRows": 1159,
       "weeklyRows": 247,
       "from": "2022-03-29",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1166,
-      "navDays": 1165
+      "navDays": 1166
     },
     "HDFCLOWVOL": {
       "scheme": "HDFC NIFTY100 Low Volatility 30 ETF - Growth Option",
       "schemeCode": 150658,
-      "dailyRows": 771,
+      "dailyRows": 772,
       "weeklyRows": 166,
       "from": "2023-10-18",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -1313,43 +1313,43 @@
         ]
       },
       "yahooDays": 776,
-      "navDays": 1032
+      "navDays": 1033
     },
     "ITIETF": {
       "scheme": "ICICI Prudential Nifty IT ETF",
       "schemeCode": 148466,
-      "dailyRows": 735,
+      "dailyRows": 736,
       "weeklyRows": 158,
       "from": "2023-12-12",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 739,
-      "navDays": 1564
+      "navDays": 1565
     },
     "SENSEXIETF": {
       "scheme": "ICICI Prudential BSE Sensex ETF",
       "schemeCode": 101705,
-      "dailyRows": 735,
+      "dailyRows": 736,
       "weeklyRows": 158,
       "from": "2023-12-12",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 739,
-      "navDays": 4980
+      "navDays": 4981
     },
     "MOLOWVOL": {
       "scheme": "Motilal Oswal BSE Low Volatility ETF",
       "schemeCode": 149921,
-      "dailyRows": 1155,
+      "dailyRows": 1156,
       "weeklyRows": 247,
       "from": "2022-03-30",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -1365,99 +1365,99 @@
         ]
       },
       "yahooDays": 1161,
-      "navDays": 1164
+      "navDays": 1165
     },
     "NIFTYQLITY": {
       "scheme": "Aditya Birla Sun Life Nifty 200 Quality 30 ETF",
       "schemeCode": 150497,
-      "dailyRows": 1057,
+      "dailyRows": 1058,
       "weeklyRows": 227,
       "from": "2022-08-19",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1063,
-      "navDays": 1066
+      "navDays": 1067
     },
     "CONSUMBEES": {
       "scheme": "Nippon India ETF Nifty India Consumption - Direct Plan",
       "schemeCode": 128331,
-      "dailyRows": 2959,
+      "dailyRows": 2960,
       "weeklyRows": 660,
       "from": "2014-04-22",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 2969,
-      "navDays": 3122
+      "navDays": 3123
     },
     "MONIFTY500": {
       "scheme": "Motilal Oswal Nifty 500 ETF",
       "schemeCode": 152106,
-      "dailyRows": 781,
+      "dailyRows": 782,
       "weeklyRows": 168,
       "from": "2023-10-06",
-      "to": "2026-12-14",
-      "splitAdjustments": {
-        "price": [],
-        "nav": []
-      },
-      "yahooDays": 790,
-      "navDays": 788
-    },
-    "HEALTHY": {
-      "scheme": "Aditya Birla Sun Life Nifty Healthcare ETF",
-      "schemeCode": 149262,
-      "dailyRows": 1262,
-      "weeklyRows": 269,
-      "from": "2021-10-26",
-      "to": "2026-12-14",
-      "splitAdjustments": {
-        "price": [],
-        "nav": []
-      },
-      "yahooDays": 1270,
-      "navDays": 1268
-    },
-    "DIVOPPBEES": {
-      "scheme": "Nippon India ETF Nifty Dividend Opportunities 50 - Direct Plan",
-      "schemeCode": 128639,
-      "dailyRows": 1855,
-      "weeklyRows": 426,
-      "from": "2018-05-11",
       "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
+      "yahooDays": 790,
+      "navDays": 789
+    },
+    "HEALTHY": {
+      "scheme": "Aditya Birla Sun Life Nifty Healthcare ETF",
+      "schemeCode": 149262,
+      "dailyRows": 1263,
+      "weeklyRows": 269,
+      "from": "2021-10-26",
+      "to": "2026-12-15",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
+      "yahooDays": 1270,
+      "navDays": 1269
+    },
+    "DIVOPPBEES": {
+      "scheme": "Nippon India ETF Nifty Dividend Opportunities 50 - Direct Plan",
+      "schemeCode": 128639,
+      "dailyRows": 1856,
+      "weeklyRows": 426,
+      "from": "2018-05-11",
+      "to": "2026-12-16",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
       "yahooDays": 1863,
-      "navDays": 3117
+      "navDays": 3118
     },
     "INFRABEES": {
       "scheme": "Nippon India ETF Nifty Infrastructure BeES - Direct Plan",
       "schemeCode": 140102,
-      "dailyRows": 2486,
+      "dailyRows": 2487,
       "weeklyRows": 528,
       "from": "2016-11-07",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 3994,
-      "navDays": 2495
+      "navDays": 2496
     },
     "NV20BEES": {
       "scheme": "Nippon India ETF Nifty 50 Value 20 - Direct Plan",
       "schemeCode": 134782,
-      "dailyRows": 2825,
+      "dailyRows": 2826,
       "weeklyRows": 601,
       "from": "2015-06-19",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [
           {
@@ -2377,29 +2377,29 @@
         ]
       },
       "yahooDays": 2836,
-      "navDays": 2834
+      "navDays": 2835
     },
     "HDFCBSE500": {
       "scheme": "HDFC BSE 500 ETF - Growth Option",
       "schemeCode": 151376,
-      "dailyRows": 932,
+      "dailyRows": 933,
       "weeklyRows": 200,
       "from": "2023-02-21",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 937,
-      "navDays": 945
+      "navDays": 946
     },
     "QUAL30IETF": {
       "scheme": "ICICI Prudential Nifty 200 Quality 30 ETF",
       "schemeCode": 151907,
-      "dailyRows": 817,
+      "dailyRows": 818,
       "weeklyRows": 176,
       "from": "2023-08-10",
-      "to": "2026-12-15",
+      "to": "2026-12-16",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -2410,66 +2410,64 @@
         ]
       },
       "yahooDays": 821,
-      "navDays": 828
+      "navDays": 829
     },
     "ALPHAETF": {
       "scheme": "Mirae Asset Nifty 200 Alpha 30 ETF",
       "schemeCode": 152134,
-      "dailyRows": 434,
+      "dailyRows": 435,
       "weeklyRows": 94,
       "from": "2025-03-03",
-      "to": "2026-12-14",
-      "splitAdjustments": {
-        "price": [],
-        "nav": []
-      },
-      "yahooDays": 438,
-      "navDays": 777
-    },
-    "COMMOIETF": {
-      "scheme": "ICICI Prudential Nifty Commodities ETF",
-      "schemeCode": 151207,
-      "dailyRows": 735,
-      "weeklyRows": 158,
-      "from": "2023-12-12",
       "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
+      "yahooDays": 438,
+      "navDays": 778
+    },
+    "COMMOIETF": {
+      "scheme": "ICICI Prudential Nifty Commodities ETF",
+      "schemeCode": 151207,
+      "dailyRows": 736,
+      "weeklyRows": 158,
+      "from": "2023-12-12",
+      "to": "2026-12-16",
+      "splitAdjustments": {
+        "price": [],
+        "nav": []
+      },
       "yahooDays": 739,
-      "navDays": 987
+      "navDays": 988
     },
     "MOMOMENTUM": {
       "scheme": "Motilal Oswal Nifty 200 Momentum 30 ETF",
       "schemeCode": 149801,
-      "dailyRows": 434,
+      "dailyRows": 435,
       "weeklyRows": 94,
       "from": "2025-03-03",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 438,
-      "navDays": 1192
+      "navDays": 1193
     },
     "BNKETFAXIS": {
       "scheme": "Axis NIFTY Bank ETF",
       "schemeCode": 148559,
-      "dailyRows": 1499,
+      "dailyRows": 1500,
       "weeklyRows": 319,
       "from": "2020-11-09",
-      "to": "2026-12-14",
+      "to": "2026-12-15",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
       "yahooDays": 1507,
-      "navDays": 1513
+      "navDays": 1514
     }
   },
-  "failed": {
-    "LIQUID1": "No overlapping dates between price and NAV"
-  }
+  "failed": {}
 }
