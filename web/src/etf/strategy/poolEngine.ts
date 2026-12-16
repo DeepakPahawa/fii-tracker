@@ -526,7 +526,15 @@ export function simulate(sigs: Sig[], rule: RuleId | ExitFn, capital: number, ta
 /** The ETFs excluded by default (a hand-picked, hindsight choice that can be switched back on). */
 export const DEFAULT_EXCLUDED = ['ALPHAETF', 'AUTOBEES', 'BANKBEES', 'FMCGIETF', 'GOLDBEES', 'ITBEES', 'MAKEINDIA', 'MID150BEES', 'MOMOMENTUM', 'NV20BEES', 'PSUBNKBEES', 'SBIGOLD', 'SENSEXIETF', 'SILVERBEES'];
 
+/** The ETFs dropped by the "High-performer ETFs" chip (a hand-picked list chosen by the user). */
+export const HIGH_PERFORMER_EXCLUDED = ['FMCGIETF', 'GOLDBEES', 'MID150BEES', 'NV20BEES', 'SBIGOLD', 'SENSEXIETF', 'SILVERBEES'];
+
+/** True when the excluded set is exactly the given list. */
+export function isExactlyExcluded(excluded: ReadonlySet<string>, list: readonly string[]): boolean {
+  return excluded.size === list.length && list.every((s) => excluded.has(s));
+}
+
 /** True when the excluded set is exactly the default list. */
 export function isDefaultExcluded(excluded: ReadonlySet<string>): boolean {
-  return excluded.size === DEFAULT_EXCLUDED.length && DEFAULT_EXCLUDED.every((s) => excluded.has(s));
+  return isExactlyExcluded(excluded, DEFAULT_EXCLUDED);
 }

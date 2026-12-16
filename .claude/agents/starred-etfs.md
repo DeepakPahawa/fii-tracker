@@ -37,6 +37,7 @@ All files are in `web/src/etf/strategy/` unless noted.
 - Entry filters (`Filters` in `poolEngine.ts`, every combination in `FILTER_COMBOS`): market regime (NIFTYBEES > its 200-day SMA), ETF trend, ADX, volume, and `bankMarket`: for Banking-sector ETFs only (`isBankingSector` in `sector.ts`), NIFTYBEES must close above its `MARKET_SHORT_DAYS` (50) day **SMA**; other sectors always pass. Open items for it are in `etf-strategies-todo.md`.
 - The EMA cross page (`tunedStrategy.tsx`) keeps a signal only when its sector condition holds (`entryConditions.ts`, tick box "Sector entry conditions", on by default): Banking → NIFTYBEES above its `MARKET_SHORT_DAYS`-day SMA; Broad Market, Mid / Small Cap, Factor / Strategy, Gold, Silver → ETF ADX(`ADX_DAYS`) > `ADX_MIN`; other sectors → none. Engines get `ctx = { symbol, all }` as a second argument (`EngineContext`), so wrap engines that take other options (`defaultEngine`). Why and per-ETF findings: `etf-strategies-todo.md`.
 - `DEFAULT_EXCLUDED` holds the 9 weakest ETFs; the "Reset" chip restores it.
+- `HIGH_PERFORMER_EXCLUDED` (FMCGIETF, GOLDBEES, MID150BEES, NV20BEES, SBIGOLD, SENSEXIETF, SILVERBEES, picked by the user) is set by the Results tab's "High-performer ETFs" chip (`isExactlyExcluded` lights it).
 
 ## Checking your work
 - `cd web && npx tsc --noEmit -p .` must be clean.
