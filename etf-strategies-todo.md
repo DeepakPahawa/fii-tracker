@@ -86,6 +86,32 @@ Fewer bad trades does not always mean a bigger pool. With 5 slots, most signals 
 - [x] Optional entry filter "Banking ETFs: NIFTYBEES > 50-day avg" in "Entry filters compared" on every group strategy's Results tab (`Filters.bankMarket`, `MARKET_SHORT_DAYS` in `web/src/etf/strategy/poolEngine.ts`).
 - [x] Applied by default on the ★ Starred ETFs · EMA cross page as part of the sector entry conditions.
 
+## Other ETFs: only while their underlying is above its 50-day SMA
+
+**Rule tested:** take a signal on a non-banking ETF only when its **underlying index or asset** closes above its own 50-day SMA on the signal day (banking ETFs keep the Nifty 50-day rule above). There is no index price file in the repo, so the underlying is read from the ETF's own end-of-day **NAV**, which follows the index or metal price without the exchange premium or discount: NIFTYBEES is measured on Nifty 50, GOLDBEES on gold, ITBEES on Nifty IT.
+
+**Where:** the "Other ETFs: underlying > 50-day avg" chip in "Entry filters compared" on every group strategy's Results tab (`Filters.underlying`, `UNDERLYING_DAYS`, `navSma` in `web/src/etf/strategy/poolEngine.ts`). Not added to the page's default sector conditions.
+
+**Result (one-off study, data up to 2026-12-16, 34 ★ ETFs, slow = more than 60 trading days to +5% or never):**
+
+| Non-banking signals | Signals | Slow | Median worst fall before +5% |
+|---|---|---|---|
+| Underlying above its 50-day SMA (kept) | 655 | 124 of 644 closed (19%) | −2.8% |
+| Underlying at or below it (dropped) | 123 | 29 of 121 closed (24%) | −4.1% |
+
+Only about one non-banking signal in six is dropped: an EMA 9/26 cross up with RSI above 50 mostly fires once the price is already back above its 50-day average. The dropped ones are only a little worse (24% slow against 19%), and for every slow trade removed about three fast winners go with it.
+
+Pool (₹10 lakh, 5 slots, hold until the target, page default exclusions), no filter against "Others: underlying 50-day":
+
+| Sector conditions | +5% CAGR · worst drawdown | +3% | +1% |
+|---|---|---|---|
+| Off | 24.5% · −21.5% → 21.2% · −27.6% | 20.3% · −16.0% → 17.4% · −23.6% | 10.2% · −19.7% → 9.0% · −17.3% |
+| On | 24.1% · −19.2% → 21.5% · −17.1% | 18.9% · −16.0% → 17.0% · −15.6% | 8.8% · −20.3% → 7.5% · −16.4% |
+
+The filter lowers CAGR at every target. With the sector conditions on, it also trims the worst drawdown a little; with them off, it makes the +5% and +3% drawdowns deeper. So it is left as an optional filter, not a default.
+
+- [ ] Per-ETF it helps where most dropped signals were slow (HDFCBSE500 4 of 5, MOLOWVOL 3 of 3, SENSEXIETF 3 of 6) and hurts where they were fast (DIVOPPBEES 0 of 6, GOLDBEES 1 of 9, NV20BEES 1 of 9). Too few signals per ETF to set a per-ETF rule yet.
+
 ## Other ideas from the BANKBEES analysis
 
 - [ ] Lower target (+3% / +4%) for low-volatility ETFs like BANKBEES.

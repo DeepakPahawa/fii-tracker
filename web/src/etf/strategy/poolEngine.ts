@@ -114,6 +114,8 @@ export interface Sig {
   regimeOk: boolean | null;
   /** The benchmark closes above its MARKET_SHORT_DAYS-day average on the signal day; null before that average exists. */
   marketShortOk?: boolean | null;
+  /** The ETF's underlying index or asset (read from its NAV) is above its UNDERLYING_DAYS-day average on the signal day; null before that average exists. */
+  underlyingOk?: boolean | null;
   trendOk: boolean | null;
   adx: number | null;
   /** Signal-day volume ÷ the average of the 20 days before it; null when volume is missing (zero) around the signal. */
@@ -161,6 +163,8 @@ export interface Filters {
   volume: boolean;
   /** Banking ETFs only: the benchmark closes above its MARKET_SHORT_DAYS-day average. Other ETFs always pass. */
   bankMarket: boolean;
+  /** Every ETF but banking ones: its underlying index or asset (the ETF's NAV) is above its UNDERLYING_DAYS-day average. Banking ETFs always pass. */
+  underlying: boolean;
 }
 
 export const MARKET = 'NIFTYBEES';
@@ -171,16 +175,18 @@ export const VOL_DAYS = 20;
 export const VOL_MIN = 1.5;
 /** The shorter benchmark average used by the banking filter (`Filters.bankMarket`). */
 export const MARKET_SHORT_DAYS = 50;
+/** The average the underlying filter (`Filters.underlying`) compares the ETF's NAV with. */
+export const UNDERLYING_DAYS = 50;
 
-export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false, volume: false, bankMarket: false };
+export const NO_FILTERS: Filters = { regime: false, trend: false, adx: false, volume: false, bankMarket: false, underlying: false };
 
 /** `base`: the signal the filters sit on, for the no-filter row. */
 export const filterLabel = (f: Filters, base = 'EMA + RSI'): string => {
-  const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX', f.volume && 'Volume', f.bankMarket && `Banking: market ${MARKET_SHORT_DAYS}-day`].filter(Boolean);
+  const parts = [f.regime && 'Market regime', f.trend && 'ETF trend', f.adx && 'ADX', f.volume && 'Volume', f.bankMarket && `Banking: market ${MARKET_SHORT_DAYS}-day`, f.underlying && `Others: underlying ${UNDERLYING_DAYS}-day`].filter(Boolean);
   return parts.length ? parts.join(' + ') : `${base} only (no filter)`;
 };
 
-const FILTER_KEYS = ['regime', 'trend', 'adx', 'volume', 'bankMarket'] as const;
+const FILTER_KEYS = ['regime', 'trend', 'adx', 'volume', 'bankMarket', 'underlying'] as const;
 /** Every on/off combination of the filters, fewest filters first. */
 const bits = (m: number) => FILTER_KEYS.filter((_, k) => m & (1 << k)).length;
 export const FILTER_COMBOS: Filters[] = Array.from({ length: 1 << FILTER_KEYS.length }, (_, m) => m)
@@ -190,12 +196,13 @@ export const FILTER_COMBOS: Filters[] = Array.from({ length: 1 << FILTER_KEYS.le
 export const sameFilters = (a: Filters, b: Filters) => FILTER_KEYS.every((k) => a[k] === b[k]);
 export const anyFilter = (f: Filters) => FILTER_KEYS.some((k) => f[k]);
 
-/** Which symbols the banking filter applies to; with none given it applies to no symbol. */
+/** Which symbols are banking ETFs; with none given the banking filter applies to no symbol and the underlying filter to every symbol. */
 export type IsBanking = (symbol: string) => boolean;
 
 export const passes = (s: Sig, f: Filters, volMin = VOL_MIN, isBanking?: IsBanking) =>
   (!f.regime || s.regimeOk === true) && (!f.trend || s.trendOk === true) && (!f.adx || (s.adx != null && s.adx > ADX_MIN)) && (!f.volume || (s.relVol != null && s.relVol >= volMin)) &&
-  (!f.bankMarket || !isBanking?.(s.symbol) || s.marketShortOk === true);
+  (!f.bankMarket || !isBanking?.(s.symbol) || s.marketShortOk === true) &&
+  (!f.underlying || !!isBanking?.(s.symbol) || s.underlyingOk === true);
 
 export const applyFilters = (sigs: Sig[], f: Filters, volMin = VOL_MIN, isBanking?: IsBanking) => sigs.filter((s) => passes(s, f, volMin, isBanking));
 
@@ -215,6 +222,25 @@ export function sma(rows: HRow[], period: number): (number | null)[] {
     sum += rows[i].c;
     if (i >= period) sum -= rows[i - period].c;
     if (i >= period - 1) out[i] = sum / period;
+  }
+  return out;
+}
+
+/** Simple moving average of the NAV, i.e. of the ETF's underlying index or asset without the exchange premium or discount. */
+export function navSma(rows: HRow[], period: number): (number | null)[] {
+  const out: (number | null)[] = new Array(rows.length).fill(null);
+  let sum = 0;
+  let bad = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const x = rows[i].nav;
+    if (Number.isFinite(x)) sum += x;
+    else bad++;
+    if (i >= period) {
+      const y = rows[i - period].nav;
+      if (Number.isFinite(y)) sum -= y;
+      else bad--;
+    }
+    if (i >= period - 1 && bad === 0) out[i] = sum / period;
   }
   return out;
 }
@@ -303,6 +329,7 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
     const slow = ema(rows, pair.slow);
     const own = sma(rows, TREND_DAYS);
     const dmi = adx(rows, ADX_DAYS);
+    const navAvg = navSma(rows, UNDERLYING_DAYS);
     for (const sg of engine(rows, { symbol, all }).signals) {
       const i = at.get(sg.date);
       if (i == null) continue;
@@ -312,6 +339,7 @@ export function collectSignals(data: SymbolData[], all: SymbolData[] = data, eng
         regimeOk: m >= 0 && mSma[m] != null ? mRows[m].c > mSma[m]! : null,
         marketShortOk: m >= 0 && mShort[m] != null ? mRows[m].c > mShort[m]! : null,
         trendOk: own[i] != null ? rows[i].c > own[i]! : null,
+        underlyingOk: navAvg[i] != null && Number.isFinite(rows[i].nav) ? rows[i].nav > navAvg[i]! : null,
         adx: dmi[i],
         relVol: relVolume(rows, i),
       });

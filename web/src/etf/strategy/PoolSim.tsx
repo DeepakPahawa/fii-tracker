@@ -3,7 +3,7 @@ import { loadHistory, type HRow } from '../analysis/history';
 import { CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { compact, inr, pct } from '../format';
 import { STARRED, useEtfList } from './etfList';
-import { DEFAULT_EXCLUDED, HIGH_PERFORMER_EXCLUDED, isDefaultExcluded, isExactlyExcluded, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, MARKET_SHORT_DAYS, NO_FILTERS, anyFilter, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type DayPick, type Filters, DEFAULT_SLOTS, slotPct, type Sig, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
+import { DEFAULT_EXCLUDED, HIGH_PERFORMER_EXCLUDED, isDefaultExcluded, isExactlyExcluded, ADX_DAYS, ADX_MIN, VOL_DAYS, VOL_MIN, FILTER_COMBOS, MARKET, MARKET_SHORT_DAYS, UNDERLYING_DAYS, NO_FILTERS, anyFilter, TREND_DAYS, applyFilters, collectSignals, exitCondition, filterLabel, rulesFor, sameFilters, simulate, type ClassSizing, type DayPick, type Filters, DEFAULT_SLOTS, slotPct, type Sig, type SignalEngine, type EmaPair, type Outcome, type RuleId, type SymbolData } from './poolEngine';
 import { CLASSES, CLASS_TARGET, DEFAULT_CLASS_SLOTS, classify, type SmartClass } from './smartClass';
 import { Pills, tone } from './cells';
 import { MONTH_MODES, barsOf, keepByMonth, monthModeRule, type MonthMode } from './bullishMonths';
@@ -117,7 +117,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
   const commonStart = useMemo(() => allSigs.find((s) => s.regimeOk != null)?.date ?? '', [allSigs]);
   const baseSigs = allSigs;
   const tableSigs = useMemo(() => (samePeriod && commonStart ? allSigs.filter((s) => s.date >= commonStart) : allSigs), [allSigs, samePeriod, commonStart]);
-  // The banking filter applies to no ETF until the sector list has loaded.
+  // Until the sector list has loaded, the banking filter applies to no ETF and the underlying filter to every ETF.
   const isBanking = useMemo(() => (sym: string) => isBankingSector(sectors?.get(sym)?.sector), [sectors]);
   const sigs = useMemo(() => applyFilters(baseSigs, filters, VOL_MIN, isBanking), [baseSigs, filters, isBanking]);
   const toggle = (s: string) => setExcluded((p) => { const n = new Set(p); if (n.has(s)) n.delete(s); else n.add(s); return n; });
@@ -350,7 +350,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
           <section className="space-y-2">
             <h3 className="text-sm font-semibold text-slate-100">Entry filters compared <span className="font-normal text-slate-500">· exit rule “{cur.rule.label}” · click a row to apply that filter set to the tables below</span></h3>
             <div className="flex flex-wrap items-center gap-2 text-sm">
-              {([['regime', `Market regime: ${MARKET} > ${TREND_DAYS}-day avg`], ['trend', `ETF trend: close > own ${TREND_DAYS}-day avg`], ['adx', `ADX(${ADX_DAYS}) > ${ADX_MIN}`], ['volume', `Volume ≥ ${VOL_MIN}× ${VOL_DAYS}-day avg`], ['bankMarket', `Banking ETFs: ${MARKET} > ${MARKET_SHORT_DAYS}-day avg`]] as const).map(([k, label]) => (
+              {([['regime', `Market regime: ${MARKET} > ${TREND_DAYS}-day avg`], ['trend', `ETF trend: close > own ${TREND_DAYS}-day avg`], ['adx', `ADX(${ADX_DAYS}) > ${ADX_MIN}`], ['volume', `Volume ≥ ${VOL_MIN}× ${VOL_DAYS}-day avg`], ['bankMarket', `Banking ETFs: ${MARKET} > ${MARKET_SHORT_DAYS}-day avg`], ['underlying', `Other ETFs: underlying > ${UNDERLYING_DAYS}-day avg`]] as const).map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={filters[k]} onClick={() => toggleFilter(k)} className={`rounded-full border px-3 py-1 text-xs transition-colors ${filters[k] ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300' : 'border-slate-700 text-slate-300 hover:text-slate-100'}`}>{label}</button>
               ))}
               <label className="flex items-center gap-1.5 text-xs text-slate-400">
@@ -399,7 +399,7 @@ export default function PoolSim({ source, smart = false, signal }: { source?: Po
               </table>
             </div>
             <p className="text-xs text-slate-500">
-              Each filter is read on the signal day, using only data up to that day. A signal without enough history for a filter (under {TREND_DAYS} bars for the averages, under {2 * ADX_DAYS} for ADX, or zero / missing volume) is dropped when that filter is on. The benchmark file starts in Nov 2016, so its {TREND_DAYS}-day average exists only from {commonStart || 'mid-2017'}; “Same period” runs every row from that day so the CAGRs compare like for like. “Banking: market {MARKET_SHORT_DAYS}-day” drops a Banking-sector ETF&apos;s signal when {MARKET} closes at or below its {MARKET_SHORT_DAYS}-day average that day; signals of other sectors are never dropped by it. The exit rule above follows the one selected in “Exit rules compared”.
+              Each filter is read on the signal day, using only data up to that day. A signal without enough history for a filter (under {TREND_DAYS} bars for the averages, under {2 * ADX_DAYS} for ADX, or zero / missing volume) is dropped when that filter is on. The benchmark file starts in Nov 2016, so its {TREND_DAYS}-day average exists only from {commonStart || 'mid-2017'}; “Same period” runs every row from that day so the CAGRs compare like for like. “Banking: market {MARKET_SHORT_DAYS}-day” drops a Banking-sector ETF&apos;s signal when {MARKET} closes at or below its {MARKET_SHORT_DAYS}-day average that day; signals of other sectors are never dropped by it. “Others: underlying {UNDERLYING_DAYS}-day” drops the signal of every ETF outside Banking when its underlying index or asset is at or below its {UNDERLYING_DAYS}-day average that day; the underlying is read from the ETF&apos;s own end-of-day NAV, which follows the index or metal price without the exchange premium or discount, so Nifty ETFs are measured on Nifty, gold ETFs on gold and IT ETFs on Nifty IT. The exit rule above follows the one selected in “Exit rules compared”.
             </p>
           </section>
 
