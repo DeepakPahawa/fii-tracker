@@ -96,6 +96,17 @@ export const ROUTES: Route[] = [
     view: 'regime',
   },
   {
+    id: 'starred-underlying',
+    path: '/etf/starred-underlying',
+    group: 'etf',
+    name: '★ Starred ETFs · Underlying > 50-day',
+    scope: '★ ETFs · only while the underlying is above its 50-day',
+    title: '★ Starred ETFs · EMA cross + underlying 50-day',
+    blurb: 'Every ★ ETF where daily EMA 9 crosses above EMA 26 with RSI(14) above 50, taken only while what it tracks is above its 50-day average: Nifty for banking ETFs, the ETF\'s own NAV (its index or metal) for the rest.',
+    page: 'strategy',
+    view: 'underlying',
+  },
+  {
     id: 'starred-dip',
     path: '/etf/starred-dip',
     group: 'etf',
