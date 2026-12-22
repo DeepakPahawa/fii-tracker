@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-21T22:27:27.374Z",
+  "fetchedAt": "2026-12-22T20:44:42.289Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
@@ -140,7 +140,7 @@
         ]
       },
       "yahooDays": 4425,
-      "navDays": 2498
+      "navDays": 2499
     },
     "JUNIORBEES": {
       "scheme": "Nippon India ETF Nifty Next 50 Junior BeES - Direct Plan",
@@ -225,16 +225,16 @@
     "GOLDIETF": {
       "scheme": "ICICI Prudential Gold ETF",
       "schemeCode": 113076,
-      "dailyRows": 727,
-      "weeklyRows": 158,
+      "dailyRows": 728,
+      "weeklyRows": 159,
       "from": "2023-12-12",
-      "to": "2026-12-18",
+      "to": "2026-12-21",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 742,
-      "navDays": 2059
+      "yahooDays": 743,
+      "navDays": 2060
     },
     "SILVERIETF": {
       "scheme": "ICICI PRUDENTIAL SILVER ETF",
@@ -261,7 +261,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1329,
+      "yahooDays": 1330,
       "navDays": 1349
     },
     "AUTOBEES": {
@@ -294,7 +294,7 @@
           }
         ]
       },
-      "yahooDays": 1322,
+      "yahooDays": 1323,
       "navDays": 1327
     },
     "PVTBANIETF": {
@@ -313,7 +313,7 @@
           }
         ]
       },
-      "yahooDays": 1814,
+      "yahooDays": 1815,
       "navDays": 1816
     },
     "MID150BEES": {
@@ -342,7 +342,7 @@
         "nav": []
       },
       "yahooDays": 1732,
-      "navDays": 2087
+      "navDays": 2088
     },
     "MON100": {
       "scheme": "Motilal Oswal Nasdaq 100 ETF",
@@ -370,7 +370,7 @@
         ]
       },
       "yahooDays": 3875,
-      "navDays": 3871
+      "navDays": 3872
     },
     "LIQUIDCASE": {
       "scheme": "Zerodha CASE Nifty 1D Rate Liquid ETF - Direct Plan - Growth Option",
@@ -473,16 +473,16 @@
     "HDFCGOLD": {
       "scheme": "HDFC Gold ETF - Growth Option",
       "schemeCode": 113049,
-      "dailyRows": 851,
-      "weeklyRows": 185,
+      "dailyRows": 852,
+      "weeklyRows": 186,
       "from": "2023-06-08",
-      "to": "2026-12-18",
+      "to": "2026-12-21",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 855,
-      "navDays": 4028
+      "yahooDays": 856,
+      "navDays": 4029
     },
     "LIQUIDIETF": {
       "scheme": "ICICI Prudential BSE Liquid Rate ETF - IDCW - Regular Plan - IDCW",
@@ -495,7 +495,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 742,
+      "yahooDays": 743,
       "navDays": 2505
     },
     "GOLDETF": {
@@ -523,7 +523,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 35,
+      "yahooDays": 36,
       "navDays": 4299
     },
     "MODEFENCE": {
@@ -585,10 +585,10 @@
     "GOLD1": {
       "scheme": "KOTAK GOLD ETF",
       "schemeCode": 106193,
-      "dailyRows": 4480,
-      "weeklyRows": 975,
+      "dailyRows": 4481,
+      "weeklyRows": 976,
       "from": "2008-04-17",
-      "to": "2026-12-18",
+      "to": "2026-12-21",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -602,8 +602,8 @@
           }
         ]
       },
-      "yahooDays": 4570,
-      "navDays": 4692
+      "yahooDays": 4571,
+      "navDays": 4693
     },
     "GOLDAXIS": {
       "scheme": "Axis Gold ETF",
@@ -659,7 +659,7 @@
         ]
       },
       "yahooDays": 3966,
-      "navDays": 3970
+      "navDays": 3971
     },
     "GOLDCASE": {
       "scheme": "Zerodha CASE Gold ETF - Direct Plan",
@@ -673,7 +673,7 @@
         "nav": []
       },
       "yahooDays": 678,
-      "navDays": 691
+      "navDays": 692
     },
     "SILVERCASE": {
       "scheme": "Zerodha CASE Silver ETF - Direct Plan",
@@ -687,7 +687,7 @@
         "nav": []
       },
       "yahooDays": 426,
-      "navDays": 427
+      "navDays": 428
     },
     "MAFANG": {
       "scheme": "Mirae Asset NYSE FANG+ ETF",
@@ -701,7 +701,7 @@
         "nav": []
       },
       "yahooDays": 1382,
-      "navDays": 1339
+      "navDays": 1340
     },
     "SILVER1": {
       "scheme": "Kotak Silver ETF",
@@ -766,7 +766,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 812,
+      "yahooDays": 813,
       "navDays": 1209
     },
     "GROWWLIQID": {
@@ -799,7 +799,7 @@
           }
         ]
       },
-      "yahooDays": 1065,
+      "yahooDays": 1066,
       "navDays": 1073
     },
     "BANKIETF": {
@@ -837,7 +837,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 887,
+      "yahooDays": 888,
       "navDays": 908
     },
     "MOCAPITAL": {
@@ -865,7 +865,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 850,
+      "yahooDays": 851,
       "navDays": 871
     },
     "METALIETF": {
@@ -893,16 +893,16 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 618,
+      "yahooDays": 619,
       "navDays": 1181
     },
     "GOLDBETA": {
       "scheme": "UTI - Gold Exchange Traded Fund - Direct Plan - Growth",
       "schemeCode": 105463,
-      "dailyRows": 2093,
-      "weeklyRows": 450,
+      "dailyRows": 2094,
+      "weeklyRows": 451,
       "from": "2018-05-08",
-      "to": "2026-12-18",
+      "to": "2026-12-21",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -912,8 +912,8 @@
           }
         ]
       },
-      "yahooDays": 2103,
-      "navDays": 4844
+      "yahooDays": 2104,
+      "navDays": 4845
     },
     "EGOLD": {
       "scheme": "Edelweiss Gold ETF",
@@ -956,16 +956,16 @@
     "NEXT50IETF": {
       "scheme": "ICICI Prudential Nifty Next 50 ETF",
       "schemeCode": 144587,
-      "dailyRows": 738,
-      "weeklyRows": 158,
+      "dailyRows": 739,
+      "weeklyRows": 159,
       "from": "2023-12-12",
-      "to": "2026-12-18",
+      "to": "2026-12-21",
       "splitAdjustments": {
         "price": [],
         "nav": []
       },
-      "yahooDays": 742,
-      "navDays": 2051
+      "yahooDays": 743,
+      "navDays": 2052
     },
     "GOLDADD": {
       "scheme": "DSP Gold ETF",
@@ -983,7 +983,7 @@
           }
         ]
       },
-      "yahooDays": 896,
+      "yahooDays": 897,
       "navDays": 905
     },
     "SMALLCAP": {
@@ -1041,10 +1041,10 @@
     "LOWVOLIETF": {
       "scheme": "ICICI Prudential Nifty 100 Low Volatility 30 ETF",
       "schemeCode": 141596,
-      "dailyRows": 1936,
-      "weeklyRows": 435,
+      "dailyRows": 1937,
+      "weeklyRows": 436,
       "from": "2018-07-06",
-      "to": "2026-12-18",
+      "to": "2026-12-21",
       "splitAdjustments": {
         "price": [],
         "nav": [
@@ -1054,8 +1054,8 @@
           }
         ]
       },
-      "yahooDays": 1956,
-      "navDays": 2087
+      "yahooDays": 1957,
+      "navDays": 2088
     },
     "GROWWRAIL": {
       "scheme": "Groww Nifty India Railways PSU ETF",
@@ -1124,7 +1124,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 828,
+      "yahooDays": 829,
       "navDays": 843
     },
     "ALPHA": {
@@ -1152,7 +1152,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 742,
+      "yahooDays": 743,
       "navDays": 2088
     },
     "ALPL30IETF": {
@@ -1171,7 +1171,7 @@
           }
         ]
       },
-      "yahooDays": 1566,
+      "yahooDays": 1567,
       "navDays": 1571
     },
     "MOMENTUM30": {
@@ -1232,7 +1232,7 @@
           }
         ]
       },
-      "yahooDays": 1703,
+      "yahooDays": 1704,
       "navDays": 1706
     },
     "METAL": {
@@ -1274,7 +1274,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 615,
+      "yahooDays": 616,
       "navDays": 1078
     },
     "LOWVOL1": {
@@ -1326,7 +1326,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 742,
+      "yahooDays": 743,
       "navDays": 1568
     },
     "SENSEXIETF": {
@@ -1340,7 +1340,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 742,
+      "yahooDays": 743,
       "navDays": 4984
     },
     "MOLOWVOL": {
@@ -1392,7 +1392,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 2972,
+      "yahooDays": 2973,
       "navDays": 3126
     },
     "MONIFTY500": {
@@ -1434,7 +1434,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1866,
+      "yahooDays": 1867,
       "navDays": 3121
     },
     "INFRABEES": {
@@ -2409,7 +2409,7 @@
           }
         ]
       },
-      "yahooDays": 824,
+      "yahooDays": 825,
       "navDays": 832
     },
     "ALPHAETF": {
@@ -2437,7 +2437,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 742,
+      "yahooDays": 743,
       "navDays": 991
     },
     "MOMOMENTUM": {
@@ -2469,5 +2469,7 @@
       "navDays": 1517
     }
   },
-  "failed": {}
+  "failed": {
+    "LIQUID1": "No overlapping dates between price and NAV"
+  }
 }

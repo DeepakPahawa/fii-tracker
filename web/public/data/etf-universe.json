@@ -1,2587 +1,2587 @@
 {
- "asOf": "2026-12-21",
+ "asOf": "2026-12-22",
  "etfs": [
   {
    "assets": "Domestic price of Silver- based on LBMA Silver daily spot fixing price",
    "liquid": true,
-   "qty": 20813678,
+   "qty": 29798180,
    "symbol": "SILVERBEES",
-   "valueCr": 294.51
+   "valueCr": 410.2
   },
   {
-   "assets": "Zerodha Nifty 1D Rate Liquid ETF",
+   "assets": "Gold",
    "liquid": true,
-   "qty": 19307502,
-   "symbol": "LIQUIDCASE",
-   "valueCr": 226.96
+   "qty": 30316569,
+   "symbol": "GOLDBEES",
+   "valueCr": 307.26
   },
   {
    "assets": "Government Securities",
    "liquid": true,
-   "qty": 2188105,
+   "qty": 2957693,
    "symbol": "LIQUIDBEES",
-   "valueCr": 218.81
-  },
-  {
-   "assets": "Gold",
-   "liquid": true,
-   "qty": 17104357,
-   "symbol": "GOLDBEES",
-   "valueCr": 175.3
+   "valueCr": 295.77
   },
   {
    "assets": "Nifty 50",
    "liquid": true,
-   "qty": 5004382,
+   "qty": 8035869,
    "symbol": "NIFTYBEES",
-   "valueCr": 146.17
+   "valueCr": 232.85
   },
   {
-   "assets": "Kotak Nifty 1D Rate Liquid ETF",
+   "assets": "Zerodha Nifty 1D Rate Liquid ETF",
    "liquid": true,
-   "qty": 698152,
-   "symbol": "LIQUID1",
-   "valueCr": 79.46
+   "qty": 17211137,
+   "symbol": "LIQUIDCASE",
+   "valueCr": 202.33
   },
   {
-   "assets": "DSP S&P BSE Liquid Rate ETF",
+   "assets": "Nifty Bank",
    "liquid": true,
-   "qty": 593397,
-   "symbol": "LIQUIDADD",
-   "valueCr": 68.88
+   "qty": 991796,
+   "symbol": "BANKBEES",
+   "valueCr": 64.02
+  },
+  {
+   "assets": "Gold",
+   "liquid": true,
+   "qty": 6088685,
+   "symbol": "GOLDIETF",
+   "valueCr": 63.99
   },
   {
    "assets": "Domestic Price of Silver",
    "liquid": true,
-   "qty": 3899022,
+   "qty": 4239420,
    "symbol": "SILVERIETF",
-   "valueCr": 57.54
-  },
-  {
-   "assets": "Nifty Private Bank Index",
-   "liquid": true,
-   "qty": 17987131,
-   "symbol": "PVTBANIETF",
-   "valueCr": 57.04
-  },
-  {
-   "assets": "Nifty Bank",
-   "liquid": true,
-   "qty": 773625,
-   "symbol": "BANKBEES",
-   "valueCr": 50.63
-  },
-  {
-   "assets": "Tata Gold Exchange Traded Fund",
-   "liquid": true,
-   "qty": 40083879,
-   "symbol": "TATAGOLD",
-   "valueCr": 48.42
+   "valueCr": 60.79
   },
   {
    "assets": "Tata Silver Exchange Traded Fund",
    "liquid": true,
-   "qty": 33333300,
+   "qty": 43183048,
    "symbol": "TATSILV",
-   "valueCr": 48.2
+   "valueCr": 60.72
+  },
+  {
+   "assets": "Kotak Nifty 1D Rate Liquid ETF",
+   "liquid": true,
+   "qty": 523777,
+   "symbol": "LIQUID1",
+   "valueCr": 59.62
+  },
+  {
+   "assets": "DSP S&P BSE Liquid Rate ETF",
+   "liquid": true,
+   "qty": 509785,
+   "symbol": "LIQUIDADD",
+   "valueCr": 59.18
+  },
+  {
+   "assets": "Tata Gold Exchange Traded Fund",
+   "liquid": true,
+   "qty": 46595442,
+   "symbol": "TATAGOLD",
+   "valueCr": 55.68
+  },
+  {
+   "assets": "Nifty PSU Bank",
+   "liquid": true,
+   "qty": 5889512,
+   "symbol": "PSUBANK",
+   "valueCr": 53.08
+  },
+  {
+   "assets": "Nifty 1D Rate Index",
+   "liquid": false,
+   "qty": 461812,
+   "symbol": "LIQUIDPLUS",
+   "valueCr": 51.68
   },
   {
    "assets": "HDFC Silver ETF",
    "liquid": true,
-   "qty": 3238845,
+   "qty": 2926956,
    "symbol": "HDFCSILVER",
-   "valueCr": 45.88
+   "valueCr": 40.35
   },
   {
    "assets": "BSE Liquid Rate Index",
    "liquid": false,
-   "qty": 397851,
+   "qty": 357121,
    "symbol": "CASHIETF",
-   "valueCr": 43.56
+   "valueCr": 39.11
   },
   {
    "assets": "S&P BSE Liquid Rate Index",
    "liquid": false,
-   "qty": 430904,
+   "qty": 371750,
    "symbol": "LIQUIDIETF",
-   "valueCr": 43.09
+   "valueCr": 37.17
   },
   {
    "assets": "Gold",
    "liquid": true,
-   "qty": 3980236,
-   "symbol": "GOLDIETF",
-   "valueCr": 42.35
-  },
-  {
-   "assets": "Nifty IT TRI",
-   "liquid": true,
-   "qty": 10367987,
-   "symbol": "ITBEES",
-   "valueCr": 37.8
-  },
-  {
-   "assets": "Nifty 1D Rate Index",
-   "liquid": false,
-   "qty": 330042,
-   "symbol": "LIQUIDPLUS",
-   "valueCr": 36.93
+   "qty": 3421322,
+   "symbol": "GOLD1",
+   "valueCr": 34.99
   },
   {
    "assets": "Bajaj Finserv Nifty 1D Rate Liquid ETF - Growth",
    "liquid": false,
-   "qty": 320479,
+   "qty": 286015,
    "symbol": "LIQUIDBETF",
-   "valueCr": 35.7
-  },
-  {
-   "assets": "Nifty PSU Bank",
-   "liquid": true,
-   "qty": 3212283,
-   "symbol": "PSUBNKBEES",
-   "valueCr": 33.1
-  },
-  {
-   "assets": "Nifty India Defence Total Return Index",
-   "liquid": true,
-   "qty": 2882194,
-   "symbol": "MODEFENCE",
-   "valueCr": 31.59
+   "valueCr": 31.86
   },
   {
    "assets": "Gold",
    "liquid": true,
-   "qty": 2599995,
-   "symbol": "GOLD1",
-   "valueCr": 26.9
-  },
-  {
-   "assets": "Gold",
-   "liquid": true,
-   "qty": 2357079,
-   "symbol": "SBIGOLD",
-   "valueCr": 24.94
-  },
-  {
-   "assets": "Nippon India ETF Nifty Next 50 Junior BeES",
-   "liquid": false,
-   "qty": 309157,
-   "symbol": "JUNIORBEES",
-   "valueCr": 24.27
-  },
-  {
-   "assets": "Nifty Pharma TRI",
-   "liquid": true,
-   "qty": 7359940,
-   "symbol": "PHARMABEES",
-   "valueCr": 23.74
-  },
-  {
-   "assets": "Gold",
-   "liquid": true,
-   "qty": 2179714,
+   "qty": 2932415,
    "symbol": "HDFCGOLD",
-   "valueCr": 23.1
-  },
-  {
-   "assets": "Nasdaq100",
-   "liquid": true,
-   "qty": 723722,
-   "symbol": "MON100",
-   "valueCr": 21.06
-  },
-  {
-   "assets": "Liquid",
-   "liquid": false,
-   "qty": 191888,
-   "symbol": "LIQGRWBEES",
-   "valueCr": 20.54
+   "valueCr": 30.73
   },
   {
    "assets": "Nifty 50",
    "liquid": true,
-   "qty": 742392,
+   "qty": 1092519,
    "symbol": "SBINIFTY50",
-   "valueCr": 20.5
-  },
-  {
-   "assets": "Motilal Oswal Nifty Realty ETF",
-   "liquid": true,
-   "qty": 2166516,
-   "symbol": "MOREALTY",
-   "valueCr": 19.98
-  },
-  {
-   "assets": "DSP Gold ETF",
-   "liquid": true,
-   "qty": 14546027,
-   "symbol": "GOLDADD",
-   "valueCr": 17.54
+   "valueCr": 29.97
   },
   {
    "assets": "Nifty Midcap 150 TRI",
    "liquid": true,
-   "qty": 726805,
+   "qty": 1267361,
    "symbol": "MID150BEES",
-   "valueCr": 17.02
-  },
-  {
-   "assets": "Mirae Asset Nifty 1D Rate Liquid ETF",
-   "liquid": false,
-   "qty": 158627,
-   "symbol": "LIQUID",
-   "valueCr": 15.86
-  },
-  {
-   "assets": "SBI SILVER ETF",
-   "liquid": true,
-   "qty": 941381,
-   "symbol": "SBISILVER",
-   "valueCr": 13.69
-  },
-  {
-   "assets": "Nifty 100 Low Volatility 30 Index",
-   "liquid": true,
-   "qty": 5906627,
-   "symbol": "LOWVOLIETF",
-   "valueCr": 13.5
+   "valueCr": 29.22
   },
   {
    "assets": "HDFC NIFTY Smallcap 250 ETF",
    "liquid": true,
-   "qty": 695347,
+   "qty": 1594409,
    "symbol": "HDFCSML250",
-   "valueCr": 12.6
+   "valueCr": 28.51
   },
   {
-   "assets": "Mirae Asset Gold ETF",
+   "assets": "Nifty IT TRI",
    "liquid": true,
-   "qty": 1037130,
-   "symbol": "GOLDETF",
-   "valueCr": 12.53
+   "qty": 7828146,
+   "symbol": "ITBEES",
+   "valueCr": 28.38
   },
   {
-   "assets": "Nifty1D rate index",
+   "assets": "Nippon India ETF Nifty Next 50 Junior BeES",
    "liquid": false,
-   "qty": 124617,
-   "symbol": "LIQUIDETF",
-   "valueCr": 12.46
+   "qty": 313229,
+   "symbol": "JUNIORBEES",
+   "valueCr": 24.28
   },
   {
-   "assets": "Nifty 50",
+   "assets": "Nifty PSU Bank",
+   "liquid": true,
+   "qty": 2210703,
+   "symbol": "PSUBNKBEES",
+   "valueCr": 22.41
+  },
+  {
+   "assets": "Gold",
+   "liquid": true,
+   "qty": 2007304,
+   "symbol": "SBIGOLD",
+   "valueCr": 20.99
+  },
+  {
+   "assets": "Mirae Asset Nifty 1D Rate Liquid ETF",
    "liquid": false,
-   "qty": 419478,
-   "symbol": "NIFTYIETF",
-   "valueCr": 12.19
+   "qty": 205440,
+   "symbol": "LIQUID",
+   "valueCr": 20.54
   },
   {
-   "assets": "Physical price of Silver",
+   "assets": "Nifty Next 50",
    "liquid": true,
-   "qty": 815404,
-   "symbol": "SILVER",
-   "valueCr": 12.04
+   "qty": 2349026,
+   "symbol": "NEXT50IETF",
+   "valueCr": 17.83
   },
   {
-   "assets": "Kotak Silver ETF",
+   "assets": "Nifty Pharma TRI",
    "liquid": true,
-   "qty": 7915211,
-   "symbol": "SILVER1",
-   "valueCr": 11.37
+   "qty": 5393891,
+   "symbol": "PHARMABEES",
+   "valueCr": 17.37
   },
   {
    "assets": "Zerodha Gold ETF",
    "liquid": true,
-   "qty": 5548742,
+   "qty": 8806028,
    "symbol": "GOLDCASE",
-   "valueCr": 10.83
+   "valueCr": 16.99
   },
   {
-   "assets": "Nifty 50",
-   "liquid": false,
-   "qty": 288032,
-   "symbol": "HDFCNIFTY",
-   "valueCr": 8.31
-  },
-  {
-   "assets": "Nifty 50",
+   "assets": "Physical price of Silver",
    "liquid": true,
-   "qty": 2481511,
-   "symbol": "BSLNIFTY",
-   "valueCr": 7.46
+   "qty": 1157606,
+   "symbol": "SILVER",
+   "valueCr": 16.65
   },
   {
-   "assets": "Nifty Metal Index",
+   "assets": "SBI SILVER ETF",
    "liquid": true,
-   "qty": 6408041,
-   "symbol": "METALIETF",
-   "valueCr": 7.43
+   "qty": 1108976,
+   "symbol": "SBISILVER",
+   "valueCr": 15.7
   },
   {
-   "assets": "Nifty Capital Market Total Return Index",
+   "assets": "Kotak Silver ETF",
    "liquid": true,
-   "qty": 1178203,
-   "symbol": "MOCAPITAL",
-   "valueCr": 7.37
-  },
-  {
-   "assets": "NYSE FANG+ Total Return Index",
-   "liquid": false,
-   "qty": 265289,
-   "symbol": "MAFANG",
-   "valueCr": 6.39
-  },
-  {
-   "assets": "UTI Silver Exchange Traded Fund (UTI Silver ETF)",
-   "liquid": false,
-   "qty": 415770,
-   "symbol": "SILVERBETA",
-   "valueCr": 5.95
-  },
-  {
-   "assets": "Nifty 1D Rate Index",
-   "liquid": false,
-   "qty": 54438,
-   "symbol": "AONELIQUID",
-   "valueCr": 5.94
+   "qty": 10928084,
+   "symbol": "SILVER1",
+   "valueCr": 15.26
   },
   {
    "assets": "Mirae Asset Mutual Fund - Mirae Asset Nifty Midcap 150 ETF",
    "liquid": true,
-   "qty": 2505126,
+   "qty": 6540041,
    "symbol": "MIDCAPETF",
-   "valueCr": 5.8
+   "valueCr": 14.96
   },
   {
-   "assets": "Nifty Alpha Low-Volatility 30 Index",
+   "assets": "Nifty 50",
    "liquid": true,
-   "qty": 2039639,
-   "symbol": "ALPL30IETF",
-   "valueCr": 5.73
-  },
-  {
-   "assets": "Nifty Next 50",
-   "liquid": true,
-   "qty": 738758,
-   "symbol": "NEXT50IETF",
-   "valueCr": 5.66
-  },
-  {
-   "assets": "Nifty 50 Index",
-   "liquid": false,
-   "qty": 209497,
-   "symbol": "NIFTYADD",
-   "valueCr": 5.66
+   "qty": 502603,
+   "symbol": "NIFTYIETF",
+   "valueCr": 14.5
   },
   {
    "assets": "Commodity-Silver",
    "liquid": true,
-   "qty": 3635501,
+   "qty": 9643804,
    "symbol": "SILVERCASE",
-   "valueCr": 5.43
+   "valueCr": 14.0
   },
   {
    "assets": "BSE Hospitals Index",
    "liquid": true,
-   "qty": 974765,
+   "qty": 2256474,
    "symbol": "GROWWHOSPI",
-   "valueCr": 5.34
+   "valueCr": 12.35
   },
   {
-   "assets": "HDFC Nifty 1D Rate Liquid ETF",
-   "liquid": false,
-   "qty": 45975,
-   "symbol": "HDFCLIQUID",
-   "valueCr": 5.03
-  },
-  {
-   "assets": "Nifty India Defence Index- Total Return Index",
-   "liquid": false,
-   "qty": 466429,
-   "symbol": "GROWWDEFNC",
-   "valueCr": 4.65
-  },
-  {
-   "assets": "Nifty Healthcare Index",
-   "liquid": false,
-   "qty": 235198,
-   "symbol": "HEALTHIETF",
-   "valueCr": 4.61
-  },
-  {
-   "assets": "Nifty 1D Rate Index",
-   "liquid": false,
-   "qty": 42365,
-   "symbol": "SBILIQETF",
-   "valueCr": 4.54
-  },
-  {
-   "assets": "CPSE ETF",
-   "liquid": false,
-   "qty": 491941,
-   "symbol": "CPSEETF",
-   "valueCr": 4.5
-  },
-  {
-   "assets": "Mirae Asset Nifty Smallcap 250 Momentum Quality 100 ETF",
+   "assets": "Nifty India Defence Total Return Index",
    "liquid": true,
-   "qty": 908072,
-   "symbol": "SMALLCAP",
-   "valueCr": 4.42
+   "qty": 1042346,
+   "symbol": "MODEFENCE",
+   "valueCr": 11.29
   },
   {
-   "assets": "S&P BSE BHARAT 22 index",
-   "liquid": false,
-   "qty": 329025,
-   "symbol": "ICICIB22",
-   "valueCr": 3.88
-  },
-  {
-   "assets": "Nifty 1D Rate Index",
-   "liquid": false,
-   "qty": 341239,
-   "symbol": "GROWWLIQID",
-   "valueCr": 3.83
-  },
-  {
-   "assets": "Bajaj Finserv Nifty Bank ETF",
+   "assets": "Nifty Bank",
    "liquid": true,
-   "qty": 564416,
-   "symbol": "BANKBETF",
-   "valueCr": 3.61
+   "qty": 1709860,
+   "symbol": "BANKNIFTY1",
+   "valueCr": 11.06
+  },
+  {
+   "assets": "Nifty Bank",
+   "liquid": false,
+   "qty": 169081,
+   "symbol": "SBIBANKNIF",
+   "valueCr": 10.83
+  },
+  {
+   "assets": "Nasdaq100",
+   "liquid": false,
+   "qty": 372366,
+   "symbol": "MON100",
+   "valueCr": 10.75
+  },
+  {
+   "assets": "Nifty Bank",
+   "liquid": true,
+   "qty": 1654092,
+   "symbol": "BANKIETF",
+   "valueCr": 10.59
+  },
+  {
+   "assets": "Gold",
+   "liquid": true,
+   "qty": 1003761,
+   "symbol": "GOLDAXIS",
+   "valueCr": 10.26
+  },
+  {
+   "assets": "Nifty1D rate index",
+   "liquid": false,
+   "qty": 97802,
+   "symbol": "LIQUIDETF",
+   "valueCr": 9.78
+  },
+  {
+   "assets": "Mirae Asset Gold ETF",
+   "liquid": true,
+   "qty": 791719,
+   "symbol": "GOLDETF",
+   "valueCr": 9.47
   },
   {
    "assets": "Nifty Private Bank Index",
-   "liquid": false,
-   "qty": 109568,
-   "symbol": "NPBET",
-   "valueCr": 3.57
-  },
-  {
-   "assets": "Nifty 50",
-   "liquid": false,
-   "qty": 120445,
-   "symbol": "IVZINNIFTY",
-   "valueCr": 3.54
-  },
-  {
-   "assets": "Nifty 50",
-   "liquid": false,
-   "qty": 126834,
-   "symbol": "NIFTYETF",
-   "valueCr": 3.54
-  },
-  {
-   "assets": "Nifty Next 50",
-   "liquid": false,
-   "qty": 44636,
-   "symbol": "SBINEXT50",
-   "valueCr": 3.47
-  },
-  {
-   "assets": "Nifty FMCG Index",
    "liquid": true,
-   "qty": 648693,
-   "symbol": "FMCGIETF",
-   "valueCr": 3.39
+   "qty": 2551287,
+   "symbol": "PVTBANIETF",
+   "valueCr": 8.03
   },
   {
-   "assets": "Axis Silver ETF",
+   "assets": "Nifty 1D Rate Index",
    "liquid": false,
-   "qty": 220538,
-   "symbol": "SILVERAXIS",
-   "valueCr": 3.24
+   "qty": 72275,
+   "symbol": "AONELIQUID",
+   "valueCr": 7.89
   },
   {
-   "assets": "Gold",
-   "liquid": false,
-   "qty": 264977,
-   "symbol": "GOLDAXIS",
-   "valueCr": 2.74
-  },
-  {
-   "assets": "Nifty PSU Bank",
-   "liquid": false,
-   "qty": 287535,
-   "symbol": "PSUBANK",
-   "valueCr": 2.66
-  },
-  {
-   "assets": "Nifty 100 TRI",
-   "liquid": false,
-   "qty": 93066,
-   "symbol": "NIF100BEES",
-   "valueCr": 2.62
-  },
-  {
-   "assets": "BSE India Defence",
-   "liquid": false,
-   "qty": 312420,
-   "symbol": "DEFENCE",
-   "valueCr": 2.58
-  },
-  {
-   "assets": "Nifty Bank",
-   "liquid": false,
-   "qty": 38773,
-   "symbol": "SBIBANKNIF",
-   "valueCr": 2.52
-  },
-  {
-   "assets": "BHARAT Bond ETF-April 2033",
-   "liquid": false,
-   "qty": 18919,
-   "symbol": "EBBETF0433",
-   "valueCr": 2.46
-  },
-  {
-   "assets": "DSP Silver ETF",
+   "assets": "UTI Silver Exchange Traded Fund (UTI Silver ETF)",
    "liquid": true,
-   "qty": 1723413,
-   "symbol": "SILVERADD",
-   "valueCr": 2.44
+   "qty": 547845,
+   "symbol": "SILVERBETA",
+   "valueCr": 7.62
   },
   {
-   "assets": "Nifty Auto TRI",
-   "liquid": false,
-   "qty": 78157,
-   "symbol": "AUTOBEES",
-   "valueCr": 2.28
-  },
-  {
-   "assets": "Nasdaq Q-50 Total Return Index",
-   "liquid": false,
-   "qty": 103810,
-   "symbol": "MONQ50",
-   "valueCr": 2.27
-  },
-  {
-   "assets": "Nifty India Railways PSU Index",
+   "assets": "BSE Top 10 Banks Index (TRI)",
    "liquid": true,
-   "qty": 898133,
-   "symbol": "GROWWRAIL",
-   "valueCr": 2.26
+   "qty": 3930624,
+   "symbol": "BANK10ADD",
+   "valueCr": 7.44
   },
   {
-   "assets": "Gold",
+   "assets": "NYSE FANG+ Total Return Index",
    "liquid": false,
-   "qty": 209365,
-   "symbol": "GOLDBETA",
-   "valueCr": 2.18
+   "qty": 310705,
+   "symbol": "MAFANG",
+   "valueCr": 7.39
   },
   {
    "assets": "NIFTY Alpha 50 Index",
-   "liquid": false,
-   "qty": 411215,
-   "symbol": "ALPHA",
-   "valueCr": 2.15
-  },
-  {
-   "assets": "Nifty Midcap 100",
-   "liquid": false,
-   "qty": 318464,
-   "symbol": "MOMID100",
-   "valueCr": 2.12
-  },
-  {
-   "assets": "Shariah",
-   "liquid": false,
-   "qty": 44059,
-   "symbol": "SHARIABEES",
-   "valueCr": 2.12
-  },
-  {
-   "assets": "BSE India Defence",
-   "liquid": false,
-   "qty": 252337,
-   "symbol": "SBIDEFETF",
-   "valueCr": 2.08
-  },
-  {
-   "assets": "Nifty Metal Total Return Index",
    "liquid": true,
-   "qty": 1772986,
-   "symbol": "METAL",
-   "valueCr": 2.06
+   "qty": 1422286,
+   "symbol": "ALPHA",
+   "valueCr": 7.28
   },
   {
-   "assets": "NIFTY 8-13 yr G-Sec Index",
+   "assets": "Liquid",
    "liquid": false,
-   "qty": 664136,
-   "symbol": "LTGILTBEES",
-   "valueCr": 1.99
+   "qty": 64993,
+   "symbol": "LIQGRWBEES",
+   "valueCr": 6.96
   },
   {
-   "assets": "ICICI Prudential Nifty PSU Bank ETF",
-   "liquid": false,
-   "qty": 211027,
-   "symbol": "PSUBNKIETF",
-   "valueCr": 1.98
+   "assets": "Nifty Capital Market Total Return Index",
+   "liquid": true,
+   "qty": 1062257,
+   "symbol": "MOCAPITAL",
+   "valueCr": 6.54
   },
   {
    "assets": "Nifty Bank",
-   "liquid": false,
-   "qty": 288568,
-   "symbol": "BANKIETF",
-   "valueCr": 1.87
-  },
-  {
-   "assets": "Nifty Midcap 150",
-   "liquid": false,
-   "qty": 799608,
-   "symbol": "MIDCAPIETF",
-   "valueCr": 1.87
-  },
-  {
-   "assets": "Commodity",
-   "liquid": false,
-   "qty": 1529680,
-   "symbol": "GROWWGOLD",
-   "valueCr": 1.86
+   "liquid": true,
+   "qty": 920285,
+   "symbol": "BANKBETA",
+   "valueCr": 5.92
   },
   {
    "assets": "Nifty 50",
    "liquid": false,
-   "qty": 64291,
-   "symbol": "NIFTY1",
-   "valueCr": 1.83
+   "qty": 197227,
+   "symbol": "NIFTYBETA",
+   "valueCr": 5.58
+  },
+  {
+   "assets": "BSE Power Index",
+   "liquid": true,
+   "qty": 787074,
+   "symbol": "POWERIETF",
+   "valueCr": 5.48
+  },
+  {
+   "assets": "Nifty Metal Index",
+   "liquid": true,
+   "qty": 4675505,
+   "symbol": "METALIETF",
+   "valueCr": 5.37
   },
   {
    "assets": "Nifty Bank",
-   "liquid": false,
-   "qty": 275257,
-   "symbol": "BANKNIFTY1",
-   "valueCr": 1.8
+   "liquid": true,
+   "qty": 831601,
+   "symbol": "HDFCNIFBAN",
+   "valueCr": 5.32
   },
   {
-   "assets": "Commodity-Silver",
+   "assets": "Nifty 50",
    "liquid": false,
-   "qty": 1153550,
-   "symbol": "GROWWSLVR",
-   "valueCr": 1.68
+   "qty": 183659,
+   "symbol": "NIFTYAXIS",
+   "valueCr": 5.18
   },
   {
-   "assets": "Nifty Chemicals Index (TRI)",
-   "liquid": false,
-   "qty": 563517,
-   "symbol": "CHEMICAL",
-   "valueCr": 1.66
+   "assets": "Nifty Top 10 Equal Weight Index",
+   "liquid": true,
+   "qty": 533049,
+   "symbol": "TOP10ADD",
+   "valueCr": 5.07
+  },
+  {
+   "assets": "Nifty 100 Low Volatility 30 Index",
+   "liquid": true,
+   "qty": 2229387,
+   "symbol": "LOWVOLIETF",
+   "valueCr": 5.04
+  },
+  {
+   "assets": "Nifty Midcap 150",
+   "liquid": true,
+   "qty": 2173341,
+   "symbol": "MIDCAPIETF",
+   "valueCr": 5.02
+  },
+  {
+   "assets": "CPSE ETF",
+   "liquid": true,
+   "qty": 535656,
+   "symbol": "CPSEETF",
+   "valueCr": 4.88
   },
   {
    "assets": "Mirae Asset Silver ETF",
    "liquid": false,
-   "qty": 107902,
+   "qty": 342312,
    "symbol": "SILVERAG",
-   "valueCr": 1.56
+   "valueCr": 4.81
   },
   {
-   "assets": "S&P 500 Top 50 Total Return Index",
+   "assets": "S&P BSE BHARAT 22 index",
    "liquid": false,
-   "qty": 173356,
-   "symbol": "MASPTOP50",
-   "valueCr": 1.54
-  },
-  {
-   "assets": "DSP Nifty PSU Bank ETF",
-   "liquid": false,
-   "qty": 164972,
-   "symbol": "PSUBANKADD",
-   "valueCr": 1.54
-  },
-  {
-   "assets": "Gold",
-   "liquid": false,
-   "qty": 136910,
-   "symbol": "BSLGOLDETF",
-   "valueCr": 1.49
-  },
-  {
-   "assets": "Nifty 50",
-   "liquid": false,
-   "qty": 51694,
-   "symbol": "NIFTYBETA",
-   "valueCr": 1.47
-  },
-  {
-   "assets": "NIFTY IT Index",
-   "liquid": false,
-   "qty": 399459,
-   "symbol": "IT",
-   "valueCr": 1.45
-  },
-  {
-   "assets": "Nifty Bank",
-   "liquid": false,
-   "qty": 216309,
-   "symbol": "ABSLBANETF",
-   "valueCr": 1.4
-  },
-  {
-   "assets": "ICICI Prudential Nifty Infrastructure ETF",
-   "liquid": false,
-   "qty": 144399,
-   "symbol": "INFRAIETF",
-   "valueCr": 1.38
-  },
-  {
-   "assets": "Hang Seng TECH Total Return Index",
-   "liquid": false,
-   "qty": 699966,
-   "symbol": "MAHKTECH",
-   "valueCr": 1.37
+   "qty": 406084,
+   "symbol": "ICICIB22",
+   "valueCr": 4.75
   },
   {
    "assets": "Nifty 1D Rate Index (Debt Index)",
    "liquid": false,
-   "qty": 11629,
+   "qty": 43936,
    "symbol": "ELIQUID",
-   "valueCr": 1.24
-  },
-  {
-   "assets": "Nifty Bank",
-   "liquid": false,
-   "qty": 187115,
-   "symbol": "HDFCNIFBAN",
-   "valueCr": 1.21
-  },
-  {
-   "assets": "Zerodha Nifty Midcap 150 ETF",
-   "liquid": false,
-   "qty": 1052425,
-   "symbol": "MID150CASE",
-   "valueCr": 1.2
-  },
-  {
-   "assets": "Nifty Smallcap 100 Index",
-   "liquid": false,
-   "qty": 1067122,
-   "symbol": "SML100CASE",
-   "valueCr": 1.2
-  },
-  {
-   "assets": "Nifty 500 Momentum 50 Total Return Index",
-   "liquid": false,
-   "qty": 216094,
-   "symbol": "MOMENTUM50",
-   "valueCr": 1.19
-  },
-  {
-   "assets": "BSE Power Index - TRI",
-   "liquid": false,
-   "qty": 1114351,
-   "symbol": "GROWWPOWER",
-   "valueCr": 1.18
-  },
-  {
-   "assets": "BSE Power Index",
-   "liquid": false,
-   "qty": 166302,
-   "symbol": "POWERIETF",
-   "valueCr": 1.17
-  },
-  {
-   "assets": "Hang Seng Index",
-   "liquid": false,
-   "qty": 26695,
-   "symbol": "HNGSNGBEES",
-   "valueCr": 1.15
-  },
-  {
-   "assets": "Nifty India Manufacturing Total Return Index",
-   "liquid": false,
-   "qty": 69419,
-   "symbol": "MAKEINDIA",
-   "valueCr": 1.15
-  },
-  {
-   "assets": "Nifty Next 50",
-   "liquid": false,
-   "qty": 15301,
-   "symbol": "NEXT50",
-   "valueCr": 1.15
-  },
-  {
-   "assets": "S&P BSE 500 index",
-   "liquid": false,
-   "qty": 272684,
-   "symbol": "BSE500IETF",
-   "valueCr": 1.11
-  },
-  {
-   "assets": "HDFC NIFTY PSU BANK ETF",
-   "liquid": false,
-   "qty": 111198,
-   "symbol": "HDFCPSUBK",
-   "valueCr": 1.04
-  },
-  {
-   "assets": "BSE Insurance Index",
-   "liquid": false,
-   "qty": 638801,
-   "symbol": "INSURADD",
-   "valueCr": 0.97
-  },
-  {
-   "assets": "Nifty Healthcare TRI",
-   "liquid": false,
-   "qty": 489411,
-   "symbol": "HEALTHY",
-   "valueCr": 0.96
-  },
-  {
-   "assets": "Motilal Oswal Nifty 500 ETF",
-   "liquid": false,
-   "qty": 388106,
-   "symbol": "MONIFTY500",
-   "valueCr": 0.95
-  },
-  {
-   "assets": "Nifty Capital Markets Index",
-   "liquid": false,
-   "qty": 713289,
-   "symbol": "GROWWCAPM",
-   "valueCr": 0.94
-  },
-  {
-   "assets": "ICICI Prudential Nifty 200 Momentum 30 ETF",
-   "liquid": false,
-   "qty": 292559,
-   "symbol": "MOM30IETF",
-   "valueCr": 0.91
+   "valueCr": 4.67
   },
   {
    "assets": "Nifty Private Bank Index",
    "liquid": false,
-   "qty": 28168,
+   "qty": 145272,
    "symbol": "SBIPVTBNK",
-   "valueCr": 0.91
+   "valueCr": 4.65
+  },
+  {
+   "assets": "Nifty 50",
+   "liquid": false,
+   "qty": 160739,
+   "symbol": "NIFTYETF",
+   "valueCr": 4.45
+  },
+  {
+   "assets": "Mirae Asset Nifty Smallcap 250 Momentum Quality 100 ETF",
+   "liquid": true,
+   "qty": 873523,
+   "symbol": "SMALLCAP",
+   "valueCr": 4.21
+  },
+  {
+   "assets": "Nifty 50",
+   "liquid": false,
+   "qty": 142125,
+   "symbol": "IVZINNIFTY",
+   "valueCr": 4.16
+  },
+  {
+   "assets": "Nifty India Railways PSU Index",
+   "liquid": true,
+   "qty": 1663769,
+   "symbol": "GROWWRAIL",
+   "valueCr": 4.13
+  },
+  {
+   "assets": "BSE Insurance Index",
+   "liquid": true,
+   "qty": 2536366,
+   "symbol": "INSUREIETF",
+   "valueCr": 3.82
+  },
+  {
+   "assets": "Nifty Private Bank",
+   "liquid": true,
+   "qty": 1216415,
+   "symbol": "PVTBANK",
+   "valueCr": 3.8
+  },
+  {
+   "assets": "Nifty Metal Total Return Index",
+   "liquid": true,
+   "qty": 3219663,
+   "symbol": "METAL",
+   "valueCr": 3.72
+  },
+  {
+   "assets": "DSP Silver ETF",
+   "liquid": true,
+   "qty": 2685965,
+   "symbol": "SILVERADD",
+   "valueCr": 3.7
+  },
+  {
+   "assets": "BHARAT Bond ETF-April 2033",
+   "liquid": false,
+   "qty": 27558,
+   "symbol": "EBBETF0433",
+   "valueCr": 3.58
+  },
+  {
+   "assets": "Nifty 50",
+   "liquid": true,
+   "qty": 1190694,
+   "symbol": "BSLNIFTY",
+   "valueCr": 3.56
+  },
+  {
+   "assets": "Axis Silver ETF",
+   "liquid": false,
+   "qty": 244182,
+   "symbol": "SILVERAXIS",
+   "valueCr": 3.51
+  },
+  {
+   "assets": "Nifty IT Index",
+   "liquid": true,
+   "qty": 962950,
+   "symbol": "ITIETF",
+   "valueCr": 3.5
+  },
+  {
+   "assets": "Nifty 50",
+   "liquid": false,
+   "qty": 121245,
+   "symbol": "HDFCNIFTY",
+   "valueCr": 3.47
+  },
+  {
+   "assets": "BSE Power Index - TRI",
+   "liquid": true,
+   "qty": 3249732,
+   "symbol": "GROWWPOWER",
+   "valueCr": 3.41
+  },
+  {
+   "assets": "Commodity-Silver",
+   "liquid": true,
+   "qty": 2260776,
+   "symbol": "GROWWSLVR",
+   "valueCr": 3.2
+  },
+  {
+   "assets": "Motilal Oswal Nifty Realty ETF",
+   "liquid": false,
+   "qty": 327345,
+   "symbol": "MOREALTY",
+   "valueCr": 3.01
+  },
+  {
+   "assets": "Nifty FMCG Index",
+   "liquid": true,
+   "qty": 576204,
+   "symbol": "FMCGIETF",
+   "valueCr": 2.99
+  },
+  {
+   "assets": "S&P 500 Top 50 Total Return Index",
+   "liquid": false,
+   "qty": 334068,
+   "symbol": "MASPTOP50",
+   "valueCr": 2.92
+  },
+  {
+   "assets": "Gold",
+   "liquid": false,
+   "qty": 269706,
+   "symbol": "GOLDBETA",
+   "valueCr": 2.78
+  },
+  {
+   "assets": "Nifty Auto TRI",
+   "liquid": false,
+   "qty": 95514,
+   "symbol": "AUTOBEES",
+   "valueCr": 2.77
+  },
+  {
+   "assets": "NIFTY IT Index",
+   "liquid": true,
+   "qty": 747550,
+   "symbol": "IT",
+   "valueCr": 2.7
+  },
+  {
+   "assets": "Nifty 1D Rate Index",
+   "liquid": false,
+   "qty": 25027,
+   "symbol": "SBILIQETF",
+   "valueCr": 2.68
+  },
+  {
+   "assets": "Hang Seng Index",
+   "liquid": false,
+   "qty": 55424,
+   "symbol": "HNGSNGBEES",
+   "valueCr": 2.36
+  },
+  {
+   "assets": "Nifty Midcap 50 Index",
+   "liquid": true,
+   "qty": 1296454,
+   "symbol": "MIDCAP",
+   "valueCr": 2.35
+  },
+  {
+   "assets": "Nifty India Defence Index- Total Return Index",
+   "liquid": false,
+   "qty": 237641,
+   "symbol": "GROWWDEFNC",
+   "valueCr": 2.34
+  },
+  {
+   "assets": "Nifty 50",
+   "liquid": false,
+   "qty": 78546,
+   "symbol": "NIFTY1",
+   "valueCr": 2.22
+  },
+  {
+   "assets": "HDFC Nifty 1D Rate Liquid ETF",
+   "liquid": false,
+   "qty": 19822,
+   "symbol": "HDFCLIQUID",
+   "valueCr": 2.17
+  },
+  {
+   "assets": "Nifty Next 50",
+   "liquid": false,
+   "qty": 29167,
+   "symbol": "NEXT50",
+   "valueCr": 2.16
+  },
+  {
+   "assets": "Commodity",
+   "liquid": true,
+   "qty": 1776737,
+   "symbol": "GROWWGOLD",
+   "valueCr": 2.13
+  },
+  {
+   "assets": "Nifty Healthcare Index",
+   "liquid": false,
+   "qty": 104875,
+   "symbol": "HEALTHIETF",
+   "valueCr": 2.05
+  },
+  {
+   "assets": "Nifty Next 50",
+   "liquid": false,
+   "qty": 25829,
+   "symbol": "SBINEXT50",
+   "valueCr": 1.98
+  },
+  {
+   "assets": "Gold",
+   "liquid": false,
+   "qty": 179762,
+   "symbol": "BSLGOLDETF",
+   "valueCr": 1.94
+  },
+  {
+   "assets": "ICICI Prudential Nifty PSU Bank ETF",
+   "liquid": false,
+   "qty": 201260,
+   "symbol": "PSUBNKIETF",
+   "valueCr": 1.85
   },
   {
    "assets": "Nifty Infra",
    "liquid": false,
-   "qty": 8948,
+   "qty": 19330,
    "symbol": "INFRABEES",
-   "valueCr": 0.86
+   "valueCr": 1.83
   },
   {
-   "assets": "HDFC NIFTY Midcap 150 ETF",
+   "assets": "Nifty BHARAT Bond",
    "liquid": false,
-   "qty": 365057,
-   "symbol": "HDFCMID150",
+   "qty": 12776,
+   "symbol": "EBBETF0431",
+   "valueCr": 1.82
+  },
+  {
+   "assets": "Nasdaq Q-50 Total Return Index",
+   "liquid": false,
+   "qty": 73331,
+   "symbol": "MONQ50",
+   "valueCr": 1.58
+  },
+  {
+   "assets": "Nifty Smallcap 100 Index",
+   "liquid": false,
+   "qty": 1344036,
+   "symbol": "SML100CASE",
+   "valueCr": 1.49
+  },
+  {
+   "assets": "Nifty 1D Rate Index",
+   "liquid": false,
+   "qty": 129659,
+   "symbol": "GROWWLIQID",
+   "valueCr": 1.46
+  },
+  {
+   "assets": "Mirae Asset Nifty Bank ETF",
+   "liquid": false,
+   "qty": 22017,
+   "symbol": "BANKETF",
+   "valueCr": 1.4
+  },
+  {
+   "assets": "Zerodha Nifty Midcap 150 ETF",
+   "liquid": false,
+   "qty": 1221038,
+   "symbol": "MID150CASE",
+   "valueCr": 1.38
+  },
+  {
+   "assets": "Motilal Oswal Nifty Smallcap 250 ETF",
+   "liquid": false,
+   "qty": 752119,
+   "symbol": "MOSMALL250",
+   "valueCr": 1.35
+  },
+  {
+   "assets": "ICICI Prudential Nifty 200 Momentum 30 ETF",
+   "liquid": false,
+   "qty": 403973,
+   "symbol": "MOM30IETF",
+   "valueCr": 1.24
+  },
+  {
+   "assets": "Motilal Oswal Nifty 500 ETF",
+   "liquid": false,
+   "qty": 509647,
+   "symbol": "MONIFTY500",
+   "valueCr": 1.24
+  },
+  {
+   "assets": "NIFTY 8-13 yr G-Sec Index",
+   "liquid": false,
+   "qty": 412350,
+   "symbol": "LTGILTBEES",
+   "valueCr": 1.23
+  },
+  {
+   "assets": "Nifty Midcap 100",
+   "liquid": false,
+   "qty": 186454,
+   "symbol": "MOMID100",
+   "valueCr": 1.23
+  },
+  {
+   "assets": "Edelweiss Silver ETF",
+   "liquid": false,
+   "qty": 83834,
+   "symbol": "ESILVER",
+   "valueCr": 1.21
+  },
+  {
+   "assets": "HDFC NIFTY PSU BANK ETF",
+   "liquid": false,
+   "qty": 132240,
+   "symbol": "HDFCPSUBK",
+   "valueCr": 1.21
+  },
+  {
+   "assets": "DSP Gold ETF",
+   "liquid": false,
+   "qty": 997355,
+   "symbol": "GOLDADD",
+   "valueCr": 1.19
+  },
+  {
+   "assets": "Nifty 500 Momentum 50 Total Return Index",
+   "liquid": false,
+   "qty": 211074,
+   "symbol": "MOMENTUM50",
+   "valueCr": 1.15
+  },
+  {
+   "assets": "BSE India Defence",
+   "liquid": false,
+   "qty": 133048,
+   "symbol": "DEFENCE",
+   "valueCr": 1.09
+  },
+  {
+   "assets": "Nifty 50 Index",
+   "liquid": false,
+   "qty": 39161,
+   "symbol": "NIFTYADD",
+   "valueCr": 1.05
+  },
+  {
+   "assets": "BSE Midcap 150 Momentum 30 TRI",
+   "liquid": false,
+   "qty": 819973,
+   "symbol": "MOMMIDCAP",
+   "valueCr": 1.04
+  },
+  {
+   "assets": "Nifty Auto Index",
+   "liquid": false,
+   "qty": 349485,
+   "symbol": "AUTOIETF",
+   "valueCr": 1.01
+  },
+  {
+   "assets": "Mirae Asset Nifty IT ETF",
+   "liquid": false,
+   "qty": 288155,
+   "symbol": "ITETF",
+   "valueCr": 1.0
+  },
+  {
+   "assets": "Mirae Asset Nifty MidSmallcap400 Momentum Quality 100 ETF",
+   "liquid": false,
+   "qty": 182616,
+   "symbol": "MIDSMALL",
+   "valueCr": 0.96
+  },
+  {
+   "assets": "Zerodha Nifty 100 ETF",
+   "liquid": false,
+   "qty": 870052,
+   "symbol": "TOP100CASE",
+   "valueCr": 0.96
+  },
+  {
+   "assets": "Nifty Alpha Low-Volatility 30 Index",
+   "liquid": false,
+   "qty": 343577,
+   "symbol": "ALPL30IETF",
+   "valueCr": 0.95
+  },
+  {
+   "assets": "Hang Seng TECH Total Return Index",
+   "liquid": false,
+   "qty": 479080,
+   "symbol": "MAHKTECH",
+   "valueCr": 0.93
+  },
+  {
+   "assets": "Nifty EV and New Age Automotive Index",
+   "liquid": false,
+   "qty": 287350,
+   "symbol": "GROWWEV",
+   "valueCr": 0.92
+  },
+  {
+   "assets": "BSE India Defence",
+   "liquid": false,
+   "qty": 110381,
+   "symbol": "SBIDEFETF",
+   "valueCr": 0.91
+  },
+  {
+   "assets": "ICICI Prudential Nifty Commodities ETF",
+   "liquid": false,
+   "qty": 91654,
+   "symbol": "COMMOIETF",
    "valueCr": 0.84
   },
   {
    "assets": "Nifty Index 50 Index",
    "liquid": false,
-   "qty": 809755,
+   "qty": 811052,
    "symbol": "NIFTYCASE",
    "valueCr": 0.83
   },
   {
-   "assets": "Motilal Oswal S&P BSE Healthcare ETF",
-   "liquid": false,
-   "qty": 137923,
-   "symbol": "MOHEALTH",
-   "valueCr": 0.81
-  },
-  {
-   "assets": "SENSEX",
-   "liquid": false,
-   "qty": 8410,
-   "symbol": "SENSEXIETF",
-   "valueCr": 0.81
-  },
-  {
-   "assets": "Motilal Oswal Nifty Smallcap 250 ETF",
-   "liquid": false,
-   "qty": 438490,
-   "symbol": "MOSMALL250",
-   "valueCr": 0.79
-  },
-  {
-   "assets": "Nifty India Consumption TRI",
-   "liquid": false,
-   "qty": 54095,
-   "symbol": "CONSUMBEES",
-   "valueCr": 0.74
-  },
-  {
-   "assets": "Nifty 5 yr Benchmark G-Sec Index",
-   "liquid": false,
-   "qty": 109998,
-   "symbol": "GILT5YBEES",
-   "valueCr": 0.73
-  },
-  {
-   "assets": "ICICI Prudential Nifty Commodities ETF",
-   "liquid": false,
-   "qty": 75585,
-   "symbol": "COMMOIETF",
-   "valueCr": 0.7
-  },
-  {
-   "assets": "Gold",
-   "liquid": false,
-   "qty": 66635,
-   "symbol": "QGOLDHALF",
-   "valueCr": 0.68
-  },
-  {
-   "assets": "Nifty 50 Index - TRI",
-   "liquid": false,
-   "qty": 642006,
-   "symbol": "GROWWNIFTY",
-   "valueCr": 0.67
-  },
-  {
-   "assets": "Mirae Asset Nifty IT ETF",
-   "liquid": false,
-   "qty": 192768,
-   "symbol": "ITETF",
-   "valueCr": 0.67
-  },
-  {
-   "assets": "Zerodha Nifty 100 ETF",
-   "liquid": false,
-   "qty": 595299,
-   "symbol": "TOP100CASE",
-   "valueCr": 0.66
-  },
-  {
-   "assets": "Nifty IT Index",
-   "liquid": false,
-   "qty": 178548,
-   "symbol": "ITIETF",
-   "valueCr": 0.65
-  },
-  {
-   "assets": "Nifty Top 10 Equal Weight Index",
-   "liquid": false,
-   "qty": 66646,
-   "symbol": "TOP10ADD",
-   "valueCr": 0.64
-  },
-  {
-   "assets": "Nifty Bank",
-   "liquid": false,
-   "qty": 96406,
-   "symbol": "BANKBETA",
-   "valueCr": 0.63
-  },
-  {
    "assets": "Nifty Smallcap 250",
    "liquid": false,
-   "qty": 349093,
+   "qty": 454491,
    "symbol": "SMALL250",
-   "valueCr": 0.63
-  },
-  {
-   "assets": "Nifty Cements Index TRI",
-   "liquid": false,
-   "qty": 457451,
-   "symbol": "CEMNTGROWW",
-   "valueCr": 0.61
-  },
-  {
-   "assets": "Nifty EV and New Age Automotive Index",
-   "liquid": false,
-   "qty": 183115,
-   "symbol": "GROWWEV",
-   "valueCr": 0.59
-  },
-  {
-   "assets": "Nifty Financial Services Index",
-   "liquid": false,
-   "qty": 196572,
-   "symbol": "BFSI",
-   "valueCr": 0.58
-  },
-  {
-   "assets": "Nifty Healthcare Index",
-   "liquid": false,
-   "qty": 29795,
-   "symbol": "HEALTHAXIS",
-   "valueCr": 0.58
-  },
-  {
-   "assets": "SHRIRAM NIFTY 1D RATE LIQUID ETF",
-   "liquid": false,
-   "qty": 5068,
-   "symbol": "LIQUIDSHRI",
-   "valueCr": 0.58
-  },
-  {
-   "assets": "Mirae Asset Nifty 200 Alpha 30 ETF",
-   "liquid": false,
-   "qty": 217357,
-   "symbol": "ALPHAETF",
-   "valueCr": 0.57
-  },
-  {
-   "assets": "ICICI Prudential Nifty Financial Services Ex-Bank ETF",
-   "liquid": false,
-   "qty": 170104,
-   "symbol": "FINIETF",
-   "valueCr": 0.56
-  },
-  {
-   "assets": "BSE Insurance Index",
-   "liquid": false,
-   "qty": 367045,
-   "symbol": "INSUREIETF",
-   "valueCr": 0.56
-  },
-  {
-   "assets": "BSE MidSmall Private Banks Index",
-   "liquid": false,
-   "qty": 340248,
-   "symbol": "MIDBANKADD",
-   "valueCr": 0.55
-  },
-  {
-   "assets": "Mirae Asset Nifty Bank ETF",
-   "liquid": false,
-   "qty": 8366,
-   "symbol": "BANKETF",
-   "valueCr": 0.54
-  },
-  {
-   "assets": "Commodity - Silver",
-   "liquid": false,
-   "qty": 36155,
-   "symbol": "SILVERBND",
-   "valueCr": 0.54
-  },
-  {
-   "assets": "Mirae Asset Nifty MidSmallcap400 Momentum Quality 100 ETF",
-   "liquid": false,
-   "qty": 98665,
-   "symbol": "MIDSMALL",
-   "valueCr": 0.52
-  },
-  {
-   "assets": "BSE PSU Bank Index TRI",
-   "liquid": false,
-   "qty": 95904,
-   "symbol": "SBIPSUBNK",
-   "valueCr": 0.52
-  },
-  {
-   "assets": "Motilal Oswal S&P BSE Enhanced Value ETF",
-   "liquid": false,
-   "qty": 46016,
-   "symbol": "MOVALUE",
-   "valueCr": 0.51
-  },
-  {
-   "assets": "Nifty Oil & Gas Index",
-   "liquid": false,
-   "qty": 459871,
-   "symbol": "OILIETF",
-   "valueCr": 0.51
-  },
-  {
-   "assets": "Gold",
-   "liquid": false,
-   "qty": 43710,
-   "symbol": "LICMFGOLD",
-   "valueCr": 0.49
-  },
-  {
-   "assets": "Nifty Midcap 150 Momentum 50 Index",
-   "liquid": false,
-   "qty": 76306,
-   "symbol": "SBIMIDMOM",
-   "valueCr": 0.49
-  },
-  {
-   "assets": "Nifty Auto Index",
-   "liquid": false,
-   "qty": 162531,
-   "symbol": "AUTOIETF",
-   "valueCr": 0.48
-  },
-  {
-   "assets": "Nifty Energy Index",
-   "liquid": false,
-   "qty": 130943,
-   "symbol": "MOENERGY",
-   "valueCr": 0.48
-  },
-  {
-   "assets": "Edelweiss Silver ETF",
-   "liquid": false,
-   "qty": 31552,
-   "symbol": "ESILVER",
-   "valueCr": 0.47
-  },
-  {
-   "assets": "Domestic price of Silver",
-   "liquid": false,
-   "qty": 799770,
-   "symbol": "AONESILVER",
-   "valueCr": 0.46
-  },
-  {
-   "assets": "HDFC NIFTY NEXT 50 ETF",
-   "liquid": false,
-   "qty": 61681,
-   "symbol": "HDFCNEXT50",
-   "valueCr": 0.46
+   "valueCr": 0.81
   },
   {
    "assets": "Nifty 8-13 Yr G-Sec Index",
    "liquid": false,
-   "qty": 150492,
+   "qty": 258851,
    "symbol": "LTGILTCASE",
-   "valueCr": 0.46
-  },
-  {
-   "assets": "BSE Midcap 150 Momentum 30 TRI",
-   "liquid": false,
-   "qty": 355459,
-   "symbol": "MOMMIDCAP",
-   "valueCr": 0.46
-  },
-  {
-   "assets": "Edelweiss Gold ETF",
-   "liquid": false,
-   "qty": 36197,
-   "symbol": "EGOLD",
-   "valueCr": 0.45
-  },
-  {
-   "assets": "Nifty Metal Index",
-   "liquid": false,
-   "qty": 405668,
-   "symbol": "GROWWMETAL",
-   "valueCr": 0.45
-  },
-  {
-   "assets": "Nifty50 Value 20",
-   "liquid": false,
-   "qty": 315648,
-   "symbol": "NV20IETF",
-   "valueCr": 0.45
-  },
-  {
-   "assets": "Nifty India Digital Index",
-   "liquid": false,
-   "qty": 48744,
-   "symbol": "TNIDETF",
-   "valueCr": 0.45
-  },
-  {
-   "assets": "Nifty EV and New Age Automotive Total Return Index",
-   "liquid": false,
-   "qty": 133688,
-   "symbol": "EVINDIA",
-   "valueCr": 0.44
-  },
-  {
-   "assets": "Domestic Price of Physical Silver",
-   "liquid": false,
-   "qty": 30117,
-   "symbol": "MOSILVER",
-   "valueCr": 0.44
-  },
-  {
-   "assets": "Nifty Pharma",
-   "liquid": false,
-   "qty": 137203,
-   "symbol": "PHARMAIETF",
-   "valueCr": 0.43
-  },
-  {
-   "assets": "Index",
-   "liquid": false,
-   "qty": 355768,
-   "symbol": "GROWWNET",
-   "valueCr": 0.4
+   "valueCr": 0.79
   },
   {
    "assets": "SENSEX",
    "liquid": false,
-   "qty": 41842,
-   "symbol": "HDFCSENSEX",
-   "valueCr": 0.4
+   "qty": 8310,
+   "symbol": "SENSEXIETF",
+   "valueCr": 0.79
   },
   {
-   "assets": "Nifty PSU Bank Total Return Index",
+   "assets": "Nifty Chemicals Index (TRI)",
    "liquid": false,
-   "qty": 41541,
-   "symbol": "BANKPSU",
-   "valueCr": 0.39
+   "qty": 272138,
+   "symbol": "CHEMICAL",
+   "valueCr": 0.78
   },
   {
-   "assets": "HDFC NIFTY Private Bank ETF",
+   "assets": "Motilal Oswal S&P BSE Enhanced Value ETF",
    "liquid": false,
-   "qty": 120392,
-   "symbol": "HDFCPVTBAN",
-   "valueCr": 0.39
+   "qty": 70909,
+   "symbol": "MOVALUE",
+   "valueCr": 0.78
   },
   {
-   "assets": "Nifty BHARAT Bond",
+   "assets": "S&P BSE Midcap Select Index",
    "liquid": false,
-   "qty": 2306,
-   "symbol": "EBBETF0430",
-   "valueCr": 0.37
+   "qty": 384842,
+   "symbol": "MIDSELIETF",
+   "valueCr": 0.76
+  },
+  {
+   "assets": "HDFC NIFTY Midcap 150 ETF",
+   "liquid": false,
+   "qty": 330792,
+   "symbol": "HDFCMID150",
+   "valueCr": 0.75
+  },
+  {
+   "assets": "Nifty 100 TRI",
+   "liquid": false,
+   "qty": 27067,
+   "symbol": "NIF100BEES",
+   "valueCr": 0.75
+  },
+  {
+   "assets": "Nifty 50 Index - TRI",
+   "liquid": false,
+   "qty": 702437,
+   "symbol": "GROWWNIFTY",
+   "valueCr": 0.72
+  },
+  {
+   "assets": "ICICI Prudential Nifty Financial Services Ex-Bank ETF",
+   "liquid": false,
+   "qty": 219119,
+   "symbol": "FINIETF",
+   "valueCr": 0.71
+  },
+  {
+   "assets": "S&P BSE 500 index",
+   "liquid": false,
+   "qty": 175119,
+   "symbol": "BSE500IETF",
+   "valueCr": 0.7
   },
   {
    "assets": "Nifty Energy",
    "liquid": false,
-   "qty": 102176,
+   "qty": 192683,
    "symbol": "ENERGY",
+   "valueCr": 0.7
+  },
+  {
+   "assets": "Nifty Capital Markets Index",
+   "liquid": false,
+   "qty": 544922,
+   "symbol": "GROWWCAPM",
+   "valueCr": 0.7
+  },
+  {
+   "assets": "Mirae Asset Nifty 200 Alpha 30 ETF",
+   "liquid": false,
+   "qty": 268726,
+   "symbol": "ALPHAETF",
+   "valueCr": 0.69
+  },
+  {
+   "assets": "Nifty Healthcare TRI",
+   "liquid": false,
+   "qty": 340953,
+   "symbol": "HEALTHY",
+   "valueCr": 0.67
+  },
+  {
+   "assets": "Domestic price of Silver",
+   "liquid": false,
+   "qty": 1142723,
+   "symbol": "AONESILVER",
+   "valueCr": 0.64
+  },
+  {
+   "assets": "Gold",
+   "liquid": false,
+   "qty": 57426,
+   "symbol": "LICMFGOLD",
+   "valueCr": 0.64
+  },
+  {
+   "assets": "DSP Nifty Bank ETF",
+   "liquid": false,
+   "qty": 98536,
+   "symbol": "BANKADD",
+   "valueCr": 0.63
+  },
+  {
+   "assets": "Nifty 5 yr Benchmark G-Sec Index",
+   "liquid": false,
+   "qty": 93073,
+   "symbol": "GILT5YBEES",
+   "valueCr": 0.62
+  },
+  {
+   "assets": "DSP Nifty PSU Bank ETF",
+   "liquid": false,
+   "qty": 67910,
+   "symbol": "PSUBANKADD",
+   "valueCr": 0.62
+  },
+  {
+   "assets": "Kotak Nifty 100 Low Vol 30 ETF",
+   "liquid": false,
+   "qty": 268739,
+   "symbol": "LOWVOL1",
+   "valueCr": 0.58
+  },
+  {
+   "assets": "Nifty Cements Index TRI",
+   "liquid": false,
+   "qty": 425575,
+   "symbol": "CEMNTGROWW",
+   "valueCr": 0.56
+  },
+  {
+   "assets": "ICICI Prudential Nifty Infrastructure ETF",
+   "liquid": false,
+   "qty": 59141,
+   "symbol": "INFRAIETF",
+   "valueCr": 0.56
+  },
+  {
+   "assets": "Nifty Next 50 TRI",
+   "liquid": false,
+   "qty": 75564,
+   "symbol": "NEXT50ADD",
+   "valueCr": 0.54
+  },
+  {
+   "assets": "Motilal Oswal S&P BSE Healthcare ETF",
+   "liquid": false,
+   "qty": 88617,
+   "symbol": "MOHEALTH",
+   "valueCr": 0.52
+  },
+  {
+   "assets": "SENSEX",
+   "liquid": false,
+   "qty": 5681,
+   "symbol": "SENSEXBETA",
+   "valueCr": 0.52
+  },
+  {
+   "assets": "Index",
+   "liquid": false,
+   "qty": 491002,
+   "symbol": "GROWWRLTY",
+   "valueCr": 0.5
+  },
+  {
+   "assets": "Nifty India Consumption TRI",
+   "liquid": false,
+   "qty": 36215,
+   "symbol": "CONSUMBEES",
+   "valueCr": 0.49
+  },
+  {
+   "assets": "Nifty BHARAT Bond",
+   "liquid": false,
+   "qty": 3016,
+   "symbol": "EBBETF0430",
+   "valueCr": 0.49
+  },
+  {
+   "assets": "BSE PSU Bank Index TRI",
+   "liquid": false,
+   "qty": 92116,
+   "symbol": "SBIPSUBNK",
+   "valueCr": 0.49
+  },
+  {
+   "assets": "Bajaj Finserv Nifty Bank ETF",
+   "liquid": false,
+   "qty": 74573,
+   "symbol": "BANKBETF",
+   "valueCr": 0.48
+  },
+  {
+   "assets": "Nifty Financial Services Index",
+   "liquid": false,
+   "qty": 156948,
+   "symbol": "BFSI",
+   "valueCr": 0.46
+  },
+  {
+   "assets": "Nifty EV & New Age Automotive ETF",
+   "liquid": false,
+   "qty": 142907,
+   "symbol": "EVIETF",
+   "valueCr": 0.46
+  },
+  {
+   "assets": "HDFC NIFTY200 Momentum 30 ETF",
+   "liquid": false,
+   "qty": 151689,
+   "symbol": "HDFCMOMENT",
+   "valueCr": 0.46
+  },
+  {
+   "assets": "SENSEX",
+   "liquid": false,
+   "qty": 49399,
+   "symbol": "HDFCSENSEX",
+   "valueCr": 0.46
+  },
+  {
+   "assets": "Equity Index",
+   "liquid": false,
+   "qty": 312445,
+   "symbol": "INTERNET",
+   "valueCr": 0.46
+  },
+  {
+   "assets": "HDFC NIFTY Private Bank ETF",
+   "liquid": false,
+   "qty": 136826,
+   "symbol": "HDFCPVTBAN",
+   "valueCr": 0.44
+  },
+  {
+   "assets": "Gold",
+   "liquid": false,
+   "qty": 42922,
+   "symbol": "QGOLDHALF",
+   "valueCr": 0.44
+  },
+  {
+   "assets": "Nifty Oil & Gas Index",
+   "liquid": false,
+   "qty": 381035,
+   "symbol": "OILIETF",
+   "valueCr": 0.42
+  },
+  {
+   "assets": "DSP Nifty Private Bank ETF",
+   "liquid": false,
+   "qty": 128426,
+   "symbol": "PVTBANKADD",
+   "valueCr": 0.41
+  },
+  {
+   "assets": "NIFTY 50 Equal Weight Index",
+   "liquid": false,
+   "qty": 11345,
+   "symbol": "EQUAL50ADD",
+   "valueCr": 0.4
+  },
+  {
+   "assets": "HDFC NIFTY IT ETF",
+   "liquid": false,
+   "qty": 113640,
+   "symbol": "HDFCNIFIT",
+   "valueCr": 0.4
+  },
+  {
+   "assets": "Nifty Pharma",
+   "liquid": false,
+   "qty": 128862,
+   "symbol": "PHARMAIETF",
+   "valueCr": 0.4
+  },
+  {
+   "assets": "Nifty India Manufacturing Total Return Index",
+   "liquid": false,
+   "qty": 23732,
+   "symbol": "MAKEINDIA",
+   "valueCr": 0.39
+  },
+  {
+   "assets": "Domestic Price of Physical Silver",
+   "liquid": false,
+   "qty": 27362,
+   "symbol": "MOSILVER",
+   "valueCr": 0.39
+  },
+  {
+   "assets": "ICICI Prudential Nifty 10 yr Benchmark G-Sec ETF",
+   "liquid": false,
+   "qty": 14586,
+   "symbol": "GSEC10IETF",
+   "valueCr": 0.38
+  },
+  {
+   "assets": "Nifty Bank",
+   "liquid": false,
+   "qty": 57493,
+   "symbol": "ABSLBANETF",
    "valueCr": 0.37
   },
   {
-   "assets": "Nifty 50",
+   "assets": "Edelweiss Gold ETF",
    "liquid": false,
-   "qty": 13713,
-   "symbol": "MONIFTY",
+   "qty": 29959,
+   "symbol": "EGOLD",
    "valueCr": 0.37
   },
   {
-   "assets": "SBI NIFTY 1D Rate ETF",
+   "assets": "Nifty IT Index",
    "liquid": false,
-   "qty": 3526,
-   "symbol": "LIQUIDSBI",
+   "qty": 10167,
+   "symbol": "SBIIT",
+   "valueCr": 0.37
+  },
+  {
+   "assets": "HDFC NIFTY NEXT 50 ETF",
+   "liquid": false,
+   "qty": 49567,
+   "symbol": "HDFCNEXT50",
+   "valueCr": 0.36
+  },
+  {
+   "assets": "Commodity - Silver",
+   "liquid": false,
+   "qty": 24437,
+   "symbol": "SILVERBND",
+   "valueCr": 0.36
+  },
+  {
+   "assets": "Nifty India Consumption Index",
+   "liquid": false,
+   "qty": 27413,
+   "symbol": "CONSUMIETF",
    "valueCr": 0.35
   },
   {
-   "assets": "Nifty PSU Bank Index - TRI",
+   "assets": "Nifty Midcap 150 Momentum 50 Index",
    "liquid": false,
-   "qty": 36400,
-   "symbol": "GROWWPSUBK",
+   "qty": 52964,
+   "symbol": "SBIMIDMOM",
    "valueCr": 0.34
   },
   {
-   "assets": "Nifty Total Market Momentum Quality 50 TRI",
+   "assets": "Nifty500 Multicap 50:25:25 Index",
    "liquid": false,
-   "qty": 310977,
-   "symbol": "AONETMMQ50",
+   "qty": 198527,
+   "symbol": "MULTICAP",
    "valueCr": 0.33
   },
   {
    "assets": "Silver",
    "liquid": false,
-   "qty": 219226,
+   "qty": 219574,
    "symbol": "IVZSILVER",
-   "valueCr": 0.33
+   "valueCr": 0.32
   },
   {
-   "assets": "Nifty BHARAT Bond",
+   "assets": "Nifty Midcap 100 TRI",
    "liquid": false,
-   "qty": 2129,
-   "symbol": "EBBETF0431",
-   "valueCr": 0.31
+   "qty": 88038,
+   "symbol": "MOLOWVOL",
+   "valueCr": 0.32
   },
   {
-   "assets": "Nifty Dividend Opportunities 50 TRI",
+   "assets": "Aditya Birla Sun Life CRISIL Overnight Fund AI ETF",
    "liquid": false,
-   "qty": 37354,
-   "symbol": "DIVOPPBEES",
+   "qty": 3032,
+   "symbol": "ABSLLIQUID",
+   "valueCr": 0.3
+  },
+  {
+   "assets": "Nifty 500 Momentum 50 Index- Total Return Index",
+   "liquid": false,
+   "qty": 259495,
+   "symbol": "GROWWMOM50",
    "valueCr": 0.29
   },
   {
-   "assets": "Nifty India Consumption Index",
+   "assets": "Nifty 500 Healthcare Index",
    "liquid": false,
-   "qty": 20818,
-   "symbol": "CONSUMIETF",
-   "valueCr": 0.27
+   "qty": 119124,
+   "symbol": "HEALTHCARE",
+   "valueCr": 0.29
   },
   {
-   "assets": "Nifty EV & New Age Automotive ETF",
+   "assets": "Nifty Energy Index",
    "liquid": false,
-   "qty": 83585,
-   "symbol": "EVIETF",
-   "valueCr": 0.27
+   "qty": 76232,
+   "symbol": "MOENERGY",
+   "valueCr": 0.28
   },
   {
-   "assets": "HDFC NIFTY200 Momentum 30 ETF",
+   "assets": "Nifty 5 yr Benchmark G-Sec Index",
    "liquid": false,
-   "qty": 88343,
-   "symbol": "HDFCMOMENT",
+   "qty": 42190,
+   "symbol": "MOGSEC",
+   "valueCr": 0.28
+  },
+  {
+   "assets": "UTI Nifty Midcap 150 Exchange Traded Fund (ETF)",
+   "liquid": false,
+   "qty": 12076,
+   "symbol": "MIDCAPBETA",
    "valueCr": 0.27
   },
   {
    "assets": "Nifty 50",
    "liquid": false,
-   "qty": 9534,
-   "symbol": "NIFTYAXIS",
+   "qty": 10042,
+   "symbol": "MONIFTY",
    "valueCr": 0.27
-  },
-  {
-   "assets": "Nifty 100",
-   "liquid": false,
-   "qty": 88195,
-   "symbol": "NIF100IETF",
-   "valueCr": 0.26
-  },
-  {
-   "assets": "Nifty200 Value 30 Index",
-   "liquid": false,
-   "qty": 176620,
-   "symbol": "VAL30IETF",
-   "valueCr": 0.26
-  },
-  {
-   "assets": "Nifty500 Value 50 TRI",
-   "liquid": false,
-   "qty": 77794,
-   "symbol": "VALUEAXIS",
-   "valueCr": 0.24
-  },
-  {
-   "assets": "BSE Capital Markets & Insurance Total Return Index",
-   "liquid": false,
-   "qty": 92745,
-   "symbol": "ECAPINSURE",
-   "valueCr": 0.23
-  },
-  {
-   "assets": "Index",
-   "liquid": false,
-   "qty": 220017,
-   "symbol": "GROWWRLTY",
-   "valueCr": 0.23
-  },
-  {
-   "assets": "Domestic price of Gold",
-   "liquid": false,
-   "qty": 187469,
-   "symbol": "AONEGOLD",
-   "valueCr": 0.22
-  },
-  {
-   "assets": "Domestic Price of Physical Gold",
-   "liquid": false,
-   "qty": 18194,
-   "symbol": "MOGOLD",
-   "valueCr": 0.22
-  },
-  {
-   "assets": "Nifty India New AgeConsumption",
-   "liquid": false,
-   "qty": 172689,
-   "symbol": "CONSUMER",
-   "valueCr": 0.21
-  },
-  {
-   "assets": "Gold",
-   "liquid": false,
-   "qty": 18994,
-   "symbol": "IVZINGOLD",
-   "valueCr": 0.21
-  },
-  {
-   "assets": "Nifty Next 50",
-   "liquid": false,
-   "qty": 26521,
-   "symbol": "NEXT50BETA",
-   "valueCr": 0.21
-  },
-  {
-   "assets": "Nifty IT Index",
-   "liquid": false,
-   "qty": 5901,
-   "symbol": "SBIIT",
-   "valueCr": 0.21
-  },
-  {
-   "assets": "Mirae Asset S&P BSE Sensex ETF",
-   "liquid": false,
-   "qty": 23954,
-   "symbol": "SENSEXETF",
-   "valueCr": 0.21
-  },
-  {
-   "assets": "Nifty50 Equal Weight",
-   "liquid": false,
-   "qty": 5864,
-   "symbol": "EQUAL50",
-   "valueCr": 0.2
-  },
-  {
-   "assets": "Kotak Nifty 100 Low Vol 30 ETF",
-   "liquid": false,
-   "qty": 89469,
-   "symbol": "LOWVOL1",
-   "valueCr": 0.2
-  },
-  {
-   "assets": "Nifty Midcap 50 Index",
-   "liquid": false,
-   "qty": 111843,
-   "symbol": "MIDCAP",
-   "valueCr": 0.2
-  },
-  {
-   "assets": "S&P BSE Midcap Select Index",
-   "liquid": false,
-   "qty": 99215,
-   "symbol": "MIDSELIETF",
-   "valueCr": 0.2
-  },
-  {
-   "assets": "Nifty 200 Momentum 30 Total Return Index",
-   "liquid": false,
-   "qty": 32369,
-   "symbol": "MOMOMENTUM",
-   "valueCr": 0.2
-  },
-  {
-   "assets": "Nifty Next 50 Index",
-   "liquid": false,
-   "qty": 27313,
-   "symbol": "NEXT50ETF",
-   "valueCr": 0.2
-  },
-  {
-   "assets": "HDFC NIFTY Growth Sectors 15 ETF",
-   "liquid": false,
-   "qty": 14718,
-   "symbol": "HDFCGROWTH",
-   "valueCr": 0.19
-  },
-  {
-   "assets": "DSP Nifty Healthcare ETF",
-   "liquid": false,
-   "qty": 100114,
-   "symbol": "HEALTHADD",
-   "valueCr": 0.19
-  },
-  {
-   "assets": "Nifty 500 Healthcare Index",
-   "liquid": false,
-   "qty": 76424,
-   "symbol": "HEALTHCARE",
-   "valueCr": 0.19
-  },
-  {
-   "assets": "BSE Top 10 Banks Index (TRI)",
-   "liquid": false,
-   "qty": 95920,
-   "symbol": "BANK10ADD",
-   "valueCr": 0.18
-  },
-  {
-   "assets": "Equity Index",
-   "liquid": false,
-   "qty": 120008,
-   "symbol": "INTERNET",
-   "valueCr": 0.18
-  },
-  {
-   "assets": "Nifty India Tourism Total Return Index",
-   "liquid": false,
-   "qty": 21361,
-   "symbol": "MOTOUR",
-   "valueCr": 0.18
-  },
-  {
-   "assets": "Nifty50 Value20 TRI",
-   "liquid": false,
-   "qty": 12307,
-   "symbol": "NV20BEES",
-   "valueCr": 0.18
-  },
-  {
-   "assets": "Nifty Total Market Index",
-   "liquid": false,
-   "qty": 142993,
-   "symbol": "AONETOTAL",
-   "valueCr": 0.17
-  },
-  {
-   "assets": "Nifty 5 yr Benchmark G-Sec Index",
-   "liquid": false,
-   "qty": 25546,
-   "symbol": "MOGSEC",
-   "valueCr": 0.17
-  },
-  {
-   "assets": "Nifty Midcap 150 Quality 50 Index",
-   "liquid": false,
-   "qty": 64790,
-   "symbol": "MIDQ50ADD",
-   "valueCr": 0.16
-  },
-  {
-   "assets": "HDFC NIFTY 100 ETF",
-   "liquid": false,
-   "qty": 53668,
-   "symbol": "HDFCNIF100",
-   "valueCr": 0.15
-  },
-  {
-   "assets": "HDFC NIFTY IT ETF",
-   "liquid": false,
-   "qty": 42542,
-   "symbol": "HDFCNIFIT",
-   "valueCr": 0.15
-  },
-  {
-   "assets": "Nifty India Manufacturing TRI",
-   "liquid": false,
-   "qty": 9325,
-   "symbol": "MANUFGBEES",
-   "valueCr": 0.15
-  },
-  {
-   "assets": "Nifty Midcap 150 Index",
-   "liquid": false,
-   "qty": 64738,
-   "symbol": "MID150",
-   "valueCr": 0.15
-  },
-  {
-   "assets": "Nifty500 Multicap 50:25:25 Index",
-   "liquid": false,
-   "qty": 89991,
-   "symbol": "MULTICAP",
-   "valueCr": 0.15
-  },
-  {
-   "assets": "Commodity-Silver",
-   "liquid": false,
-   "qty": 10281,
-   "symbol": "SILVER360",
-   "valueCr": 0.15
-  },
-  {
-   "assets": "NIFTY 50 Equal Weight Index",
-   "liquid": false,
-   "qty": 3841,
-   "symbol": "EQUAL50ADD",
-   "valueCr": 0.14
-  },
-  {
-   "assets": "INDEX",
-   "liquid": false,
-   "qty": 105571,
-   "symbol": "NIFTYJBLK",
-   "valueCr": 0.14
-  },
-  {
-   "assets": "DSP Nifty Private Bank ETF",
-   "liquid": false,
-   "qty": 44619,
-   "symbol": "PVTBANKADD",
-   "valueCr": 0.14
-  },
-  {
-   "assets": "ICICI Prudential Nifty 200 Quality 30 ETF",
-   "liquid": false,
-   "qty": 68646,
-   "symbol": "QUAL30IETF",
-   "valueCr": 0.14
-  },
-  {
-   "assets": "Aditya Birla Sun Life CRISIL Overnight Fund AI ETF",
-   "liquid": false,
-   "qty": 1349,
-   "symbol": "ABSLLIQUID",
-   "valueCr": 0.13
-  },
-  {
-   "assets": "Commodity - Gold",
-   "liquid": false,
-   "qty": 10274,
-   "symbol": "GOLDBND",
-   "valueCr": 0.13
-  },
-  {
-   "assets": "SENSEX",
-   "liquid": false,
-   "qty": 1371,
-   "symbol": "SENSEXBETA",
-   "valueCr": 0.13
-  },
-  {
-   "assets": "Kotak Nifty India Consumption ETF",
-   "liquid": false,
-   "qty": 95953,
-   "symbol": "CONS",
-   "valueCr": 0.12
-  },
-  {
-   "assets": "Nifty 200 Index- Total Return Index",
-   "liquid": false,
-   "qty": 98200,
-   "symbol": "GROWWN200",
-   "valueCr": 0.12
-  },
-  {
-   "assets": "Commodity",
-   "liquid": false,
-   "qty": 11530,
-   "symbol": "HSBCGOLD",
-   "valueCr": 0.12
-  },
-  {
-   "assets": "Aditya Birla Sun Life Nifty PSE ETF",
-   "liquid": false,
-   "qty": 106905,
-   "symbol": "ABSLPSE",
-   "valueCr": 0.11
-  },
-  {
-   "assets": "DSP Nifty IT ETF",
-   "liquid": false,
-   "qty": 32271,
-   "symbol": "ITADD",
-   "valueCr": 0.11
-  },
-  {
-   "assets": "Nifty Smallcap 250 Index",
-   "liquid": false,
-   "qty": 60791,
-   "symbol": "SMALLIETF",
-   "valueCr": 0.11
-  },
-  {
-   "assets": "Commodity-Gold",
-   "liquid": false,
-   "qty": 8332,
-   "symbol": "GOLD360",
-   "valueCr": 0.1
-  },
-  {
-   "assets": "Kotak Nifty MNC ETF",
-   "liquid": false,
-   "qty": 30268,
-   "symbol": "MNC",
-   "valueCr": 0.1
-  },
-  {
-   "assets": "Nifty Midcap 150 Momentum 50 Total Return Index",
-   "liquid": false,
-   "qty": 16023,
-   "symbol": "MOMIDMTM",
-   "valueCr": 0.1
-  },
-  {
-   "assets": "Nifty Energy",
-   "liquid": false,
-   "qty": 49264,
-   "symbol": "ENERGYAXIS",
-   "valueCr": 0.09
-  },
-  {
-   "assets": "UTI Nifty Midcap 150 Exchange Traded Fund (ETF)",
-   "liquid": false,
-   "qty": 4130,
-   "symbol": "MIDCAPBETA",
-   "valueCr": 0.09
-  },
-  {
-   "assets": "BSE Select IPO Total Return Index",
-   "liquid": false,
-   "qty": 18136,
-   "symbol": "MOIPO",
-   "valueCr": 0.09
-  },
-  {
-   "assets": "BSE Select IPO Index",
-   "liquid": false,
-   "qty": 17885,
-   "symbol": "SELECTIPO",
-   "valueCr": 0.09
-  },
-  {
-   "assets": "Nifty 50 Index",
-   "liquid": false,
-   "qty": 74671,
-   "symbol": "AONENIFTY",
-   "valueCr": 0.08
-  },
-  {
-   "assets": "Nifty500 Multicap Momentum Quality 50 Total Return Index",
-   "liquid": false,
-   "qty": 18422,
-   "symbol": "EMULTIMQ",
-   "valueCr": 0.08
-  },
-  {
-   "assets": "Nifty Smallcap 250 Index - TRI",
-   "liquid": false,
-   "qty": 80121,
-   "symbol": "GROWWSC250",
-   "valueCr": 0.08
-  },
-  {
-   "assets": "Nifty Midcap 150 Index",
-   "liquid": false,
-   "qty": 35761,
-   "symbol": "MIDCAPADD",
-   "valueCr": 0.08
-  },
-  {
-   "assets": "Nifty50 Equal Weight",
-   "liquid": false,
-   "qty": 22912,
-   "symbol": "SBIEQLWT50",
-   "valueCr": 0.08
-  },
-  {
-   "assets": "Nifty 500 Momentum 50 Index- Total Return Index",
-   "liquid": false,
-   "qty": 60585,
-   "symbol": "GROWWMOM50",
-   "valueCr": 0.07
-  },
-  {
-   "assets": "Nifty 100 Equal Weight Index",
-   "liquid": false,
-   "qty": 18583,
-   "symbol": "NIFTY100EW",
-   "valueCr": 0.07
   },
   {
    "assets": "Bajaj Finserv Nifty 50 ETF",
    "liquid": false,
-   "qty": 2524,
+   "qty": 10436,
    "symbol": "NIFTYBETF",
-   "valueCr": 0.07
+   "valueCr": 0.27
+  },
+  {
+   "assets": "BSE Select IPO Index",
+   "liquid": false,
+   "qty": 55328,
+   "symbol": "SELECTIPO",
+   "valueCr": 0.27
+  },
+  {
+   "assets": "Nifty 50 Index",
+   "liquid": false,
+   "qty": 246604,
+   "symbol": "AONENIFTY",
+   "valueCr": 0.26
+  },
+  {
+   "assets": "Nifty Total Market Momentum Quality 50 TRI",
+   "liquid": false,
+   "qty": 247752,
+   "symbol": "AONETMMQ50",
+   "valueCr": 0.26
+  },
+  {
+   "assets": "Nifty Metal Index",
+   "liquid": false,
+   "qty": 241379,
+   "symbol": "GROWWMETAL",
+   "valueCr": 0.26
+  },
+  {
+   "assets": "Nifty50 Value 20",
+   "liquid": false,
+   "qty": 181572,
+   "symbol": "NV20IETF",
+   "valueCr": 0.26
+  },
+  {
+   "assets": "Domestic price of Gold",
+   "liquid": false,
+   "qty": 213655,
+   "symbol": "AONEGOLD",
+   "valueCr": 0.25
+  },
+  {
+   "assets": "Nifty EV and New Age Automotive Total Return Index",
+   "liquid": false,
+   "qty": 78728,
+   "symbol": "EVINDIA",
+   "valueCr": 0.25
+  },
+  {
+   "assets": "Domestic Price of Physical Gold",
+   "liquid": false,
+   "qty": 19952,
+   "symbol": "MOGOLD",
+   "valueCr": 0.24
+  },
+  {
+   "assets": "Commodity-Silver",
+   "liquid": false,
+   "qty": 16743,
+   "symbol": "SILVER360",
+   "valueCr": 0.24
+  },
+  {
+   "assets": "Nifty PSU Bank Total Return Index",
+   "liquid": false,
+   "qty": 24729,
+   "symbol": "BANKPSU",
+   "valueCr": 0.23
+  },
+  {
+   "assets": "Mirae Asset S&P BSE Sensex ETF",
+   "liquid": false,
+   "qty": 26999,
+   "symbol": "SENSEXETF",
+   "valueCr": 0.23
+  },
+  {
+   "assets": "NIFTY IT Index",
+   "liquid": false,
+   "qty": 6062,
+   "symbol": "ITAXIS",
+   "valueCr": 0.22
+  },
+  {
+   "assets": "SHRIRAM NIFTY 1D RATE LIQUID ETF",
+   "liquid": false,
+   "qty": 1974,
+   "symbol": "LIQUIDSHRI",
+   "valueCr": 0.22
+  },
+  {
+   "assets": "Shariah",
+   "liquid": false,
+   "qty": 4508,
+   "symbol": "SHARIABEES",
+   "valueCr": 0.22
   },
   {
    "assets": "Nifty Midcap 150 Index",
    "liquid": false,
-   "qty": 30665,
-   "symbol": "SBIMID150",
-   "valueCr": 0.07
+   "qty": 93755,
+   "symbol": "MID150",
+   "valueCr": 0.21
   },
   {
-   "assets": "Nifty Smallcap 250 Index",
+   "assets": "Commodity-Gold",
    "liquid": false,
-   "qty": 37301,
-   "symbol": "SBISMLETF",
-   "valueCr": 0.07
+   "qty": 16663,
+   "symbol": "GOLD360",
+   "valueCr": 0.2
   },
   {
-   "assets": "Nifty 500 Value 50",
+   "assets": "Index",
    "liquid": false,
-   "qty": 43763,
-   "symbol": "VALUE",
-   "valueCr": 0.07
+   "qty": 185797,
+   "symbol": "GROWWNET",
+   "valueCr": 0.2
+  },
+  {
+   "assets": "INDEX",
+   "liquid": false,
+   "qty": 155435,
+   "symbol": "NIFTYJBLK",
+   "valueCr": 0.2
+  },
+  {
+   "assets": "Nifty India Digital Index",
+   "liquid": false,
+   "qty": 21875,
+   "symbol": "TNIDETF",
+   "valueCr": 0.2
+  },
+  {
+   "assets": "Nifty Total Market Index",
+   "liquid": false,
+   "qty": 160329,
+   "symbol": "AONETOTAL",
+   "valueCr": 0.19
+  },
+  {
+   "assets": "Nifty Private Bank Index",
+   "liquid": false,
+   "qty": 5921,
+   "symbol": "NPBET",
+   "valueCr": 0.19
+  },
+  {
+   "assets": "Nifty 100",
+   "liquid": false,
+   "qty": 62432,
+   "symbol": "NIF100IETF",
+   "valueCr": 0.18
+  },
+  {
+   "assets": "Nifty50 Value 20",
+   "liquid": false,
+   "qty": 124121,
+   "symbol": "NV20",
+   "valueCr": 0.18
   },
   {
    "assets": "Gold",
    "liquid": false,
-   "qty": 4558,
-   "symbol": "CHOICEGOLD",
-   "valueCr": 0.06
+   "qty": 15762,
+   "symbol": "IVZINGOLD",
+   "valueCr": 0.17
+  },
+  {
+   "assets": "Nifty 200 Momentum 30 Total Return Index",
+   "liquid": false,
+   "qty": 28196,
+   "symbol": "MOMOMENTUM",
+   "valueCr": 0.17
+  },
+  {
+   "assets": "Nifty 50",
+   "liquid": false,
+   "qty": 6213,
+   "symbol": "QNIFTY",
+   "valueCr": 0.17
+  },
+  {
+   "assets": "Nifty200 Value 30 Index",
+   "liquid": false,
+   "qty": 117739,
+   "symbol": "VAL30IETF",
+   "valueCr": 0.17
+  },
+  {
+   "assets": "Nifty PSU Bank Index - TRI",
+   "liquid": false,
+   "qty": 17149,
+   "symbol": "GROWWPSUBK",
+   "valueCr": 0.16
+  },
+  {
+   "assets": "Nifty Healthcare Index",
+   "liquid": false,
+   "qty": 8413,
+   "symbol": "HEALTHAXIS",
+   "valueCr": 0.16
+  },
+  {
+   "assets": "Nifty Next 50",
+   "liquid": false,
+   "qty": 20767,
+   "symbol": "NEXT50BETA",
+   "valueCr": 0.16
+  },
+  {
+   "assets": "ICICI Prudential Nifty 200 Quality 30 ETF",
+   "liquid": false,
+   "qty": 79219,
+   "symbol": "QUAL30IETF",
+   "valueCr": 0.16
   },
   {
    "assets": "Nifty Chemicals Index - TRI",
    "liquid": false,
-   "qty": 20643,
+   "qty": 51089,
    "symbol": "GROWWCHEM",
-   "valueCr": 0.06
+   "valueCr": 0.15
+  },
+  {
+   "assets": "HDFC NIFTY100 Quality 30 ETF",
+   "liquid": false,
+   "qty": 24780,
+   "symbol": "HDFCQUAL",
+   "valueCr": 0.15
+  },
+  {
+   "assets": "Nifty Midcap 150 Momentum 50 Total Return Index",
+   "liquid": false,
+   "qty": 23597,
+   "symbol": "MOMIDMTM",
+   "valueCr": 0.15
+  },
+  {
+   "assets": "Nifty India Tourism Total Return Index",
+   "liquid": false,
+   "qty": 18182,
+   "symbol": "MOTOUR",
+   "valueCr": 0.15
   },
   {
    "assets": "HDFC S&P BSE 500 ETF",
    "liquid": false,
-   "qty": 15033,
+   "qty": 35466,
    "symbol": "HDFCBSE500",
+   "valueCr": 0.14
+  },
+  {
+   "assets": "Nifty Next 50",
+   "liquid": false,
+   "qty": 17414,
+   "symbol": "ABSLNN50ET",
+   "valueCr": 0.13
+  },
+  {
+   "assets": "Commodity",
+   "liquid": false,
+   "qty": 11923,
+   "symbol": "HSBCGOLD",
+   "valueCr": 0.13
+  },
+  {
+   "assets": "Nifty500 Value 50 TRI",
+   "liquid": false,
+   "qty": 40974,
+   "symbol": "VALUEAXIS",
+   "valueCr": 0.13
+  },
+  {
+   "assets": "Nifty India New AgeConsumption",
+   "liquid": false,
+   "qty": 102092,
+   "symbol": "CONSUMER",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Nifty Dividend Opportunities 50 TRI",
+   "liquid": false,
+   "qty": 16014,
+   "symbol": "DIVOPPBEES",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Nifty LargeMidcap 250 TRI",
+   "liquid": false,
+   "qty": 71297,
+   "symbol": "ELM250",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Commodity - Gold",
+   "liquid": false,
+   "qty": 9966,
+   "symbol": "GOLDBND",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Nifty Smallcap 250 Index - TRI",
+   "liquid": false,
+   "qty": 119977,
+   "symbol": "GROWWSC250",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "HDFC NIFTY Growth Sectors 15 ETF",
+   "liquid": false,
+   "qty": 9316,
+   "symbol": "HDFCGROWTH",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Nifty 50",
+   "liquid": false,
+   "qty": 4232,
+   "symbol": "LICNETFN50",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Nifty Metal Index",
+   "liquid": false,
+   "qty": 106834,
+   "symbol": "MOMETAL",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Nifty Next 50 Total Return Index",
+   "liquid": false,
+   "qty": 16980,
+   "symbol": "MONEXT50",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Motilal Oswal S&P BSE Quality ETF",
+   "liquid": false,
+   "qty": 6313,
+   "symbol": "MOQUALITY",
+   "valueCr": 0.12
+  },
+  {
+   "assets": "Nifty500 Flexicap Quality 30 TRI",
+   "liquid": false,
+   "qty": 108332,
+   "symbol": "FLEXIADD",
+   "valueCr": 0.11
+  },
+  {
+   "assets": "SBI NIFTY 1D Rate ETF",
+   "liquid": false,
+   "qty": 1105,
+   "symbol": "LIQUIDSBI",
+   "valueCr": 0.11
+  },
+  {
+   "assets": "Nifty Next 50 Index",
+   "liquid": false,
+   "qty": 15145,
+   "symbol": "NEXT50ETF",
+   "valueCr": 0.11
+  },
+  {
+   "assets": "Nifty50 Value20 TRI",
+   "liquid": false,
+   "qty": 7743,
+   "symbol": "NV20BEES",
+   "valueCr": 0.11
+  },
+  {
+   "assets": "Nifty 100 Equal Weight Index",
+   "liquid": false,
+   "qty": 29897,
+   "symbol": "NIFTY100EW",
+   "valueCr": 0.1
+  },
+  {
+   "assets": "Nifty Next 100",
+   "liquid": false,
+   "qty": 91601,
+   "symbol": "NXT100CASE",
+   "valueCr": 0.1
+  },
+  {
+   "assets": "Index (BSE LargeMid (60:40) Stable Dividend 50)",
+   "liquid": false,
+   "qty": 23546,
+   "symbol": "ELMDIV",
+   "valueCr": 0.09
+  },
+  {
+   "assets": "NIFTY100 ESG SECTOR LEADERS",
+   "liquid": false,
+   "qty": 20642,
+   "symbol": "ESG",
+   "valueCr": 0.09
+  },
+  {
+   "assets": "Kotak Nifty MNC ETF",
+   "liquid": false,
+   "qty": 27189,
+   "symbol": "MNC",
+   "valueCr": 0.09
+  },
+  {
+   "assets": "HDFC NIFTY 100 ETF",
+   "liquid": false,
+   "qty": 30250,
+   "symbol": "HDFCNIF100",
+   "valueCr": 0.08
+  },
+  {
+   "assets": "BSE Insurance Index",
+   "liquid": false,
+   "qty": 52179,
+   "symbol": "INSURADD",
+   "valueCr": 0.08
+  },
+  {
+   "assets": "Nifty India Consumption Index",
+   "liquid": false,
+   "qty": 5934,
+   "symbol": "SBICONS",
+   "valueCr": 0.08
+  },
+  {
+   "assets": "Nifty Smallcap 250 Index",
+   "liquid": false,
+   "qty": 43672,
+   "symbol": "SBISMLETF",
+   "valueCr": 0.08
+  },
+  {
+   "assets": "Nifty 50 TRI",
+   "liquid": false,
+   "qty": 27872,
+   "symbol": "ENIFTY",
+   "valueCr": 0.07
+  },
+  {
+   "assets": "DSP Nifty Healthcare ETF",
+   "liquid": false,
+   "qty": 35981,
+   "symbol": "HEALTHADD",
+   "valueCr": 0.07
+  },
+  {
+   "assets": "BSE Sensex Next 50",
+   "liquid": false,
+   "qty": 7574,
+   "symbol": "SNXT50BETA",
+   "valueCr": 0.07
+  },
+  {
+   "assets": "Aditya Birla Sun Life Nifty PSE ETF",
+   "liquid": false,
+   "qty": 55607,
+   "symbol": "ABSLPSE",
+   "valueCr": 0.06
+  },
+  {
+   "assets": "Gold",
+   "liquid": false,
+   "qty": 5135,
+   "symbol": "CHOICEGOLD",
+   "valueCr": 0.06
+  },
+  {
+   "assets": "BSE Capital Markets & Insurance Total Return Index",
+   "liquid": false,
+   "qty": 25049,
+   "symbol": "ECAPINSURE",
    "valueCr": 0.06
   },
   {
    "assets": "Nifty Metal Index TRI",
    "liquid": false,
-   "qty": 5544,
+   "qty": 5217,
    "symbol": "HDFCNIMEG",
    "valueCr": 0.06
   },
   {
-   "assets": "Aditya Birla Sun Life Nifty 200 Momentum 30 ETF",
+   "assets": "DSP Nifty IT ETF",
    "liquid": false,
-   "qty": 19279,
-   "symbol": "MOMENTUM",
+   "qty": 16712,
+   "symbol": "ITADD",
    "valueCr": 0.06
   },
   {
-   "assets": "MSCI India Index",
+   "assets": "Tata Nifty 50 Exchange Traded Fund",
    "liquid": false,
-   "qty": 19694,
-   "symbol": "MSCIINDIA",
+   "qty": 2229,
+   "symbol": "NETF",
    "valueCr": 0.06
   },
   {
-   "assets": "Nifty50 Value 20",
+   "assets": "Nifty50 Equal Weight",
    "liquid": false,
-   "qty": 40188,
-   "symbol": "NV20",
+   "qty": 18009,
+   "symbol": "SBIEQLWT50",
    "valueCr": 0.06
   },
   {
    "assets": "Commodity - Silver",
    "liquid": false,
-   "qty": 38657,
+   "qty": 37926,
    "symbol": "SILVER001",
    "valueCr": 0.06
   },
   {
-   "assets": "Nifty FMCG Index (TRI)",
+   "assets": "Nifty Smallcap 250 Index",
    "liquid": false,
-   "qty": 9781,
-   "symbol": "FMCGADD",
+   "qty": 34792,
+   "symbol": "SMALLIETF",
+   "valueCr": 0.06
+  },
+  {
+   "assets": "Commodity Gold",
+   "liquid": false,
+   "qty": 4682,
+   "symbol": "UNIONGOLD",
+   "valueCr": 0.06
+  },
+  {
+   "assets": "Nifty Midcap 150 Index - TRI",
+   "liquid": false,
+   "qty": 2344,
+   "symbol": "GROWWMC150",
    "valueCr": 0.05
   },
   {
-   "assets": "HDFC NIFTY100 Quality 30 ETF",
+   "assets": "HDFC NIFTY50 Value 20 ETF",
    "liquid": false,
-   "qty": 7510,
-   "symbol": "HDFCQUAL",
+   "qty": 3687,
+   "symbol": "HDFCVALUE",
    "valueCr": 0.05
   },
   {
-   "assets": "NIFTY IT Index",
+   "assets": "Nifty India Manufacturing TRI",
    "liquid": false,
-   "qty": 1493,
-   "symbol": "ITAXIS",
+   "qty": 3340,
+   "symbol": "MANUFGBEES",
    "valueCr": 0.05
   },
   {
-   "assets": "Nifty Midcap 100 TRI",
+   "assets": "Nifty Smallcap 250 Index",
    "liquid": false,
-   "qty": 14478,
-   "symbol": "MOLOWVOL",
+   "qty": 26336,
+   "symbol": "SMALLADD",
    "valueCr": 0.05
   },
   {
-   "assets": "Nifty Metal Index",
+   "assets": "BSE Sensex Next 30 Index",
    "liquid": false,
-   "qty": 43949,
-   "symbol": "MOMETAL",
+   "qty": 12110,
+   "symbol": "SNXT30BEES",
    "valueCr": 0.05
+  },
+  {
+   "assets": "Nifty Top 15 Equal Weight Index",
+   "liquid": false,
+   "qty": 47820,
+   "symbol": "TOP15IETF",
+   "valueCr": 0.05
+  },
+  {
+   "assets": "Nifty BHARAT Bond Index - April 2032",
+   "liquid": false,
+   "qty": 321,
+   "symbol": "BBETF0432",
+   "valueCr": 0.04
+  },
+  {
+   "assets": "Baroda BNP Paribas Gold ETF",
+   "liquid": false,
+   "qty": 3732,
+   "symbol": "BBNPPGOLD",
+   "valueCr": 0.04
+  },
+  {
+   "assets": "Nifty500 Multicap Momentum Quality 50 Total Return Index",
+   "liquid": false,
+   "qty": 8814,
+   "symbol": "EMULTIMQ",
+   "valueCr": 0.04
+  },
+  {
+   "assets": "BSE 200 Equal Weight",
+   "liquid": false,
+   "qty": 27783,
+   "symbol": "EQUAL200",
+   "valueCr": 0.04
   },
   {
    "assets": "Nifty 50",
    "liquid": false,
-   "qty": 1653,
-   "symbol": "QNIFTY",
-   "valueCr": 0.05
-  },
-  {
-   "assets": "BSE Sensex Next 50",
-   "liquid": false,
-   "qty": 5655,
-   "symbol": "SNXT50BETA",
-   "valueCr": 0.05
-  },
-  {
-   "assets": "Nifty Next 50",
-   "liquid": false,
-   "qty": 4637,
-   "symbol": "ABSLNN50ET",
+   "qty": 1545,
+   "symbol": "IDFNIFTYET",
    "valueCr": 0.04
   },
   {
-   "assets": "Nifty500 Flexicap Quality 30 TRI",
+   "assets": "Aditya Birla Sun Life Nifty 200 Momentum 30 ETF",
    "liquid": false,
-   "qty": 34873,
-   "symbol": "FLEXIADD",
+   "qty": 12212,
+   "symbol": "MOMENTUM",
    "valueCr": 0.04
   },
   {
    "assets": "Nifty REITs & Realty",
    "liquid": false,
-   "qty": 42771,
+   "qty": 42569,
    "symbol": "MOREIT",
    "valueCr": 0.04
   },
   {
-   "assets": "Nifty 200 Quality 30 Index",
+   "assets": "Nifty 10 yr Benchmark G-Sec Index",
    "liquid": false,
-   "qty": 1697,
-   "symbol": "SBIQUALITY",
+   "qty": 1616,
+   "symbol": "SBI10YGILT",
    "valueCr": 0.04
   },
   {
-   "assets": "Nifty Smallcap 250 Index",
+   "assets": "Nifty Midcap 150 Index",
    "liquid": false,
-   "qty": 19978,
-   "symbol": "SMALLADD",
+   "qty": 18870,
+   "symbol": "SBIMID150",
    "valueCr": 0.04
   },
   {
-   "assets": "BSE Sensex Next 30 Index",
+   "assets": "Nifty Bank",
    "liquid": false,
-   "qty": 9616,
-   "symbol": "SNXT30BEES",
-   "valueCr": 0.04
-  },
-  {
-   "assets": "Nifty Top 15 Equal Weight Index",
-   "liquid": false,
-   "qty": 42136,
-   "symbol": "TOP15IETF",
-   "valueCr": 0.04
-  },
-  {
-   "assets": "DSP Nifty Bank ETF",
-   "liquid": false,
-   "qty": 4610,
-   "symbol": "BANKADD",
+   "qty": 523,
+   "symbol": "BNKETFAXIS",
    "valueCr": 0.03
   },
   {
-   "assets": "Baroda BNP Paribas Gold ETF",
+   "assets": "Kotak Nifty India Consumption ETF",
    "liquid": false,
-   "qty": 2271,
-   "symbol": "BBNPPGOLD",
+   "qty": 25880,
+   "symbol": "CONS",
    "valueCr": 0.03
   },
   {
-   "assets": "Nifty LargeMidcap 250 TRI",
+   "assets": "Nifty Energy",
    "liquid": false,
-   "qty": 17982,
-   "symbol": "ELM250",
+   "qty": 16769,
+   "symbol": "ENERGYAXIS",
    "valueCr": 0.03
   },
   {
-   "assets": "BSE 200 Equal Weight",
+   "assets": "Nifty50 Equal Weight",
    "liquid": false,
-   "qty": 22595,
-   "symbol": "EQUAL200",
+   "qty": 771,
+   "symbol": "EQUAL50",
    "valueCr": 0.03
   },
   {
-   "assets": "Nifty Midcap 150 Index - TRI",
+   "assets": "Nifty 200 Index- Total Return Index",
    "liquid": false,
-   "qty": 1522,
-   "symbol": "GROWWMC150",
+   "qty": 22075,
+   "symbol": "GROWWN200",
    "valueCr": 0.03
   },
   {
-   "assets": "HDFC NIFTY50 Value 20 ETF",
+   "assets": "Nifty Midcap 150 Quality 50 Index",
    "liquid": false,
-   "qty": 2345,
-   "symbol": "HDFCVALUE",
+   "qty": 13614,
+   "symbol": "MIDQ50ADD",
    "valueCr": 0.03
   },
   {
-   "assets": "LIC MF Nifty Midcap 100 ETF",
+   "assets": "Nifty Alpha 50 Total Return Index",
    "liquid": false,
-   "qty": 4595,
-   "symbol": "LICNMID100",
+   "qty": 5013,
+   "symbol": "MOALPHA50",
    "valueCr": 0.03
   },
   {
    "assets": "Nifty500 Growth 50",
    "liquid": false,
-   "qty": 27249,
+   "qty": 34251,
    "symbol": "MOGROWTH",
    "valueCr": 0.03
   },
   {
-   "assets": "Nifty Next 50 Total Return Index",
+   "assets": "Nifty 200 Momentum 30 Index",
    "liquid": false,
-   "qty": 3881,
-   "symbol": "MONEXT50",
+   "qty": 9900,
+   "symbol": "MOMENTUM30",
    "valueCr": 0.03
   },
   {
-   "assets": "Motilal Oswal S&P BSE Quality ETF",
+   "assets": "Nifty 50 Equal Weight Total Return Index",
    "liquid": false,
-   "qty": 1714,
-   "symbol": "MOQUALITY",
+   "qty": 8470,
+   "symbol": "MON50EQUAL",
    "valueCr": 0.03
   },
   {
-   "assets": "Aditya Birla Sun Life Nifty 200 Quality 30 ETF",
+   "assets": "Nifty 200 Quality 30 Index",
    "liquid": false,
-   "qty": 14487,
-   "symbol": "NIFTYQLITY",
+   "qty": 1329,
+   "symbol": "SBIQUALITY",
    "valueCr": 0.03
   },
   {
-   "assets": "Nifty Next 100",
+   "assets": "AXIS S&P BSE SENSEX ETF",
    "liquid": false,
-   "qty": 25639,
-   "symbol": "NXT100CASE",
+   "qty": 3134,
+   "symbol": "SENSEXAXIS",
    "valueCr": 0.03
   },
   {
-   "assets": "Nifty Private Bank Index - TRI",
+   "assets": "Nifty Smallcap 250 Momentum Quality 100 Index TRI",
    "liquid": false,
-   "qty": 8185,
-   "symbol": "PVTBKGROWW",
+   "qty": 6543,
+   "symbol": "SMALLGROWW",
    "valueCr": 0.03
   },
   {
-   "assets": "Commodity",
+   "assets": "Nifty IT TRI Index",
    "liquid": false,
-   "qty": 2194,
-   "symbol": "TWCGOLDETF",
+   "qty": 7719,
+   "symbol": "TECH",
    "valueCr": 0.03
-  },
-  {
-   "assets": "Commodity Gold",
-   "liquid": false,
-   "qty": 2662,
-   "symbol": "UNIONGOLD",
-   "valueCr": 0.03
-  },
-  {
-   "assets": "Bajaj Finserv BSE Top 10 Banks ETF",
-   "liquid": false,
-   "qty": 10127,
-   "symbol": "BANK10BETF",
-   "valueCr": 0.02
   },
   {
    "assets": "BSE Top 10 Banks",
    "liquid": false,
-   "qty": 1773,
+   "qty": 2071,
    "symbol": "BANKCASE",
    "valueCr": 0.02
   },
   {
-   "assets": "Nifty BHARAT Bond Index - April 2032",
+   "assets": "BSE Total Market",
    "liquid": false,
-   "qty": 183,
-   "symbol": "BBETF0432",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "Nifty Bank",
-   "liquid": false,
-   "qty": 315,
-   "symbol": "BNKETFAXIS",
+   "qty": 13921,
+   "symbol": "BIRLATOTAL",
    "valueCr": 0.02
   },
   {
    "assets": "BSE SENSEX Index",
    "liquid": false,
-   "qty": 2322,
+   "qty": 2554,
    "symbol": "BSLSENETFG",
    "valueCr": 0.02
   },
   {
-   "assets": "BSE Top 10 Bank Total Return Index",
+   "assets": "BSE 500 Dividend Leaders",
    "liquid": false,
-   "qty": 8366,
-   "symbol": "EBANK10",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "NIFTY100 ESG SECTOR LEADERS",
-   "liquid": false,
-   "qty": 4629,
-   "symbol": "ESG",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "UTI Nifty 5 yr Benchmark G-Sec ETF",
-   "liquid": false,
-   "qty": 3656,
-   "symbol": "GILT5BETA",
+   "qty": 5279,
+   "symbol": "DIVIDEND",
    "valueCr": 0.02
   },
   {
    "assets": "Index",
    "liquid": false,
-   "qty": 3170,
+   "qty": 3205,
    "symbol": "GROWWNXT50",
    "valueCr": 0.02
   },
   {
    "assets": "Nifty PSE Index - TRI",
    "liquid": false,
-   "qty": 2332,
+   "qty": 2347,
    "symbol": "GROWWPSE",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "ICICI Prudential Nifty 10 yr Benchmark G-Sec ETF",
-   "liquid": false,
-   "qty": 811,
-   "symbol": "GSEC10IETF",
    "valueCr": 0.02
   },
   {
    "assets": "Nifty India Infrastructure & Logistics",
    "liquid": false,
-   "qty": 20525,
+   "qty": 20795,
    "symbol": "INFRA",
    "valueCr": 0.02
   },
   {
-   "assets": "UTI Nifty IT ETF",
+   "assets": "Mirae Asset Nifty 100 Low Volatility 30 ETF",
    "liquid": false,
-   "qty": 497,
-   "symbol": "ITBETA",
+   "qty": 964,
+   "symbol": "LOWVOL",
    "valueCr": 0.02
   },
   {
-   "assets": "SENSEX",
+   "assets": "BSE MidSmall Private Banks Index",
    "liquid": false,
-   "qty": 233,
-   "symbol": "LICNETFSEN",
+   "qty": 13509,
+   "symbol": "MIDBANKADD",
    "valueCr": 0.02
   },
   {
-   "assets": "Nifty 1D Rate Index",
+   "assets": "BSE India Infrastructure Total Return Index",
    "liquid": false,
-   "qty": 167,
-   "symbol": "LIQUIDBETA",
+   "qty": 2695,
+   "symbol": "MOINFRA",
    "valueCr": 0.02
   },
   {
-   "assets": "Nifty Alpha 50 Total Return Index",
+   "assets": "BSE Select IPO Total Return Index",
    "liquid": false,
-   "qty": 4034,
-   "symbol": "MOALPHA50",
+   "qty": 4186,
+   "symbol": "MOIPO",
    "valueCr": 0.02
   },
   {
-   "assets": "BSE Top 10 Banks Total Return Index",
+   "assets": "Nifty India Manufacturing Total Return Index",
    "liquid": false,
-   "qty": 8701,
-   "symbol": "MOBANK10",
+   "qty": 968,
+   "symbol": "MOMGF",
    "valueCr": 0.02
   },
   {
-   "assets": "Nifty 200 Momentum 30 Index",
+   "assets": "MSCI India Index",
    "liquid": false,
-   "qty": 5187,
-   "symbol": "MOMENTUM30",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "Nifty 100 Total Return Index",
-   "liquid": false,
-   "qty": 5769,
-   "symbol": "MONIFTY100",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "Nifty Oil & Gas ETF Total Return Index",
-   "liquid": false,
-   "qty": 17521,
-   "symbol": "MOOILGAS",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "NIFTY PRIVATE BANK",
-   "liquid": false,
-   "qty": 15384,
-   "symbol": "MOPVTBANK",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "Tata Nifty 50 Exchange Traded Fund",
-   "liquid": false,
-   "qty": 813,
-   "symbol": "NETF",
+   "qty": 5247,
+   "symbol": "MSCIINDIA",
    "valueCr": 0.02
   },
   {
    "assets": "BSE SENSEX Next 30 Index",
    "liquid": false,
-   "qty": 4215,
+   "qty": 5334,
    "symbol": "NEXT30ADD",
    "valueCr": 0.02
   },
   {
-   "assets": "Nifty Private Bank",
+   "assets": "Aditya Birla Sun Life Nifty 200 Quality 30 ETF",
    "liquid": false,
-   "qty": 7904,
-   "symbol": "PVTBANK",
+   "qty": 9129,
+   "symbol": "NIFTYQLITY",
    "valueCr": 0.02
   },
   {
-   "assets": "Nifty 10 yr Benchmark G-Sec Index",
+   "assets": "Commodity",
    "liquid": false,
-   "qty": 708,
-   "symbol": "SBI10YGILT",
+   "qty": 1923,
+   "symbol": "TWCGOLDETF",
    "valueCr": 0.02
   },
   {
-   "assets": "Nifty India Consumption Index",
+   "assets": "Bajaj Finserv BSE Top 10 Banks ETF",
    "liquid": false,
-   "qty": 1940,
-   "symbol": "SBICONS",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "Nifty200 Value 30 Index",
-   "liquid": false,
-   "qty": 12378,
-   "symbol": "SBIVALETF",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "AXIS S&P BSE SENSEX ETF",
-   "liquid": false,
-   "qty": 2736,
-   "symbol": "SENSEXAXIS",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "Nifty Smallcap 250 Momentum Quality 100 Index TRI",
-   "liquid": false,
-   "qty": 4167,
-   "symbol": "SMALLGROWW",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "Nifty IT TRI Index",
-   "liquid": false,
-   "qty": 6017,
-   "symbol": "TECH",
-   "valueCr": 0.02
-  },
-  {
-   "assets": "Baroda BNP Paribas NIFTY Bank ETF",
-   "liquid": false,
-   "qty": 1485,
-   "symbol": "BBNPNBETF",
-   "valueCr": 0.01
-  },
-  {
-   "assets": "TREPS - CRISIL Liquid Overnight",
-   "liquid": false,
-   "qty": 57,
-   "symbol": "BIRLALIQID",
-   "valueCr": 0.01
-  },
-  {
-   "assets": "BSE Total Market",
-   "liquid": false,
-   "qty": 7549,
-   "symbol": "BIRLATOTAL",
-   "valueCr": 0.01
-  },
-  {
-   "assets": "NIFTY India Consumption Index",
-   "liquid": false,
-   "qty": 787,
-   "symbol": "CONSUMAXIS",
+   "qty": 2475,
+   "symbol": "BANK10BETF",
    "valueCr": 0.01
   },
   {
    "assets": "Nifty Energy",
    "liquid": false,
-   "qty": 1740,
+   "qty": 1531,
    "symbol": "EENERGY",
-   "valueCr": 0.01
-  },
-  {
-   "assets": "Index (BSE LargeMid (60:40) Stable Dividend 50)",
-   "liquid": false,
-   "qty": 1630,
-   "symbol": "ELMDIV",
    "valueCr": 0.01
   },
   {
    "assets": "Nifty Metal Total Return Index",
    "liquid": false,
-   "qty": 6452,
+   "qty": 8704,
    "symbol": "EMETAL",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "Nifty FMCG Index (TRI)",
+   "liquid": false,
+   "qty": 3013,
+   "symbol": "FMCGADD",
    "valueCr": 0.01
   },
   {
    "assets": "Nifty 500 Low Volatility 50 Index   TRI",
    "liquid": false,
-   "qty": 4810,
+   "qty": 7784,
    "symbol": "GROWWLOVOL",
-   "valueCr": 0.01
-  },
-  {
-   "assets": "Nifty 5 yr Benchmark G-Sec Index",
-   "liquid": false,
-   "qty": 1065,
-   "symbol": "GSEC5IETF",
    "valueCr": 0.01
   },
   {
    "assets": "HDFC NIFTY100 Low Volatility 30 ETF",
    "liquid": false,
-   "qty": 4692,
+   "qty": 4526,
    "symbol": "HDFCLOWVOL",
    "valueCr": 0.01
   },
   {
    "assets": "FTSE India Equity",
    "liquid": false,
-   "qty": 1978,
+   "qty": 1846,
    "symbol": "HFTSEINDIA",
    "valueCr": 0.01
   },
   {
-   "assets": "Nifty 50",
+   "assets": "Nifty200 Momentum 30 Plus 8-13 yr G-Sec 50:50 Total Return Index",
    "liquid": false,
-   "qty": 282,
-   "symbol": "IDFNIFTYET",
+   "qty": 15058,
+   "symbol": "HYBRIDETF",
    "valueCr": 0.01
   },
   {
-   "assets": "BSE Sensex TRI",
+   "assets": "UTI Nifty IT ETF",
    "liquid": false,
-   "qty": 963,
-   "symbol": "IVZSENSEX",
+   "qty": 267,
+   "symbol": "ITBETA",
    "valueCr": 0.01
   },
   {
    "assets": "BSE LargeMid (60:40) Stable Dividend 50 TRI (Total Return Index)",
    "liquid": false,
-   "qty": 2064,
+   "qty": 3329,
    "symbol": "LARGEMID50",
-   "valueCr": 0.01
-  },
-  {
-   "assets": "Nifty 50",
-   "liquid": false,
-   "qty": 245,
-   "symbol": "LICNETFN50",
    "valueCr": 0.01
   },
   {
    "assets": "Nifty 100",
    "liquid": false,
-   "qty": 190,
+   "qty": 199,
    "symbol": "LICNFNHGP",
    "valueCr": 0.01
   },
   {
-   "assets": "Mirae Asset Nifty 100 Low Volatility 30 ETF",
+   "assets": "LIC MF Nifty Midcap 100 ETF",
    "liquid": false,
-   "qty": 664,
-   "symbol": "LOWVOL",
+   "qty": 2004,
+   "symbol": "LICNMID100",
    "valueCr": 0.01
   },
   {
-   "assets": "BSE India Infrastructure Total Return Index",
+   "assets": "Nifty 1D Rate Index",
    "liquid": false,
-   "qty": 1970,
-   "symbol": "MOINFRA",
+   "qty": 106,
+   "symbol": "LIQUIDBETA",
    "valueCr": 0.01
   },
   {
-   "assets": "Nifty 50 Equal Weight Total Return Index",
+   "assets": "Nifty Midcap 150 Index",
    "liquid": false,
-   "qty": 2456,
-   "symbol": "MON50EQUAL",
+   "qty": 4147,
+   "symbol": "MIDCAPADD",
    "valueCr": 0.01
   },
   {
-   "assets": "Nifty Services Sector Total Return Index",
+   "assets": "BSE Top 10 Banks Total Return Index",
    "liquid": false,
-   "qty": 2835,
-   "symbol": "MOSERVICE",
+   "qty": 5718,
+   "symbol": "MOBANK10",
    "valueCr": 0.01
   },
   {
-   "assets": "Nifty Next 50 TRI",
+   "assets": "Nifty MNC ETF Total Return Index",
    "liquid": false,
-   "qty": 1787,
-   "symbol": "NEXT50ADD",
+   "qty": 3930,
+   "symbol": "MOMNC",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "Nifty 100 Total Return Index",
+   "liquid": false,
+   "qty": 3242,
+   "symbol": "MONIFTY100",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "Nifty Oil & Gas ETF Total Return Index",
+   "liquid": false,
+   "qty": 7113,
+   "symbol": "MOOILGAS",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "Nifty PSE Total Return Index",
+   "liquid": false,
+   "qty": 1393,
+   "symbol": "MOPSE",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "NIFTY PSU BANK",
+   "liquid": false,
+   "qty": 571,
+   "symbol": "MOPSUBANK",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "NIFTY PRIVATE BANK",
+   "liquid": false,
+   "qty": 10691,
+   "symbol": "MOPVTBANK",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "Nifty 500",
+   "liquid": false,
+   "qty": 2214,
+   "symbol": "NIF500BETA",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "Nifty Private Bank Index - TRI",
+   "liquid": false,
+   "qty": 2203,
+   "symbol": "PVTBKGROWW",
    "valueCr": 0.01
   },
   {
    "assets": "Nifty200 Quality 30 Index",
    "liquid": false,
-   "qty": 6248,
+   "qty": 2545,
    "symbol": "QUALITY30",
    "valueCr": 0.01
   },
   {
-   "assets": "Nifty Top 20 Equal Weight",
+   "assets": "BSE India Sector Leaders",
    "liquid": false,
-   "qty": 6572,
-   "symbol": "TOP20",
+   "qty": 3576,
+   "symbol": "SECLEDBETA",
+   "valueCr": 0.01
+  },
+  {
+   "assets": "Nifty 500 Value 50",
+   "liquid": false,
+   "qty": 6801,
+   "symbol": "VALUE",
    "valueCr": 0.01
   },
   {
    "assets": "Aditya Birla Sun Life CRISIL Broad Based Gilt ETF",
    "liquid": false,
-   "qty": 281,
+   "qty": 77,
    "symbol": "ABGSEC",
    "valueCr": 0.0
   },
   {
    "assets": "BSE Top 10 Banks Index",
    "liquid": false,
-   "qty": 137,
+   "qty": 85,
    "symbol": "ABSL10BANK",
    "valueCr": 0.0
   },
   {
    "assets": "MSCI India Index",
    "liquid": false,
-   "qty": 343,
+   "qty": 230,
    "symbol": "ABSLMSCIN",
    "valueCr": 0.0
   },
   {
-   "assets": "BSE 500 Dividend Leaders",
+   "assets": "Baroda BNP Paribas NIFTY Bank ETF",
    "liquid": false,
-   "qty": 828,
-   "symbol": "DIVIDEND",
+   "qty": 107,
+   "symbol": "BBNPNBETF",
+   "valueCr": 0.0
+  },
+  {
+   "assets": "TREPS - CRISIL Liquid Overnight",
+   "liquid": false,
+   "qty": 2,
+   "symbol": "BIRLALIQID",
+   "valueCr": 0.0
+  },
+  {
+   "assets": "NIFTY India Consumption Index",
+   "liquid": false,
+   "qty": 217,
+   "symbol": "CONSUMAXIS",
+   "valueCr": 0.0
+  },
+  {
+   "assets": "BSE Top 10 Bank Total Return Index",
+   "liquid": false,
+   "qty": 434,
+   "symbol": "EBANK10",
    "valueCr": 0.0
   },
   {
    "assets": "Edelweiss Nifty Bank ETF",
    "liquid": false,
-   "qty": 779,
+   "qty": 571,
    "symbol": "EBANKNIFTY",
    "valueCr": 0.0
   },
   {
    "assets": "Nifty Next 50 Total Return Index",
    "liquid": false,
-   "qty": 424,
+   "qty": 24,
    "symbol": "ENEXT50",
-   "valueCr": 0.0
-  },
-  {
-   "assets": "Nifty 50 TRI",
-   "liquid": false,
-   "qty": 1017,
-   "symbol": "ENIFTY",
    "valueCr": 0.0
   },
   {
    "assets": "BSE Sensex TRI",
    "liquid": false,
-   "qty": 35,
+   "qty": 297,
    "symbol": "ESENSEX",
    "valueCr": 0.0
   },
   {
    "assets": "CRISIL-IBX FAR Gilt",
    "liquid": false,
-   "qty": 227,
+   "qty": 67,
    "symbol": "FARBEES",
    "valueCr": 0.0
   },
   {
    "assets": "UTI Nifty 10 yr Benchmark G-Sec ETF",
    "liquid": false,
-   "qty": 1139,
+   "qty": 147,
    "symbol": "GILT10BETA",
+   "valueCr": 0.0
+  },
+  {
+   "assets": "UTI Nifty 5 yr Benchmark G-Sec ETF",
+   "liquid": false,
+   "qty": 57,
+   "symbol": "GILT5BETA",
    "valueCr": 0.0
   },
   {
    "assets": "CRISIL 10 Year Gilt ETF",
    "liquid": false,
-   "qty": 6,
+   "qty": 30,
    "symbol": "GSEC10ABSL",
    "valueCr": 0.0
   },
   {
    "assets": "Nifty 10 yr Benchmark G-Sec",
    "liquid": false,
-   "qty": 426,
+   "qty": 1850,
    "symbol": "GSEC10ADD",
    "valueCr": 0.0
   },
   {
    "assets": "Mirae Asset Nifty 8-13 yr G-Sec ETF",
    "liquid": false,
-   "qty": 202,
+   "qty": 96,
    "symbol": "GSEC10YEAR",
    "valueCr": 0.0
   },
   {
-   "assets": "Nifty200 Momentum 30 Plus 8-13 yr G-Sec 50:50 Total Return Index",
+   "assets": "Nifty 5 yr Benchmark G-Sec Index",
    "liquid": false,
-   "qty": 2287,
-   "symbol": "HYBRIDETF",
+   "qty": 54,
+   "symbol": "GSEC5IETF",
    "valueCr": 0.0
   },
   {
    "assets": "Nifty Bank TRI",
    "liquid": false,
-   "qty": 641,
+   "qty": 588,
    "symbol": "IVZBANKNF",
    "valueCr": 0.0
   },
   {
    "assets": "BSE TOP 10 BANKS",
    "liquid": false,
-   "qty": 121,
+   "qty": 118,
    "symbol": "IVZBSEBK10",
+   "valueCr": 0.0
+  },
+  {
+   "assets": "BSE Sensex TRI",
+   "liquid": false,
+   "qty": 157,
+   "symbol": "IVZSENSEX",
    "valueCr": 0.0
   },
   {
    "assets": "Nifty 8-13 Yr Gsec",
    "liquid": false,
-   "qty": 753,
+   "qty": 1180,
    "symbol": "LICNETFGSC",
+   "valueCr": 0.0
+  },
+  {
+   "assets": "SENSEX",
+   "liquid": false,
+   "qty": 24,
+   "symbol": "LICNETFSEN",
    "valueCr": 0.0
   },
   {
    "assets": "Nifty 10 yr Benchmark G-Sec",
    "liquid": false,
-   "qty": 1,
+   "qty": 428,
    "symbol": "MO10YGSEC",
    "valueCr": 0.0
   },
   {
-   "assets": "Nifty India Manufacturing Total Return Index",
+   "assets": "Nifty Services Sector Total Return Index",
    "liquid": false,
-   "qty": 227,
-   "symbol": "MOMGF",
-   "valueCr": 0.0
-  },
-  {
-   "assets": "Nifty MNC ETF Total Return Index",
-   "liquid": false,
-   "qty": 1328,
-   "symbol": "MOMNC",
-   "valueCr": 0.0
-  },
-  {
-   "assets": "Nifty PSE Total Return Index",
-   "liquid": false,
-   "qty": 321,
-   "symbol": "MOPSE",
-   "valueCr": 0.0
-  },
-  {
-   "assets": "NIFTY PSU BANK",
-   "liquid": false,
-   "qty": 192,
-   "symbol": "MOPSUBANK",
+   "qty": 1348,
+   "symbol": "MOSERVICE",
    "valueCr": 0.0
   },
   {
    "assets": "MSCI India Index",
    "liquid": false,
-   "qty": 2755,
+   "qty": 4688,
    "symbol": "MSCI360",
    "valueCr": 0.0
   },
   {
    "assets": "MSCI India Index",
    "liquid": false,
-   "qty": 1001,
+   "qty": 889,
    "symbol": "MSCIADD",
    "valueCr": 0.0
   },
   {
-   "assets": "Nifty 500",
+   "assets": "Nifty200 Value 30 Index",
    "liquid": false,
-   "qty": 595,
-   "symbol": "NIF500BETA",
-   "valueCr": 0.0
-  },
-  {
-   "assets": "BSE India Sector Leaders",
-   "liquid": false,
-   "qty": 291,
-   "symbol": "SECLEDBETA",
+   "qty": 3064,
+   "symbol": "SBIVALETF",
    "valueCr": 0.0
   },
   {
    "assets": "DSP S&P BSE Sensex ETF",
    "liquid": false,
-   "qty": 471,
+   "qty": 419,
    "symbol": "SENSEXADD",
+   "valueCr": 0.0
+  },
+  {
+   "assets": "Nifty Top 20 Equal Weight",
+   "liquid": false,
+   "qty": 3980,
+   "symbol": "TOP20",
    "valueCr": 0.0
   }
  ]
