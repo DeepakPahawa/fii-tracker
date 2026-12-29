@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-29T00:07:58.513Z",
+  "fetchedAt": "2026-12-29T21:46:10.335Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
@@ -233,7 +233,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 746,
+      "yahooDays": 747,
       "navDays": 2063
     },
     "SILVERIETF": {
@@ -261,7 +261,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1333,
+      "yahooDays": 1334,
       "navDays": 1352
     },
     "AUTOBEES": {
@@ -294,7 +294,7 @@
           }
         ]
       },
-      "yahooDays": 1326,
+      "yahooDays": 1327,
       "navDays": 1330
     },
     "PVTBANIETF": {
@@ -313,7 +313,7 @@
           }
         ]
       },
-      "yahooDays": 1818,
+      "yahooDays": 1819,
       "navDays": 1819
     },
     "MID150BEES": {
@@ -481,7 +481,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 859,
+      "yahooDays": 860,
       "navDays": 4032
     },
     "LIQUIDIETF": {
@@ -495,7 +495,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 746,
+      "yahooDays": 747,
       "navDays": 2509
     },
     "GOLDETF": {
@@ -523,7 +523,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 39,
+      "yahooDays": 40,
       "navDays": 4302
     },
     "MODEFENCE": {
@@ -602,7 +602,7 @@
           }
         ]
       },
-      "yahooDays": 4574,
+      "yahooDays": 4575,
       "navDays": 4696
     },
     "GOLDAXIS": {
@@ -766,7 +766,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 816,
+      "yahooDays": 817,
       "navDays": 1212
     },
     "GROWWLIQID": {
@@ -799,7 +799,7 @@
           }
         ]
       },
-      "yahooDays": 1069,
+      "yahooDays": 1070,
       "navDays": 1076
     },
     "BANKIETF": {
@@ -837,7 +837,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 891,
+      "yahooDays": 892,
       "navDays": 911
     },
     "MOCAPITAL": {
@@ -865,7 +865,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 854,
+      "yahooDays": 855,
       "navDays": 874
     },
     "METALIETF": {
@@ -893,7 +893,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 622,
+      "yahooDays": 623,
       "navDays": 1184
     },
     "GOLDBETA": {
@@ -912,7 +912,7 @@
           }
         ]
       },
-      "yahooDays": 2107,
+      "yahooDays": 2108,
       "navDays": 4848
     },
     "EGOLD": {
@@ -964,7 +964,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 746,
+      "yahooDays": 747,
       "navDays": 2055
     },
     "GOLDADD": {
@@ -983,7 +983,7 @@
           }
         ]
       },
-      "yahooDays": 900,
+      "yahooDays": 901,
       "navDays": 908
     },
     "SMALLCAP": {
@@ -1054,7 +1054,7 @@
           }
         ]
       },
-      "yahooDays": 1960,
+      "yahooDays": 1961,
       "navDays": 2091
     },
     "GROWWRAIL": {
@@ -1124,7 +1124,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 832,
+      "yahooDays": 833,
       "navDays": 846
     },
     "ALPHA": {
@@ -1152,7 +1152,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 746,
+      "yahooDays": 747,
       "navDays": 2091
     },
     "ALPL30IETF": {
@@ -1171,7 +1171,7 @@
           }
         ]
       },
-      "yahooDays": 1570,
+      "yahooDays": 1571,
       "navDays": 1574
     },
     "MOMENTUM30": {
@@ -1232,7 +1232,7 @@
           }
         ]
       },
-      "yahooDays": 1707,
+      "yahooDays": 1708,
       "navDays": 1709
     },
     "METAL": {
@@ -1274,7 +1274,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 619,
+      "yahooDays": 620,
       "navDays": 1081
     },
     "LOWVOL1": {
@@ -1326,7 +1326,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 746,
+      "yahooDays": 747,
       "navDays": 1571
     },
     "SENSEXIETF": {
@@ -1340,7 +1340,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 746,
+      "yahooDays": 747,
       "navDays": 4987
     },
     "MOLOWVOL": {
@@ -1392,7 +1392,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 2976,
+      "yahooDays": 2977,
       "navDays": 3129
     },
     "MONIFTY500": {
@@ -1434,7 +1434,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1870,
+      "yahooDays": 1871,
       "navDays": 3124
     },
     "INFRABEES": {
@@ -2409,7 +2409,7 @@
           }
         ]
       },
-      "yahooDays": 828,
+      "yahooDays": 829,
       "navDays": 835
     },
     "ALPHAETF": {
@@ -2437,7 +2437,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 746,
+      "yahooDays": 747,
       "navDays": 994
     },
     "MOMOMENTUM": {
