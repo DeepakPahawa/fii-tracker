@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-30T23:54:49.502Z",
+  "fetchedAt": "2026-12-31T21:15:56.998Z",
   "source": "Yahoo Finance (price) + AMFI via mfapi.in (end-of-day NAV)",
   "etfs": {
     "NIFTYBEES": {
@@ -27,7 +27,7 @@
           }
         ]
       },
-      "yahooDays": 4432,
+      "yahooDays": 4433,
       "navDays": 2502
     },
     "BANKBEES": {
@@ -55,7 +55,7 @@
           }
         ]
       },
-      "yahooDays": 4432,
+      "yahooDays": 4433,
       "navDays": 2502
     },
     "ITBEES": {
@@ -69,7 +69,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1608,
+      "yahooDays": 1609,
       "navDays": 1606
     },
     "PSUBNKBEES": {
@@ -97,7 +97,7 @@
           }
         ]
       },
-      "yahooDays": 4432,
+      "yahooDays": 4433,
       "navDays": 2502
     },
     "SILVERBEES": {
@@ -111,7 +111,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1207,
+      "yahooDays": 1208,
       "navDays": 1207
     },
     "GOLDBEES": {
@@ -139,7 +139,7 @@
           }
         ]
       },
-      "yahooDays": 4431,
+      "yahooDays": 4432,
       "navDays": 2502
     },
     "JUNIORBEES": {
@@ -153,7 +153,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 4432,
+      "yahooDays": 4433,
       "navDays": 2502
     },
     "CPSEETF": {
@@ -167,7 +167,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 3138,
+      "yahooDays": 3139,
       "navDays": 2502
     },
     "SBINIFTY50": {
@@ -181,7 +181,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 2808,
+      "yahooDays": 2809,
       "navDays": 2827
     },
     "NIFTYIETF": {
@@ -195,7 +195,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 46,
+      "yahooDays": 47,
       "navDays": 2092
     },
     "BANKNIFTY1": {
@@ -219,7 +219,7 @@
           }
         ]
       },
-      "yahooDays": 2974,
+      "yahooDays": 2975,
       "navDays": 2970
     },
     "GOLDIETF": {
@@ -233,7 +233,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 748,
+      "yahooDays": 749,
       "navDays": 2063
     },
     "SILVERIETF": {
@@ -247,7 +247,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 466,
+      "yahooDays": 467,
       "navDays": 1196
     },
     "PHARMABEES": {
@@ -261,7 +261,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1335,
+      "yahooDays": 1336,
       "navDays": 1352
     },
     "AUTOBEES": {
@@ -275,7 +275,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1213,
+      "yahooDays": 1214,
       "navDays": 1215
     },
     "FMCGIETF": {
@@ -294,7 +294,7 @@
           }
         ]
       },
-      "yahooDays": 1328,
+      "yahooDays": 1329,
       "navDays": 1330
     },
     "PVTBANIETF": {
@@ -313,7 +313,7 @@
           }
         ]
       },
-      "yahooDays": 1820,
+      "yahooDays": 1821,
       "navDays": 1819
     },
     "MID150BEES": {
@@ -327,7 +327,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 46,
+      "yahooDays": 47,
       "navDays": 1948
     },
     "ICICIB22": {
@@ -341,7 +341,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1738,
+      "yahooDays": 1739,
       "navDays": 2091
     },
     "MON100": {
@@ -369,7 +369,7 @@
           }
         ]
       },
-      "yahooDays": 3881,
+      "yahooDays": 3882,
       "navDays": 3875
     },
     "LIQUIDCASE": {
@@ -383,7 +383,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 725,
+      "yahooDays": 726,
       "navDays": 891
     },
     "LIQUIDBEES": {
@@ -397,7 +397,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 4432,
+      "yahooDays": 4433,
       "navDays": 3088
     },
     "TATSILV": {
@@ -411,7 +411,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 728,
+      "yahooDays": 729,
       "navDays": 724
     },
     "TATAGOLD": {
@@ -425,7 +425,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 728,
+      "yahooDays": 729,
       "navDays": 724
     },
     "HDFCSILVER": {
@@ -439,7 +439,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 447,
+      "yahooDays": 448,
       "navDays": 1064
     },
     "LIQUID1": {
@@ -467,7 +467,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 530,
+      "yahooDays": 531,
       "navDays": 841
     },
     "HDFCGOLD": {
@@ -481,7 +481,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 861,
+      "yahooDays": 862,
       "navDays": 4032
     },
     "LIQUIDIETF": {
@@ -495,7 +495,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 748,
+      "yahooDays": 749,
       "navDays": 2509
     },
     "GOLDETF": {
@@ -509,7 +509,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 815,
+      "yahooDays": 816,
       "navDays": 947
     },
     "SBIGOLD": {
@@ -523,7 +523,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 41,
+      "yahooDays": 42,
       "navDays": 4302
     },
     "MODEFENCE": {
@@ -537,7 +537,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 579,
+      "yahooDays": 580,
       "navDays": 577
     },
     "SBISILVER": {
@@ -551,7 +551,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 609,
+      "yahooDays": 610,
       "navDays": 613
     },
     "MOREALTY": {
@@ -565,7 +565,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 685,
+      "yahooDays": 686,
       "navDays": 682
     },
     "SILVER": {
@@ -579,7 +579,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1209,
+      "yahooDays": 1210,
       "navDays": 1207
     },
     "GOLD1": {
@@ -602,7 +602,7 @@
           }
         ]
       },
-      "yahooDays": 4576,
+      "yahooDays": 4577,
       "navDays": 4696
     },
     "GOLDAXIS": {
@@ -658,7 +658,7 @@
           }
         ]
       },
-      "yahooDays": 3972,
+      "yahooDays": 3973,
       "navDays": 3974
     },
     "GOLDCASE": {
@@ -672,7 +672,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 684,
+      "yahooDays": 685,
       "navDays": 695
     },
     "SILVERCASE": {
@@ -686,7 +686,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 432,
+      "yahooDays": 433,
       "navDays": 431
     },
     "MAFANG": {
@@ -700,7 +700,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1388,
+      "yahooDays": 1389,
       "navDays": 1343
     },
     "SILVER1": {
@@ -724,7 +724,7 @@
           }
         ]
       },
-      "yahooDays": 996,
+      "yahooDays": 997,
       "navDays": 988
     },
     "HDFCSML250": {
@@ -738,7 +738,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 945,
+      "yahooDays": 946,
       "navDays": 952
     },
     "SILVERAXIS": {
@@ -752,7 +752,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1052,
+      "yahooDays": 1053,
       "navDays": 1053
     },
     "MAKEINDIA": {
@@ -766,7 +766,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 818,
+      "yahooDays": 819,
       "navDays": 1212
     },
     "GROWWLIQID": {
@@ -780,7 +780,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 557,
+      "yahooDays": 558,
       "navDays": 695
     },
     "SILVERADD": {
@@ -799,7 +799,7 @@
           }
         ]
       },
-      "yahooDays": 1071,
+      "yahooDays": 1072,
       "navDays": 1076
     },
     "BANKIETF": {
@@ -823,7 +823,7 @@
           }
         ]
       },
-      "yahooDays": 799,
+      "yahooDays": 800,
       "navDays": 1841
     },
     "SILVERBETA": {
@@ -837,7 +837,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 893,
+      "yahooDays": 894,
       "navDays": 911
     },
     "MOCAPITAL": {
@@ -851,7 +851,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 148,
+      "yahooDays": 149,
       "navDays": 440
     },
     "SILVERAG": {
@@ -865,7 +865,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 856,
+      "yahooDays": 857,
       "navDays": 874
     },
     "METALIETF": {
@@ -879,7 +879,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 584,
+      "yahooDays": 585,
       "navDays": 584
     },
     "MIDCAPETF": {
@@ -893,7 +893,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 624,
+      "yahooDays": 625,
       "navDays": 1184
     },
     "GOLDBETA": {
@@ -912,7 +912,7 @@
           }
         ]
       },
-      "yahooDays": 2109,
+      "yahooDays": 2110,
       "navDays": 4848
     },
     "EGOLD": {
@@ -926,7 +926,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 773,
+      "yahooDays": 774,
       "navDays": 773
     },
     "GROWWSLVR": {
@@ -950,7 +950,7 @@
           }
         ]
       },
-      "yahooDays": 395,
+      "yahooDays": 396,
       "navDays": 395
     },
     "NEXT50IETF": {
@@ -964,7 +964,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 748,
+      "yahooDays": 749,
       "navDays": 2055
     },
     "GOLDADD": {
@@ -983,7 +983,7 @@
           }
         ]
       },
-      "yahooDays": 902,
+      "yahooDays": 903,
       "navDays": 908
     },
     "SMALLCAP": {
@@ -997,7 +997,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 683,
+      "yahooDays": 684,
       "navDays": 699
     },
     "GROWWGOLD": {
@@ -1021,7 +1021,7 @@
           }
         ]
       },
-      "yahooDays": 538,
+      "yahooDays": 539,
       "navDays": 537
     },
     "MOMENTUM50": {
@@ -1035,7 +1035,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 553,
+      "yahooDays": 554,
       "navDays": 553
     },
     "LOWVOLIETF": {
@@ -1054,7 +1054,7 @@
           }
         ]
       },
-      "yahooDays": 1962,
+      "yahooDays": 1963,
       "navDays": 2091
     },
     "GROWWRAIL": {
@@ -1068,7 +1068,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 462,
+      "yahooDays": 463,
       "navDays": 463
     },
     "GROWWDEFNC": {
@@ -1082,7 +1082,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 547,
+      "yahooDays": 548,
       "navDays": 546
     },
     "LARGEMID50": {
@@ -1096,7 +1096,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 90,
+      "yahooDays": 91,
       "navDays": 89
     },
     "ELMDIV": {
@@ -1110,7 +1110,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 100,
+      "yahooDays": 101,
       "navDays": 99
     },
     "PSUBANKADD": {
@@ -1124,7 +1124,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 834,
+      "yahooDays": 835,
       "navDays": 846
     },
     "ALPHA": {
@@ -1138,7 +1138,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1234,
+      "yahooDays": 1235,
       "navDays": 1233
     },
     "BSE500IETF": {
@@ -1152,7 +1152,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 748,
+      "yahooDays": 749,
       "navDays": 2091
     },
     "ALPL30IETF": {
@@ -1171,7 +1171,7 @@
           }
         ]
       },
-      "yahooDays": 1572,
+      "yahooDays": 1573,
       "navDays": 1574
     },
     "MOMENTUM30": {
@@ -1185,7 +1185,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 102,
+      "yahooDays": 103,
       "navDays": 294
     },
     "MAHKTECH": {
@@ -1199,7 +1199,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1244,
+      "yahooDays": 1245,
       "navDays": 1189
     },
     "SILVER001": {
@@ -1213,7 +1213,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 85,
+      "yahooDays": 86,
       "navDays": 83
     },
     "MIDCAPIETF": {
@@ -1232,7 +1232,7 @@
           }
         ]
       },
-      "yahooDays": 1709,
+      "yahooDays": 1710,
       "navDays": 1709
     },
     "METAL": {
@@ -1246,7 +1246,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 549,
+      "yahooDays": 550,
       "navDays": 550
     },
     "ITETF": {
@@ -1260,7 +1260,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 446,
+      "yahooDays": 447,
       "navDays": 784
     },
     "MOM30IETF": {
@@ -1274,7 +1274,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 621,
+      "yahooDays": 622,
       "navDays": 1081
     },
     "LOWVOL1": {
@@ -1288,7 +1288,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1174,
+      "yahooDays": 1175,
       "navDays": 1172
     },
     "HDFCLOWVOL": {
@@ -1312,7 +1312,7 @@
           }
         ]
       },
-      "yahooDays": 784,
+      "yahooDays": 785,
       "navDays": 1039
     },
     "ITIETF": {
@@ -1326,7 +1326,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 748,
+      "yahooDays": 749,
       "navDays": 1571
     },
     "SENSEXIETF": {
@@ -1340,7 +1340,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 748,
+      "yahooDays": 749,
       "navDays": 4987
     },
     "MOLOWVOL": {
@@ -1378,7 +1378,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1071,
+      "yahooDays": 1072,
       "navDays": 1073
     },
     "CONSUMBEES": {
@@ -1392,7 +1392,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 2978,
+      "yahooDays": 2979,
       "navDays": 3129
     },
     "MONIFTY500": {
@@ -1406,7 +1406,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 798,
+      "yahooDays": 799,
       "navDays": 795
     },
     "HEALTHY": {
@@ -1420,7 +1420,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1278,
+      "yahooDays": 1279,
       "navDays": 1275
     },
     "DIVOPPBEES": {
@@ -1434,7 +1434,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1872,
+      "yahooDays": 1873,
       "navDays": 3124
     },
     "INFRABEES": {
@@ -1448,7 +1448,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 4002,
+      "yahooDays": 4003,
       "navDays": 2502
     },
     "NV20BEES": {
@@ -2376,7 +2376,7 @@
           }
         ]
       },
-      "yahooDays": 2844,
+      "yahooDays": 2845,
       "navDays": 2841
     },
     "HDFCBSE500": {
@@ -2390,7 +2390,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 945,
+      "yahooDays": 946,
       "navDays": 952
     },
     "QUAL30IETF": {
@@ -2409,7 +2409,7 @@
           }
         ]
       },
-      "yahooDays": 830,
+      "yahooDays": 831,
       "navDays": 835
     },
     "ALPHAETF": {
@@ -2423,7 +2423,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 446,
+      "yahooDays": 447,
       "navDays": 784
     },
     "COMMOIETF": {
@@ -2437,7 +2437,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 748,
+      "yahooDays": 749,
       "navDays": 994
     },
     "MOMOMENTUM": {
@@ -2451,7 +2451,7 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 446,
+      "yahooDays": 447,
       "navDays": 1199
     },
     "BNKETFAXIS": {
@@ -2465,9 +2465,12 @@
         "price": [],
         "nav": []
       },
-      "yahooDays": 1515,
+      "yahooDays": 1516,
       "navDays": 1520
     }
   },
-  "failed": {}
+  "failed": {
+    "MOLOWVOL": "The operation was aborted due to timeout",
+    "LIQUID1": "No overlapping dates between price and NAV"
+  }
 }
