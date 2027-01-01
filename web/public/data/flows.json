@@ -323,6 +323,18 @@
     "net": 1492.62,
     "sell": 7319.79
    }
+  },
+  "2027-01-01": {
+   "dii": {
+    "buy": 9280.52,
+    "net": -1215.61,
+    "sell": 10496.13
+   },
+   "fii": {
+    "buy": 1312.25,
+    "net": -683.65,
+    "sell": 1995.9
+   }
   }
  },
  "fno": {
@@ -3559,8 +3571,74 @@
     "totalLong": 3789959,
     "totalShort": 3220098
    }
+  },
+  "2027-01-01": {
+   "Client": {
+    "idxCallLong": 3841370,
+    "idxCallShort": 3787324,
+    "idxFutLong": 171260,
+    "idxFutShort": 58852,
+    "idxPutLong": 3003793,
+    "idxPutShort": 3381550,
+    "stkCallLong": 1385240,
+    "stkCallShort": 840778,
+    "stkFutLong": 3258528,
+    "stkFutShort": 227523,
+    "stkPutLong": 588275,
+    "stkPutShort": 800695,
+    "totalLong": 12248466,
+    "totalShort": 9096723
+   },
+   "DII": {
+    "idxCallLong": 8546,
+    "idxCallShort": 1748,
+    "idxFutLong": 37432,
+    "idxFutShort": 26166,
+    "idxPutLong": 51348,
+    "idxPutShort": 640,
+    "stkCallLong": 945,
+    "stkCallShort": 333905,
+    "stkFutLong": 285222,
+    "stkFutShort": 4443222,
+    "stkPutLong": 49392,
+    "stkPutShort": 17494,
+    "totalLong": 432885,
+    "totalShort": 4823175
+   },
+   "FII": {
+    "idxCallLong": 503102,
+    "idxCallShort": 687995,
+    "idxFutLong": 37083,
+    "idxFutShort": 138445,
+    "idxPutLong": 708609,
+    "idxPutShort": 482072,
+    "stkCallLong": 150884,
+    "stkCallShort": 172727,
+    "stkFutLong": 3401661,
+    "stkFutShort": 2689186,
+    "stkPutLong": 152416,
+    "stkPutShort": 128956,
+    "totalLong": 4953755,
+    "totalShort": 4299381
+   },
+   "Pro": {
+    "idxCallLong": 897748,
+    "idxCallShort": 773698,
+    "idxFutLong": 22411,
+    "idxFutShort": 44723,
+    "idxPutLong": 888442,
+    "idxPutShort": 787929,
+    "stkCallLong": 692359,
+    "stkCallShort": 882018,
+    "stkFutLong": 742303,
+    "stkFutShort": 327783,
+    "stkPutLong": 739532,
+    "stkPutShort": 582470,
+    "totalLong": 3982795,
+    "totalShort": 3398622
+   }
   }
  },
- "generatedAt": "2026-12-31T21:15:48+00:00",
+ "generatedAt": "2027-01-01T21:38:17+00:00",
  "nsdl": {}
 }
